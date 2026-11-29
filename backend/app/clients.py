@@ -46,7 +46,7 @@ INSTALLED = 'The installed app does not include the formweb launcher these files
 
 def content(client_id, system=None):
     if client_id == 'codex' and (system or os.name) == 'nt':
-        return f'[mcp_servers.formweb]\ncommand = {json.dumps(str(ROOT / "formweb.bat"))}\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 120\n'
+        return f'[mcp_servers.formweb]\ncommand = {json.dumps(str(ROOT / "formweb.bat"), ensure_ascii=False)}\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 120\n'
     return CLIENTS[client_id]['content']
 
 
