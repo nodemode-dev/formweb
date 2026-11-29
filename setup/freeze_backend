@@ -16,6 +16,7 @@ rm -rf build/pyinstaller dist-engine
   --add-data "$FORMWEB_ROOT/frontend/dist:frontend_dist" \
   --add-data "$FORMWEB_ROOT/backend/app/stock:app/stock" \
   --add-data "$FORMWEB_ROOT/library:library" \
+  --add-data "$FORMWEB_ROOT/THIRD-PARTY-NOTICES.txt:." \
   --add-binary "$core:bin" \
   --collect-submodules app --collect-submodules uvicorn --collect-data mcp --exclude-module mcp.cli \
   --collect-submodules keyring --copy-metadata keyring \

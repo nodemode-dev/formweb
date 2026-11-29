@@ -80,6 +80,8 @@ jobs:
           cargo build --release --locked -p formweb-core
       - name: Engine and test dependencies
         run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+      - name: Third-party notices cover what ships
+        run: python setup/notices.py --check
       - name: Family layers and app tests
         working-directory: backend
         run: python -m pytest tests -q -p no:cacheprovider

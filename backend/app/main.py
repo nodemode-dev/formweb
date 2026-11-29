@@ -28,6 +28,7 @@ from .fragment_routes import MAX_PASTE_BYTES, router as fragment_router
 from .handoff import router as handoff_router
 from .library_routes import SITE_ARCHIVE_PATHS, router as library_router
 from .mcp_server import mcp, mcp_app
+from .notices_route import router as notices_router
 from .providers.routes import router as provider_router
 from .service import ACCESS_META, BLOCKED, DOCK_CONTRACT, Notice, safe_export_path, studio
 from .terminal import router as terminal_router
@@ -166,6 +167,7 @@ app.include_router(library_router)
 app.include_router(handoff_router)
 app.include_router(fragment_router)
 app.include_router(clips_router)
+app.include_router(notices_router)
 
 
 @app.get('/api/terminal/status')

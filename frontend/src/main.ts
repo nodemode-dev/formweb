@@ -20,6 +20,7 @@ import { watchOpenedFiles } from './ui/opened-file';
 import { Notice } from './ui/notice';
 import { deliver, isBusy, useNotice } from './ui/downloads';
 import { exportFolderRow, resetExportFolder } from './features/export-folder';
+import { aboutRows } from './features/third-party-notices';
 import { flash, issueField, rowOf, scrollNearest } from './ui/reveal';
 import { FeatureStudio } from './features/studio';
 import { RuntimePreview } from './features/runtime-preview';
@@ -1320,7 +1321,7 @@ tryChoices.addEventListener('change', () => tryKit.setEnabled(tryChoices.checked
 const tryChoicesLabel = element('label', 'checkbox-field');
 tryChoicesLabel.append(tryChoices, element('span', '', 'Try choices on the page before keeping them'));
 const tryChoicesNote = element('p', 'micro', 'A clicked choice shows on the page and is written when you press Keep. With this off, choices are written at once.');
-const prefsIcons: Record<string, Icon> = { General: 'pfGeneral', Interface: 'pfInterface', Plugins: 'pfPlugins' };
+const prefsIcons: Record<string, Icon> = { General: 'pfGeneral', Interface: 'pfInterface', Plugins: 'pfPlugins', About: 'info' };
 const prefsPages = element('div', 'fw-prefs-pages');
 const prefsNav = element('div', 'fw-prefs-nav');
 prefsNav.setAttribute('role', 'tablist');
@@ -1492,6 +1493,7 @@ prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel), prefsGroup('Where 
 useNotice(notice);
 prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
 prefsAdd('Plugins', prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
+prefsAdd('About', prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
 prefsMark('General');
 const helpPane = dialogPane('help');
