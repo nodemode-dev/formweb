@@ -5,14 +5,10 @@ step and the rules (validation, permissions, attribution) are the same as in the
 Annotations follow the MCP meaning: readOnlyHint false for anything that changes the site; destructiveHint only where
 a call deletes or overwrites what a person may have made (removals, a preset applied over existing values);
 idempotentHint where repeating the same call leaves the same result."""
-import asyncio
 import base64
 import binascii
 import json
-import urllib.error
-import urllib.request
 
-from .config import AUTH_TOKEN, PORT
 from .engine import EngineError
 from .mcp_catalog import REVISION, tool
 from .mcp_domains import compact
@@ -122,25 +118,6 @@ def _listing(arguments):
     return result
 
 
-def _send(locale):
-    url = f'http://127.0.0.1:{PORT}/api/handoff/formpublisher' + (f'?locale={urllib.request.quote(locale)}' if locale else '')
-    headers = {'X-FormWeb-Channel': 'agent', 'Content-Type': 'application/json'}
-    if AUTH_TOKEN:
-        headers['Authorization'] = 'Bearer ' + AUTH_TOKEN
-    request = urllib.request.Request(url, data=b'{}', headers=headers, method='POST')
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        try:
-            detail = json.loads(error.read()).get('detail', error.reason)
-        except ValueError:
-            detail = error.reason
-        raise EngineError(str(detail), error.code)
-    except (urllib.error.URLError, OSError) as error:
-        raise EngineError(f'Could not reach the FormWeb hand-off route: {error}', 502)
-
-
 async def dispatch(name, arguments):
     from . import library, library_routes
     from .code_components import build_component
@@ -213,8 +190,9 @@ async def dispatch(name, arguments):
         hosts = [child for page in result.get('pages') or [] for child in site['nodes'].get(roots.get(page, ''), {}).get('children', [])]
         return {**made, **(await _bring_in(hosts))}
     if name == 'send_to_formpublisher':
+        from .handoff import send_to_formpublisher
         studio.access.authorize('read')
-        return await asyncio.to_thread(_send, arguments.get('locale'))
+        return await send_to_formpublisher(arguments.get('locale'))
     if name == 'copy_element':
         from .fragment_routes import fragment_of
         if arguments.get('clip') is True and arguments.get('embed_assets') is not True:

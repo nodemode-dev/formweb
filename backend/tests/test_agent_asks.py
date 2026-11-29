@@ -1,6 +1,6 @@
 import pytest
 
-from test_f2_f3_mcp import call
+from test_f2_f3_mcp import agents_on, call, payload  # noqa: F401
 
 
 @pytest.fixture()
@@ -42,3 +42,19 @@ def test_replacing_the_whole_site_through_apply_commands_asks_first_like_edit_si
 def test_an_ordinary_batch_does_not_ask(client, agents_asking, asked):
     result = call(client, "apply_commands", {"commands": [{"command": "token.set", "params": {"name": "asks-none", "value": "#123456"}}]})
     assert not result.get("isError") and asked == []
+
+
+def test_the_formpublisher_tool_delivers_without_the_window_key(client, agents_on, monkeypatch):
+    from app import handoff
+
+    sent = []
+
+    def receive(url, data, headers):
+        sent.append(headers["Content-Type"])
+        return {"site": "site-1", "revision": "rev-1"}
+
+    monkeypatch.setattr(handoff, "_post", receive)
+    result = call(client, "send_to_formpublisher", {})
+    assert not result.get("isError"), result
+    assert payload(result)["delivered"] == "live" and payload(result)["site"] == "site-1"
+    assert sent == ["application/zip"]
