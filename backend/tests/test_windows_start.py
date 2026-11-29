@@ -40,25 +40,70 @@ def test_a_shim_naming_a_script_outside_its_folder_is_not_followed(npm_folder):
     assert windows_start.shim_target(npm_folder / "tool.cmd", lambda: "node.exe") is None
 
 
-@pytest.mark.parametrize("word", ["line\nbreak", "tab\there", "bell\x07", "del\x7f", "50%", "%PATH%", "a&b", "a|b", "a>b", "a<b", "a^b", "(a)", "a!b", 'say "hi & bye'])
-def test_words_the_command_interpreter_would_read_are_refused(tmp_path, word):
+RESERVED_WORDS = [
+    "line\nbreak", "tab\there", "bell\x07", "nul\x00", "esc\x1b", "del\x7f", "50%", "%PATH%", "a&b", "a|b", "a>b", "a<b", "a^b", "(a)", "a!b",
+    'say "hi', 'say "hi & bye"', "with a space & an ampersand (quoted)", '"quoted & spaced"', "no-spaces&here", 'key="value"',
+]
+
+
+@pytest.mark.parametrize("word", RESERVED_WORDS)
+def test_reserved_characters_are_refused_through_the_command_interpreter_quoted_or_not(tmp_path, word):
     from app import windows_start
     from app.engine import EngineError
 
     batch = tmp_path / "tool.cmd"
     batch.write_text("@echo off\r\n")
-    with pytest.raises(EngineError):
+    with pytest.raises(EngineError) as raised:
         windows_start.start_words([str(batch), word], platform="win32")
+    assert "standard input or a file" in str(raised.value)
+    assert windows_start.cmd_safe([str(batch), word]) is False
 
 
-@pytest.mark.parametrize("word", ["plain", "--version", "with a space & an ampersand (quoted)", 'mcp_servers.formweb_tab.url="http://127.0.0.1:8240/mcp"'])
-def test_safe_or_quoted_words_go_through_the_command_interpreter(tmp_path, word):
+@pytest.mark.parametrize("word", ["plain", "--version", "a prompt with spaces", "", "key=value", "C:\\work\\site", "user@example.org"])
+def test_plain_words_go_through_the_command_interpreter(tmp_path, word):
     from app import windows_start
 
     batch = tmp_path / "tool.cmd"
     batch.write_text("@echo off\r\n")
     words = windows_start.start_words([str(batch), word], platform="win32")
     assert words[-2:] == [str(batch), word] and words[1] == "/c"
+
+
+def test_the_command_interpreter_comes_from_comspec_in_a_fake_environment():
+    from app import agent_lookup, windows_start
+
+    env = {"COMSPEC": "C:\\Windows\\System32\\cmd.exe"}
+    assert windows_start.cmd_safe(["C:\\tools\\tool.bat", "--version"]) is True
+    assert agent_lookup.start_argv(["C:\\tools\\tool.bat", "--version"], env=env, platform="win32") == ["C:\\Windows\\System32\\cmd.exe", "/c", "C:\\tools\\tool.bat", "--version"]
+
+
+def test_a_quoted_program_path_may_not_be_followed_by_a_quoted_word():
+    from app import windows_start
+
+    program = "C:\\Program Files\\tool\\tool.cmd"
+    assert windows_start.cmd_safe([program, "--version"]) is True
+    assert windows_start.cmd_safe([program, "two words"]) is False
+    assert windows_start.cmd_safe([program, ""]) is False
+    assert windows_start.cmd_safe(["C:\\tools\\tool.cmd", "two words", ""]) is True
+
+
+@pytest.mark.parametrize("program", ["C:\\Program Files (x86)\\tool\\tool.cmd", "C:\\Program Files\\@scope\\tool.cmd", "C:\\tools\\50%\\tool.cmd", "C:\\tools\\a!b\\tool.cmd"])
+def test_program_paths_the_command_interpreter_would_change_are_refused(program):
+    from app import windows_start
+    from app.engine import EngineError
+
+    assert windows_start.startable(program, platform="win32") is False
+    with pytest.raises(EngineError):
+        windows_start.start_words([program, "--version"], platform="win32")
+
+
+def test_an_npm_shim_skips_the_word_checks_because_no_interpreter_reads_the_line(npm_folder):
+    from app import windows_start
+
+    (npm_folder / "node.exe").write_text("")
+    for word in RESERVED_WORDS:
+        words = windows_start.start_words([str(npm_folder / "tool.cmd"), word], platform="win32")
+        assert words[0] == str(npm_folder / "node.exe") and words[-1] == word and "/c" not in words
 
 
 def test_a_program_path_the_command_interpreter_would_split_is_refused(tmp_path):

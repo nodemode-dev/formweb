@@ -1,10 +1,10 @@
 """How FormWeb starts an agent program on Windows. A program installed by npm is a .cmd file that only starts node with
 its script, so FormWeb starts node with that script itself and no command interpreter reads the words. Any other .cmd or
-.bat is run by cmd.exe, which reads the whole line: such a start is refused when a word holds a control character or %,
-or one of cmd's own characters outside quotes, so every word reaches the program as it was given."""
+.bat is run by cmd.exe, which reads the whole line again and treats some characters as its own syntax even inside quotes.
+Such a start is refused when any word holds a control character or one of & | < > ^ ( ) ! % ", and when a program path
+that needs quotes is followed by a word that needs quotes, so every word reaches the program as it was given."""
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 from . import agent_lookup
@@ -12,12 +12,15 @@ from .engine import EngineError
 
 BATCH = ('.cmd', '.bat')
 CONTROL = re.compile(r'[\x00-\x1f\x7f]')
-SPECIAL = frozenset('&|<>^()!')
+RESERVED = frozenset('&|<>^()!%"')
 SHIM = re.compile(r'("%_prog%"\s+)?"%dp0%\\([^"%\r\n]+)"\s+%\*')
 PROG = re.compile(r'SET\s+"_prog=%dp0%\\([^"%\r\n]+)"', re.IGNORECASE)
 NATIVE = ('.exe', '.com')
 STREAM = re.compile(r'(::\$data)?[ .]*$', re.IGNORECASE)
-REFUSED = 'This program is started through cmd.exe on Windows, which would read part of what was given as its own syntax, so it was not started. Remove line breaks, % and the characters & | < > ^ ( ) ! outside quoted text, or give the path to a program that is not a .cmd or .bat file.'
+REFUSED = ('This program is started through cmd.exe on Windows, which reads some characters as its own syntax even inside quotes, '
+           'so it was not started. A word given to it may not hold line breaks or other control characters, or any of '
+           '& | < > ^ ( ) ! % ", and a program path with spaces or @ may not be followed by a word with spaces. Pass long text '
+           'through standard input or a file if the program supports it, or give the path to a program that is not a .cmd or .bat file.')
 
 
 def _node(folder: Path, node) -> str | None:
@@ -58,25 +61,25 @@ def shim_target(path, node=None) -> list[str] | None:
     return [program, str(script)] if program else None
 
 
-def _plain_outside_quotes(line: str) -> bool:
-    quoted = False
-    for char in line:
-        if char == '"':
-            quoted = not quoted
-        elif not quoted and char in SPECIAL:
-            return False
-    return True
+def _plain(word: str) -> bool:
+    return not CONTROL.search(word) and not RESERVED.intersection(word)
+
+
+def _needs_quotes(word: str) -> bool:
+    return word == '' or ' ' in word
 
 
 def cmd_safe(words) -> bool:
-    line = subprocess.list2cmdline([str(word) for word in words])
-    if CONTROL.search(line) or '%' in line:
+    """Whether cmd.exe /c would pass every word to the batch file unchanged. No word may hold a control character or a
+    reserved character, quoted or not. A quoted program path keeps its quotes only when it is the line's one quoted
+    word and holds no @, so a path that needs quotes may not be followed by another word that needs them."""
+    words = [str(word) for word in words]
+    if not words or not all(_plain(word) for word in words):
         return False
-    views = [line]
-    if line.startswith('"'):
-        last = line.rfind('"')
-        views.append(line[1:last] + line[last + 1:])
-    return all(_plain_outside_quotes(view) for view in views)
+    program, rest = words[0], words[1:]
+    if _needs_quotes(program):
+        return '@' not in program and not any(_needs_quotes(word) for word in rest)
+    return True
 
 
 def _batch(words, platform) -> bool:
