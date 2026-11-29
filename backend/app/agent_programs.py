@@ -161,4 +161,9 @@ def launch(kind):
             claude_code.revoke(token)
             raise EngineError(f'Antigravity was not started: {error}.', 409) from error
         TAB_FOLDERS[token] = folder
-    return claude_code._wrap(argv), claude_code.child_env({TOKEN_ENV: token}, path), folder, token
+    try:
+        words = claude_code._wrap(argv)
+    except EngineError:
+        ended(kind, token)
+        raise
+    return words, claude_code.child_env({TOKEN_ENV: token}, path), folder, token
