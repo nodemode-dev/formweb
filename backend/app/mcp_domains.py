@@ -113,12 +113,16 @@ SUMMARY_SCHEMA = {
 }
 
 
+def removing(command) -> bool:
+    return str(command).endswith(('.remove', '.delete')) or command == 'site.replace'
+
+
 def domain_tools():
     tools = []
     for name, title, intro, commands in DOMAINS:
         lines = '\n'.join(f'- {command} {COMMAND_DOCS[command]}' for command in commands)
         description = f'{intro} One command per call, applied as one undo step.\n{lines}'
-        removes = any(command.endswith('.remove') or command == 'site.replace' for command in commands)
+        removes = any(removing(command) for command in commands)
         tools.append({
             'name': name,
             'title': title,
