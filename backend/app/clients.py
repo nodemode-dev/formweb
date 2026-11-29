@@ -104,15 +104,18 @@ def antigravity_read():
 def antigravity_card():
     data = antigravity_read()
     entry = None if data is None else data.get('mcpServers', {}).get(ANTIGRAVITY_ENTRY)
-    status = 'changed' if data is None else 'missing' if entry is None else 'ready' if entry == antigravity_entry() else 'changed'
+    guarded = FROZEN and bool(AUTH_TOKEN)  # the entry cannot carry the token, so no entry of FormWeb's can connect
+    status = 'changed' if data is None else 'missing' if entry is None else 'ready' if entry == antigravity_entry() and not guarded else 'changed'
     notes = []
     if data is None:
         notes.append(f'{ANTIGRAVITY["path"]} is not an MCP servers file FormWeb can read, so it was left alone.')
+    elif guarded and antigravity_ours(entry):
+        notes.append(f'FORMWEB_AUTH_TOKEN is set, and the {ANTIGRAVITY_ENTRY} entry in {ANTIGRAVITY["path"]} carries no token, so it cannot connect.')
     elif status == 'changed' and antigravity_ours(entry):
         notes.append(f'The {ANTIGRAVITY_ENTRY} entry in {ANTIGRAVITY["path"]} names another port. Write points it at this one.')
     elif status == 'changed':
         notes.append(f'{ANTIGRAVITY["path"]} has an entry named {ANTIGRAVITY_ENTRY} that FormWeb did not write, so it was left alone.')
-    if FROZEN and AUTH_TOKEN and status != 'ready':
+    if guarded:
         notes.append(f'FORMWEB_AUTH_TOKEN is set, so Write adds no entry to {ANTIGRAVITY["path"]}.')
     if (Path.home() / '.gemini' / 'antigravity-cli' / 'mcp_config.json').is_file():
         notes.append(f'An older file, {OLDER_FILE}, was seen and left alone.')

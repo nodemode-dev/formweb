@@ -123,3 +123,14 @@ def test_the_codex_file_on_windows_keeps_any_folder_name_readable(monkeypatch, t
     folder = tmp_path / "Sites \U0001f3a8 \"draft\" \\ café"
     monkeypatch.setattr(clients, "ROOT", folder)
     assert tomllib.loads(clients.content("codex", "nt"))["mcp_servers"]["formweb"]["command"] == str(folder / "formweb.bat")
+
+
+@pytest.mark.parametrize("port", [8240, 8241])
+def test_with_a_bearer_token_set_the_installed_app_never_calls_a_tokenless_antigravity_entry_ready(client, installed, monkeypatch, port):
+    monkeypatch.setattr(installed, "AUTH_TOKEN", "kept-out-of-files-7Qx", raising=False)
+    path = installed.antigravity_file()
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"mcpServers": {"formweb": {"serverUrl": f"http://127.0.0.1:{port}/mcp"}}}), encoding="utf-8")
+    card = next(item for item in client.get("/api/agents/clients").json()["clients"] if item["id"] == "antigravity")
+    assert card["status"] == "changed"
+    assert "carries no token" in card["note"] and "Write points it" not in card["note"]
