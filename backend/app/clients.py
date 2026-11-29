@@ -5,14 +5,15 @@ Writing restores FormWeb's recommended file; for these three it never touches us
 reads one file for the whole account, ~/.gemini/config/mcp_config.json: its card adds the one entry named formweb there
 when the person asks, keeps every other entry and key, and leaves alone an entry of that name it did not write. The
 Claude Code card's Open button does not depend on its file: it starts Claude through POST /api/terminal/open with
-FormWeb's own MCP config.
+FormWeb's own MCP config. On Windows the Codex file names formweb.bat in this folder. The installed app ships no
+launcher, so there it writes none of these files.
 """
 import json
 import os
 from pathlib import Path
 
 from . import claude_code
-from .config import ROOT
+from .config import FROZEN, ROOT
 from .engine import EngineError
 
 CLIENTS = {
@@ -38,6 +39,15 @@ CLIENTS = {
         'content': '{\n  "mcpServers": {\n    "formweb": {\n      "command": "${workspaceFolder}/formweb",\n      "args": ["mcp"]\n    }\n  }\n}\n',
     },
 }
+
+
+INSTALLED = 'The installed app does not include the formweb launcher these files start, so nothing was written. Open in Agent Connect starts each program with FormWeb\'s tools.'
+
+
+def content(client_id, system=None):
+    if client_id == 'codex' and (system or os.name) == 'nt':
+        return f'[mcp_servers.formweb]\ncommand = {json.dumps(str(ROOT / "formweb.bat"), ensure_ascii=False)}\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 120\n'
+    return CLIENTS[client_id]['content']
 
 
 ANTIGRAVITY = {'name': 'Antigravity', 'path': '~/.gemini/config/mcp_config.json', 'cli': 'agy', 'start': 'agy'}
@@ -94,7 +104,7 @@ def card(client_id):
     spec = CLIENTS[client_id]
     path = ROOT / spec['path']
     current = path.read_text(encoding='utf-8') if path.is_file() else None
-    status = 'missing' if current is None else 'ready' if current == spec['content'] else 'changed'
+    status = 'missing' if current is None else 'ready' if current == content(client_id) else 'changed'
     found = claude_code.located('claude' if client_id == 'claude-code' else client_id).path is not None
     return {'id': client_id, 'name': spec['name'], 'file': spec['path'], 'status': status, 'cliFound': found, 'cli': spec['cli'], 'start': spec['start'], 'launch': '/api/terminal/open' if client_id == 'claude-code' else None}
 
@@ -104,6 +114,8 @@ def cards():
 
 
 def write(client_id):
+    if FROZEN:
+        raise EngineError(INSTALLED, 409)
     if client_id == 'antigravity':
         return antigravity_write()
     if client_id not in CLIENTS:
@@ -113,5 +125,5 @@ def write(client_id):
     if not path.is_relative_to(ROOT.resolve()):
         raise EngineError('Client file must stay inside the FormWeb folder.', 400)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(spec['content'], encoding='utf-8')
+    path.write_text(content(client_id), encoding='utf-8')
     return card(client_id)

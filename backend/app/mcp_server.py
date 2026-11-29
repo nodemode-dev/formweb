@@ -14,7 +14,7 @@ from .advanced_catalog import ADVANCED_BY_NAME, ADVANCED_TOOLS
 from .config import ORIGINS, PORT, VERSION
 from .engine import EngineError
 from .mcp_catalog import TOOLS as BASE_TOOLS
-from .mcp_domains import COMMAND_DOCS, DOMAIN_BY_NAME, DOMAIN_TOOLS, INSTRUCTIONS, PROMPTS, compact, tokens, tree
+from .mcp_domains import COMMAND_DOCS, DOMAIN_BY_NAME, DOMAIN_TOOLS, INSTRUCTIONS, PROMPTS, compact, removing, tokens, tree
 from .providers.catalog import PROVIDER_BY_NAME, PROVIDER_TOOLS
 from .providers.service import dispatch_tool as provider_dispatch
 from .service import studio
@@ -75,9 +75,9 @@ async def call_tool(context, params):
         errors = list(Draft202012Validator(BY_NAME[params.name]['inputSchema']).iter_errors(arguments))
         if errors:
             raise EngineError(errors[0].message[:400], 422)
-        removes = params.name == 'apply_commands' and any(str(item.get('command', '')).endswith(('.remove', '.delete')) for item in arguments.get('commands', []) if isinstance(item, dict))
+        removes = params.name == 'apply_commands' and any(removing(item.get('command', '')) for item in arguments.get('commands', []) if isinstance(item, dict))
         if params.name in DOMAIN_BY_NAME:  # domain tools: judge the one command, not the tool's worst case
-            removes = arguments['command'].endswith('.remove') or arguments['command'] == 'site.replace'
+            removes = removing(arguments['command'])
         if params.name == 'motion_track':  # judged per call like the domain tools: only a null track deletes
             removes = arguments['track'] is None
         if params.name == 'library_import_site':  # only an import that replaces matching routes swaps content away

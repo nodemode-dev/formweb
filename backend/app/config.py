@@ -18,7 +18,15 @@ CORE_BIN = Path(os.getenv('FORMWEB_CORE_BIN', str(BUNDLE / 'bin' / CORE_NAME if 
 DATA_DIR = Path(os.getenv('FORMWEB_DATA_DIR', str(ROOT / 'Data' if FROZEN else ROOT / 'backend/data'))).resolve()
 FRONTEND_DIST = Path(os.getenv('FORMWEB_FRONTEND_DIST', str(BUNDLE / 'frontend_dist' if FROZEN else ROOT / 'frontend/dist'))).resolve()
 AUTH_TOKEN = os.getenv('FORMWEB_AUTH_TOKEN', '')
-ORIGINS = tuple(x.strip() for x in os.getenv('FORMWEB_ORIGINS', f'http://localhost:5240,http://127.0.0.1:5240,http://localhost:5241,http://127.0.0.1:5241,http://localhost:{PORT},http://127.0.0.1:{PORT}').split(',') if x.strip())
+DEV_PORTS = (5240, 5241)
+
+
+def default_origins(frozen: bool, port: int) -> tuple[str, ...]:
+    ports = (port,) if frozen else (*DEV_PORTS, port)
+    return tuple(f'http://{host}:{item}' for item in ports for host in ('localhost', '127.0.0.1'))
+
+
+ORIGINS = tuple(x.strip() for x in os.getenv('FORMWEB_ORIGINS', ','.join(default_origins(FROZEN, PORT))).split(',') if x.strip())
 PUBLIC_BASE = f'http://127.0.0.1:{PORT}'
 CLIP_SECONDS_DEFAULT = 15 * 60
 
