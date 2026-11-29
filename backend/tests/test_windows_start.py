@@ -80,3 +80,41 @@ def test_other_systems_and_programs_start_as_before(tmp_path):
     words = ["/opt/tool", "--", "50% & more\nlines"]
     assert windows_start.start_words(words, platform="darwin") == agent_lookup.start_argv(words, platform="darwin")
     assert windows_start.start_words(["C:\\tools\\tool.exe", "50% & more"], platform="win32") == ["C:\\tools\\tool.exe", "50% & more"]
+
+
+def test_a_shim_whose_node_is_itself_a_batch_file_goes_through_the_checks(npm_folder):
+    from app import windows_start
+    from app.engine import EngineError
+
+    shim = str(npm_folder / "tool.cmd")
+    assert windows_start.shim_target(shim, lambda: str(npm_folder / "nodist" / "node.cmd")) is None
+    with pytest.raises(EngineError):
+        windows_start.start_words([shim, "a&b"], platform="win32", node=lambda: str(npm_folder / "nodist" / "node.cmd"))
+
+
+def test_a_shim_for_a_native_program_starts_that_program(tmp_path):
+    from app import windows_start
+
+    folder = tmp_path / "npm"
+    (folder / "node_modules" / "tool" / "bin").mkdir(parents=True)
+    (folder / "node_modules" / "tool" / "bin" / "tool.exe").write_text("")
+    (folder / "tool.cmd").write_text('@ECHO off\r\n"%dp0%\\node_modules\\tool\\bin\\tool.exe"   %*\r\n')
+    words = windows_start.start_words([str(folder / "tool.cmd"), "50% & more"], platform="win32")
+    assert words == [str(folder / "node_modules" / "tool" / "bin" / "tool.exe"), "50% & more"]
+
+
+def test_a_shim_that_runs_its_script_with_another_program_is_not_followed(npm_folder):
+    from app import windows_start
+
+    (npm_folder / "tool.cmd").write_text(SHIM.replace("node.exe", "sh.exe").replace('"_prog=node"', '"_prog=sh"'))
+    assert windows_start.shim_target(npm_folder / "tool.cmd", lambda: "node.exe") is None
+
+
+@pytest.mark.parametrize("name", ["tool.cmd.", "tool.CMD  ", "tool.bat::$DATA", "TOOL.BAT"])
+def test_batch_files_are_known_by_the_name_windows_would_run(tmp_path, name):
+    from app import windows_start
+    from app.engine import EngineError
+
+    with pytest.raises(EngineError):
+        windows_start.start_words([str(tmp_path / name), "a&b"], platform="win32")
+    assert windows_start.startable(str(tmp_path / "R&D" / name), platform="win32") is False
