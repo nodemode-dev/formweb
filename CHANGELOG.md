@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.37.0 · 2026-11-30
+
+- Menus in the menu bar always open just under their button and are at most three quarters of the window tall; what does not fit scrolls. Before, in a short window a menu could be moved up over the menu bar.
+- Submenus, and the menus that open beside More menus when the bar is narrow, never go above the menu bar's bottom edge and take the same limit. They still open beside their row. Before, a long one could start at the top of the window, over the bar.
+- Right-click menus (layers, pages and the canvas) still open at the pointer, but never above the menu bar and at most three quarters of the window tall; the same holds for the menu of hidden levels in the path above the canvas. Before, a long one could cover the menu bar.
+- A menu that is cut off fades out at its bottom and shows a small pill with a down arrow while rows remain below. The pill is there as soon as the menu opens, goes away at the last row and comes back when you scroll up. With reduced motion it shows and hides without fading. A menu that fits shows nothing.
+- The arrow keys, Home and End keep the chosen row in view and above the fade.
+- Settings > About shows the licence texts of everything FormWeb ships, and the installers carry the same file.
+- Agent Connect in the installed app writes client entries that reach the running app at its own address, and an Antigravity entry that needs a token it does not have is shown as changed, with the reason. On Windows, agent programs installed with npm start without cmd.exe, and starts that would go through cmd.exe with characters it would change are refused.
+- The installed app accepts requests only from its own window by default.
+- Agents: `send_to_formpublisher` works again, and a batch that replaces the whole site waits for approval when Agent Connect is set to ask.
+- Known gaps: the right-click menus were not measured in a browser for this release, because they need an open site; the menu bar menus were. Type-ahead in a menu bar menu (typing a row's first letters) can leave the row inside the fade. The pickers beside the Design fields (the list fields, the color picker, the grid chooser) and the insert flyout keep their own size limits. Nothing of the menu change was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader.
+
 ## 0.36.0 · 2026-11-27
 
 - The fifth of five releases that answer the follow-up on issue #36: imports that keep their look.
