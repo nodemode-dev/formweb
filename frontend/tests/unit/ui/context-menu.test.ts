@@ -31,7 +31,7 @@ describe('opening the menu', () => {
   it('shows the given entries in order with a separator between groups', () => {
     showContextMenu(menuEntries(), { x: 40, y: 60 }, { host });
     expect(items().map(item => item.textContent)).toEqual(['Open', 'Rename', 'Duplicate', 'Home', 'Delete']);
-    expect(Array.from(host.querySelector('.fw-menu')!.children).map(child => child.classList.contains('fw-menu-sep') ? '|' : (child as HTMLElement).dataset.command)).toEqual(['open', 'rename', '|', 'duplicate', 'home', '|', 'delete']);
+    expect(Array.from(host.querySelector('.fw-menu-list')!.children).map(child => child.classList.contains('fw-menu-sep') ? '|' : (child as HTMLElement).dataset.command)).toEqual(['open', 'rename', '|', 'duplicate', 'home', '|', 'delete']);
   });
 
   it('a separator at the start, at the end or twice in a row is not drawn', () => {

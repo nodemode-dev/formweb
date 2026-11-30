@@ -4,6 +4,7 @@ import { t, language, onLanguage } from '../i18n';
 import { listCommands, runFromBridge } from '../commands/catalogue';
 import { commands, isMac, type Command } from '../commands/registry';
 import { itemsOf, type MenuDef, type SubMenu } from './menus';
+import { barFloor, keepInView, menuCap, menuCard, showMore } from './context-menu';
 
 export type CommandDef = Omit<Command, 'keys' | 'group' | 'label'> & { label: string | (() => string); keys?: string | string[]; group?: number; sep?: number };
 
@@ -29,7 +30,7 @@ export function runCommand(id: string, params?: Record<string, unknown>): boolea
 
 export const BRAND_MARK = '<img class="fw-mark" src="/formweb-logo.png" width="18" height="18" alt="formweb" draggable="false">';
 
-interface MenuView { name: string; def?: MenuDef; button: HTMLButtonElement; popup: HTMLElement; rows: { row: HTMLButtonElement; item?: Command; child?: MenuView }[]; folded: boolean; row?: HTMLButtonElement; parent?: MenuView }
+interface MenuView { name: string; def?: MenuDef; button: HTMLButtonElement; popup: HTMLElement; list: HTMLElement; rows: { row: HTMLButtonElement; item?: Command; child?: MenuView }[]; folded: boolean; row?: HTMLButtonElement; parent?: MenuView }
 
 const KEEPS_ALT = '.xterm, .ft-dock, .ft-consent, .ft-tour, [data-no-keys]';
 const TYPE_AHEAD_MS = 700;
@@ -59,11 +60,10 @@ export class Menubar {
     moreButton.setAttribute('aria-haspopup', 'menu');
     moreButton.setAttribute('aria-expanded', 'false');
     moreButton.append(icon('more'));
-    const morePopup = element('div', 'fw-menu');
-    morePopup.setAttribute('role', 'menu');
+    const { card: morePopup, list: moreList } = menuCard('fw-menu');
     morePopup.setAttribute('aria-label', 'More menus');
     morePopup.hidden = true;
-    const more: MenuView = { name: 'More menus', button: moreButton, popup: morePopup, rows: [], folded: false };
+    const more: MenuView = { name: 'More menus', button: moreButton, popup: morePopup, list: moreList, rows: [], folded: false };
     this.more = more;
     this.press(moreButton, more);
     moreButton.addEventListener('pointerenter', () => { if (this.open && this.open !== more) this.show(more); });
@@ -75,11 +75,10 @@ export class Menubar {
       button.dataset.menu = name;
       button.setAttribute('aria-haspopup', 'menu');
       button.setAttribute('aria-expanded', 'false');
-      const popup = element('div', 'fw-menu');
-      popup.setAttribute('role', 'menu');
+      const { card: popup, list } = menuCard('fw-menu');
       popup.setAttribute('aria-label', name);
       popup.hidden = true;
-      const view: MenuView = { name, def, button, popup, rows: [], folded: false };
+      const view: MenuView = { name, def, button, popup, list, rows: [], folded: false };
       const row = element('button', 'fw-menu-item fw-menu-sub');
       row.type = 'button';
       row.hidden = true;
@@ -93,7 +92,7 @@ export class Menubar {
       row.addEventListener('click', () => this.show(view));
       row.addEventListener('pointerenter', () => { if (this.sub !== view) this.show(view); });
       view.row = row;
-      morePopup.append(row);
+      moreList.append(row);
       this.press(button, view);
       button.addEventListener('pointerenter', () => { if (this.open && this.open !== view) this.show(view); });
       this.menus.push(view);
@@ -144,7 +143,7 @@ export class Menubar {
   }
 
   private item(view: MenuView, spec: string): void {
-    if (spec === '-') { view.popup.append(element('div', 'fw-menu-sep')); return; }
+    if (spec === '-') { view.list.append(element('div', 'fw-menu-sep')); return; }
     const item = commands.get(spec);
     if (!item) return;
     const row = element('button', 'fw-menu-item');
@@ -154,7 +153,7 @@ export class Menubar {
     row.title = t('{0} · {1}', [{ t: commands.label(item) }, item.id]);
     row.append(element('span', 'fw-menu-check'), element('span', 'fw-menu-label', commands.label(item)), element('span', 'fw-menu-keys', commands.keyLabel(item)));
     row.addEventListener('click', () => { this.close(); runCommand(item.id); });
-    view.popup.append(row);
+    view.list.append(row);
     view.rows.push({ row, item });
   }
 
@@ -168,11 +167,10 @@ export class Menubar {
     const chevron = element('span', 'fw-menu-keys');
     chevron.append(icon('chevron'));
     row.append(element('span', 'fw-menu-check'), element('span', 'fw-menu-label', spec.label), chevron);
-    const popup = element('div', 'fw-menu');
-    popup.setAttribute('role', 'menu');
+    const { card: popup, list } = menuCard('fw-menu');
     popup.setAttribute('aria-label', spec.label);
     popup.hidden = true;
-    const child: MenuView = { name: spec.label, button: row, popup, rows: [], folded: false, row, parent };
+    const child: MenuView = { name: spec.label, button: row, popup, list, rows: [], folded: false, row, parent };
     for (const id of spec.items) this.item(child, id);
     row.addEventListener('click', () => this.nest(child));
     row.addEventListener('pointerenter', () => this.nest(child));
@@ -182,7 +180,7 @@ export class Menubar {
         if (over && this.leaf?.parent === parent && over !== this.leaf.row) this.unnest();
       });
     }
-    parent.popup.append(row);
+    parent.list.append(row);
     parent.rows.push({ row, child });
     this.overlay.append(popup);
   }
@@ -249,17 +247,22 @@ export class Menubar {
   }
 
   private place(view: MenuView, left: number, top: number, beside?: DOMRect): void {
+    const floor = beside ? barFloor() : top;
+    view.popup.style.visibility = 'hidden';
     view.popup.style.left = `${Math.round(left)}px`;
     view.popup.style.top = `${Math.round(top)}px`;
-    view.popup.style.maxHeight = beside ? '' : `${Math.max(120, Math.floor(window.innerHeight - 4 - top))}px`;
+    view.popup.style.maxHeight = `${menuCap(floor)}px`;
     view.popup.hidden = false;
+    view.list.scrollTop = 0;
     const width = view.popup.offsetWidth;
     const height = view.popup.offsetHeight;
     let x = left;
     if (x + width > window.innerWidth - 4) x = beside ? beside.left - width - 2 : window.innerWidth - 4 - width;
-    const y = Math.min(top, window.innerHeight - 4 - height);
+    const y = beside ? Math.max(floor, Math.min(top, window.innerHeight - 4 - height)) : top;
     if (x !== left) view.popup.style.left = `${Math.max(4, Math.round(x))}px`;
-    if (y !== top) view.popup.style.top = `${Math.max(4, Math.round(y))}px`;
+    if (y !== top) view.popup.style.top = `${Math.round(y)}px`;
+    showMore(view.popup, view.list, true);
+    view.popup.style.visibility = '';
   }
 
   private reveal(view: MenuView): void {
@@ -368,7 +371,7 @@ export class Menubar {
     const rows = this.focusable(view);
     const at = rows.indexOf(document.activeElement as HTMLButtonElement);
     const child = at >= 0 ? view.rows.find(entry => entry.row === rows[at])?.child : undefined;
-    const go = (index: number): void => { if (rows.length) rows[(index + rows.length) % rows.length].focus(); };
+    const go = (index: number): void => { if (!rows.length) return; const row = rows[(index + rows.length) % rows.length]; row.focus({ preventScroll: true }); keepInView(view.list, row); };
     const ring = this.ring();
     const turn = (step: number): void => { this.show(ring[(ring.indexOf(this.open as MenuView) + step + ring.length) % ring.length], true); };
     const folded = view === this.more && at >= 0 ? this.menus.find(entry => entry.row === rows[at]) : undefined;

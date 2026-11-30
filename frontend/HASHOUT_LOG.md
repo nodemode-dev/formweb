@@ -1,5 +1,29 @@
 # Frontend context map
 
+## Menus keep under the menu bar, take a three-quarter cap and show a more-below hint · v0.37.0 (2026-11-30)
+
+FORM-MENU-OVERLAP-FIX 1.2.0 (FormVis 2.8.3 and 2.8.4), ported. No engine, service or command change. Changed: `ui/context-menu.ts`, `ui/shell.ts` (`Menubar`), `styles/shell.css`, and one selector in `tests/unit/ui/context-menu.test.ts`.
+
+The fault. `Menubar.place` capped a bar menu at `innerHeight - 4 - top` with a 120 px floor, so with less than 124 px of room under the bar the floor pushed the menu past the window and the `Math.min(top, ...)` then moved it up over the bar. Submenus (`beside`, including the folded menus that open beside More menus) had no inline cap at all, only the stylesheet's `calc(100vh - 8px)`, and were clamped to 4 px from the window top, so a long one covered the bar. `showContextMenu`'s `place` (layer, canvas, page and crumbs menus) also clamped to 4 px from the window top with the same stylesheet cap. Removed from `Menubar.place`:
+
+```ts
+view.popup.style.maxHeight = beside ? '' : `${Math.max(120, Math.floor(window.innerHeight - 4 - top))}px`;
+const y = Math.min(top, window.innerHeight - 4 - height);
+if (y !== top) view.popup.style.top = `${Math.max(4, Math.round(y))}px`;
+```
+
+and from `place` in `ui/context-menu.ts`:
+
+```ts
+menu.style.top = `${Math.round(Math.max(EDGE, top))}px`;
+```
+
+Now. `menuCap(top)` is `min(75% of innerHeight, innerHeight - top - 4)`, never negative. `barFloor()` is the bottom of `.fw-menubar` plus 4, or 4 when the bar has no box (the macOS system menu hides it with width 0, hence the width test as well as the height). A bar menu keeps `top` (button bottom + 4) and takes `menuCap(top)`, so it is never moved. A submenu and a More cascade entry take `menuCap(barFloor())` and their `y` is clamped to at least `barFloor()`; they still open beside their row. Context menus keep their pointer-corner placement and only take `menuCap(barFloor())` before measuring and `Math.max(floor, top)`. All of it is set while the card is `visibility: hidden` (the Menubar card now gets that too; the context menu already had it).
+
+The hint. Rows move from the card into a `.fw-menu-list` scroller built by `menuCard(className)`; the card keeps `max-height`, the glass and the padding, and holds the list and the pill `.fw-menu-hint` (not `.fw-menu-more`: that class is the More menus button). `showMore(card, list, instant)` sets `has-more` while rows remain below, with `no-fade` around the first call so the hint is in place on the first painted frame; the list's `scroll` listener calls it again. CSS as in the guide, with `--glass-bg` and `--glass-border` for the pill. `keepInView(list, row)` scrolls only the list so a row reached with the arrows, Home or End sits above the fade; the bar's `go()` and the context menu's arrows, Home and End use it and focus with `preventScroll`. Type-ahead in a bar menu still uses the browser's own focus scroll. Both menus close on window resize, so the cap is never stale. `tests/unit/ui/context-menu.test.ts` read the separators from the card's children; it now reads `.fw-menu-list`.
+
+Not changed: `native-menu.ts`, the try list (`.fw-tlist`), the color picker, the grid chooser and the insert flyout, which are pickers anchored to fields rather than menus.
+
 ## Settings > About with the third-party notices · unreleased (2026-11-29)
 
 No engine change and no version bump. `backend/HASHOUT_LOG.md` has the file, its generator and `GET /api/notices`. New: `features/third-party-notices.ts` and `styles/third-party-notices.css`; in `main.ts` an `About` entry in `prefsIcons` (the `info` icon) and `prefsAdd('About', prefsGroup('Licences and notices', aboutRows()))` after Plugins.
