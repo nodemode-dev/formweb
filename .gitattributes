@@ -9,3 +9,5 @@ backend/app/agent_lookup.py text eol=lf
 *.png binary
 *.woff2 binary
 legal/third-party/** -text
+THIRD-PARTY-NOTICES.txt text eol=lf
+legal/spdx/** -text

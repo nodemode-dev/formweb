@@ -17,6 +17,7 @@ CORE_NAME = 'formweb-core.exe' if os.name == 'nt' else 'formweb-core'
 CORE_BIN = Path(os.getenv('FORMWEB_CORE_BIN', str(BUNDLE / 'bin' / CORE_NAME if FROZEN else ROOT / 'native/target/release' / CORE_NAME)))
 DATA_DIR = Path(os.getenv('FORMWEB_DATA_DIR', str(ROOT / 'Data' if FROZEN else ROOT / 'backend/data'))).resolve()
 FRONTEND_DIST = Path(os.getenv('FORMWEB_FRONTEND_DIST', str(BUNDLE / 'frontend_dist' if FROZEN else ROOT / 'frontend/dist'))).resolve()
+NOTICES_PATH = BUNDLE / 'THIRD-PARTY-NOTICES.txt' if FROZEN else ROOT / 'THIRD-PARTY-NOTICES.txt'
 AUTH_TOKEN = os.getenv('FORMWEB_AUTH_TOKEN', '')
 DEV_PORTS = (5240, 5241)
 

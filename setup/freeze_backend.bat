@@ -19,6 +19,7 @@ if "%FORMWEB_ENGINE_WINDOWED%"=="0" set "WINDOWED="
   --add-data "%ROOT%\frontend\dist;frontend_dist" ^
   --add-data "%ROOT%\backend\app\stock;app\stock" ^
   --add-data "%ROOT%\library;library" ^
+  --add-data "%ROOT%\THIRD-PARTY-NOTICES.txt;." ^
   --add-binary "%ROOT%\native\target\release\formweb-core.exe;bin" ^
   --collect-submodules app --collect-submodules uvicorn --collect-data mcp --exclude-module mcp.cli --hidden-import winpty --collect-submodules keyring --copy-metadata keyring ^
   "%ROOT%\backend\formweb_engine.py" || exit /b 1

@@ -110,12 +110,16 @@ def test_unticking_a_stylesheet_sends_a_drop_and_its_font_row_goes(editor, tmp_p
 
 def test_a_refused_fetch_unticks_the_row_and_shows_the_services_sentence_in_it(editor, tmp_path):
     sentence = "cdn.example.net points at an address on this computer or a private network, so nothing was downloaded from it."
-    Service(editor.page, refuse=sentence)
+    service = Service(editor.page, refuse=sentence)
     view = pick(editor, written(tmp_path, "lap.html", PAGE))
     row = row_of(view, "cdn.example.net")
-    row.locator("input").check()
+    expect(row.locator("input")).not_to_be_checked()
+    # click, not check: the stubbed refusal can land and untick the row before check() reads the box back
+    with editor.page.expect_request("**/api/library/outside/fetch"):
+        row.locator("input").click()
     expect(row.locator(".fw-lib-out-said")).to_have_text(sentence)
     expect(row.locator("input")).not_to_be_checked()
+    assert [(f["url"], f["kind"]) for f in service.fetches] == [(CSS, "stylesheet")], service.fetches
 
 
 def test_a_new_file_pick_while_a_fetch_is_out_starts_unticked_and_the_late_answer_is_dropped(editor, tmp_path):

@@ -8,11 +8,9 @@ import hmac
 import json
 import os
 import secrets
-import shutil
-from dataclasses import replace
 from pathlib import Path
 
-from . import agent_lookup, windows_start
+from . import agent_lookup
 from .config import DATA_DIR, PORT
 from .engine import EngineError
 
@@ -78,8 +76,6 @@ def workdir():
 
 def located(kind, fresh=False):
     found = agent_lookup.find(kind, setting=None, override_vars=OVERRIDES.get(kind, ()), shell_timeout=10.0, fresh=fresh)
-    if found.path and not windows_start.startable(found.path):
-        return replace(found, state='broken', error=windows_start.REFUSED)
     return agent_lookup.check(found, child_env(path=found.path), 15.0, fresh)
 
 
@@ -136,7 +132,12 @@ def _base(binary, prompt, resume, headless, config):
 
 
 def _wrap(argv):
-    return windows_start.start_words(argv, node=lambda: shutil.which('node', path=child_env(path=argv[0]).get('PATH')))
+    """How a tab or Chat starts the program: the finder's own start, with the program's environment so a Windows shim finds
+    its node or bun. A word the Windows command interpreter would change is refused as a 400, not started."""
+    try:
+        return agent_lookup.start_argv(argv, env=child_env(path=argv[0]))
+    except agent_lookup.CommandLineRefused as error:
+        raise EngineError(str(error), 400) from error
 
 
 def argv(prompt, resume, config):

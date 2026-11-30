@@ -1,5 +1,11 @@
 # Frontend context map
 
+## Settings > About with the third-party notices · unreleased (2026-11-29)
+
+No engine change and no version bump. `backend/HASHOUT_LOG.md` has the file, its generator and `GET /api/notices`. New: `features/third-party-notices.ts` and `styles/third-party-notices.css`; in `main.ts` an `About` entry in `prefsIcons` (the `info` icon) and `prefsAdd('About', prefsGroup('Licences and notices', aboutRows()))` after Plugins.
+
+`aboutRows(load?)` gives FormWeb's licence line and a closed `details`, "Third-party notices". Its `pre` asks `/api/notices` (through `requestBlob`) the first time it is opened, shows the text as it came (`data-no-i18n`), and on a failure says that THIRD-PARTY-NOTICES.txt beside the app holds the same text and asks again at the next opening. Nothing is fetched while the section stays closed. `tests/unit/ui/third-party-notices.test.ts` covers the three cases with a stand-in loader. The two new sentences and the summary are English in every language until the next translation pass. Not run: the desktop app.
+
 ## Ticks for files from the web in the import review, the sealed frame that runs a page's script before measuring, and the body wrapper · v0.36.0 (2026-11-27)
 
 The last of five releases (0.32.0 to 0.36.0) that answer the follow-up on issue #36. No engine change. `backend/HASHOUT_LOG.md`, same version, has the download, its guards, the token store and the merge. New: `features/convert/sealed.ts`; `.fw-lib-out*` rules in `styles/library.css`; `run` as the fourth parameter of `convertSections` and as an optional parameter of `library.convert-section` (default false).
