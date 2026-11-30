@@ -224,12 +224,19 @@ def npm_sections() -> List[Section]:
     return sections
 
 
+def _vendored_note(crate: Tuple[str, str], sources: List[Tuple[str, str]]) -> str:
+    where = "; ".join(f"{name} from {url}" for name, url in sources)
+    folder = "/".join((notices_crates.VENDORED_TEXTS.replace(os.sep, "/"), f"{crate[0]}-{crate[1]}"))
+    return (f"The published crate carries no licence file; the texts below are its upstream ones, kept in {folder}/, "
+            f"whose {notices_crates.SOURCE_FILE} names where each came from: {where}.")
+
+
 def crate_sections(offline: bool, metadata: bool) -> List[Section]:
     found = notices_crates.cargo_metadata(REPO, offline) if metadata else {}
     sections = []
     for crate in notices_crates.shipped_crates(REPO):
         info = notices_crates.describe(crate, found, REPO)
-        note = CRATE_NOTES.get(info["state"], "")
+        note = _vendored_note(crate, info["sources"]) if info["state"] == "vendored" else CRATE_NOTES.get(info["state"], "")
         sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], note))
     return sections
 

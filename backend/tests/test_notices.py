@@ -59,6 +59,18 @@ def test_every_section_has_a_full_text_or_says_why_not():
     assert mpl and all("Mozilla Public License Version 2.0" in s.files[0][1] for s in mpl)
 
 
+def test_a_crate_that_ships_no_licence_file_carries_its_kept_upstream_texts_and_their_source():
+    module = notices_module()
+    sections = module.parse(NOTICES.read_text(encoding="utf-8"))
+    kept = [s for s in sections if s.kind == "crate" and "upstream ones, kept in" in s.note]
+    assert kept and not [s for s in sections if s.note == module.CRATE_NOTES["no-files"]]
+    for section in kept:
+        folder = REPO / "legal" / "licence-texts" / "crate" / f"{section.name}-{section.version}"
+        assert (folder / "SOURCE.txt").is_file()
+        assert [name for name, _ in section.files] == sorted(p.name for p in folder.iterdir() if p.name != "SOURCE.txt")
+        assert "https://" in section.note
+
+
 def test_rendering_a_parsed_file_gives_the_same_file():
     module = notices_module()
     text = NOTICES.read_text(encoding="utf-8")

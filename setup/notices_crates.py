@@ -8,6 +8,7 @@ cargo metadata when it answers, else straight from the local cargo registry."""
 import glob
 import json
 import os
+import re
 import subprocess
 import tomllib
 from typing import Dict, List, Optional, Tuple
@@ -16,6 +17,11 @@ ROOTS = (("src-tauri", "formweb"), ("native", "formweb-core"))
 LICENCE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE", "AUTHORS")
 # Standard texts for a crate that ships no licence file but whose licence is a fixed text with no copyright line to fill in.
 STANDARD_TEXTS = {"MPL-2.0": os.path.join("legal", "spdx", "MPL-2.0.txt")}
+# Upstream licence texts for a crate that ships no licence file: legal/licence-texts/crate/<name>-<version>/ holds the
+# files from the crate's repository (or the SPDX text with its holders) and a SOURCE.txt naming where each came from.
+VENDORED_TEXTS = os.path.join("legal", "licence-texts", "crate")
+SOURCE_FILE = "SOURCE.txt"
+SOURCE_LINE = re.compile(r"^  (\S+): (https://\S+)$")
 Crate = Tuple[str, str]
 
 
@@ -93,7 +99,10 @@ def describe(crate: Crate, metadata: Dict[Crate, dict], repo: str = "") -> dict:
     files = _licence_files(folder, meta.get("license_file")) if present else []
     state = "files" if files else ("no-files" if present else "missing")
     standard = STANDARD_TEXTS.get(meta.get("license") or "")
-    if state == "no-files" and standard and os.path.isfile(os.path.join(repo, standard)):
+    vendored = _vendored(crate, repo) if state == "no-files" else None
+    if vendored:
+        files, state = vendored, "vendored"
+    elif state == "no-files" and standard and os.path.isfile(os.path.join(repo, standard)):
         with open(os.path.join(repo, standard), encoding="utf-8") as handle:
             files, state = [(os.path.basename(standard) + " (standard text)", handle.read())], "standard"
     return {
@@ -101,7 +110,31 @@ def describe(crate: Crate, metadata: Dict[Crate, dict], repo: str = "") -> dict:
         "source": meta.get("repository") or f"https://crates.io/crates/{crate[0]}/{crate[1]}",
         "files": files,
         "state": state,
+        "sources": _sources(crate, repo) if state == "vendored" else [],
     }
+
+
+def _vendored_folder(crate: Crate, repo: str) -> str:
+    return os.path.join(repo, VENDORED_TEXTS, f"{crate[0]}-{crate[1]}")
+
+
+def _vendored(crate: Crate, repo: str) -> List[Tuple[str, str]]:
+    """The licence files kept in the repository for a crate that publishes none, without their SOURCE.txt."""
+    folder = _vendored_folder(crate, repo)
+    if not (repo and os.path.isfile(os.path.join(folder, SOURCE_FILE))):
+        return []
+    files = []
+    for name in sorted(os.listdir(folder)):
+        if name != SOURCE_FILE and os.path.isfile(os.path.join(folder, name)):
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                files.append((name, handle.read()))
+    return files
+
+
+def _sources(crate: Crate, repo: str) -> List[Tuple[str, str]]:
+    """(file, URL at its commit or tag) for each kept file, as its SOURCE.txt lists them."""
+    with open(os.path.join(_vendored_folder(crate, repo), SOURCE_FILE), encoding="utf-8") as handle:
+        return [(m.group(1), m.group(2)) for m in map(SOURCE_LINE.match, handle.read().splitlines()) if m]
 
 
 def _licence_files(folder: str, named: Optional[str]) -> List[Tuple[str, str]]:
