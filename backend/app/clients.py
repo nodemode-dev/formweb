@@ -5,15 +5,20 @@ Writing restores FormWeb's recommended file; for these three it never touches us
 reads one file for the whole account, ~/.gemini/config/mcp_config.json: its card adds the one entry named formweb there
 when the person asks, keeps every other entry and key, and leaves alone an entry of that name it did not write. The
 Claude Code card's Open button does not depend on its file: it starts Claude through POST /api/terminal/open with
-FormWeb's own MCP config. On Windows the Codex file names formweb.bat in this folder. The installed app ships no
-launcher, so there it writes none of these files.
+FormWeb's own MCP config. On Windows the Codex file names formweb.bat in this folder.
+
+The installed app ships no launcher, so there each file and the Antigravity entry name the running app's HTTP endpoint,
+http://127.0.0.1:PORT/mcp, instead. With FORMWEB_AUTH_TOKEN set, the three project files name that variable for the
+client to read from its own environment; the token itself is never written to disk. Antigravity's entry cannot name a
+variable, so in that case its card writes nothing. An entry FormWeb wrote for an earlier port is pointed at this one.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 from . import claude_code
-from .config import FROZEN, ROOT
+from .config import AUTH_TOKEN, FROZEN, ROOT
 from .engine import EngineError
 
 CLIENTS = {
@@ -41,10 +46,24 @@ CLIENTS = {
 }
 
 
-INSTALLED = 'The installed app does not include the formweb launcher these files start, so nothing was written. Open in Agent Connect starts each program with FormWeb\'s tools.'
+TOKEN_VAR = 'FORMWEB_AUTH_TOKEN'
+OWN_URL = re.compile(r'http://127\.0\.0\.1:[0-9]{1,5}/mcp')
+
+
+def http_content(client_id):
+    url = claude_code.mcp_url()
+    if client_id == 'codex':
+        token = f'bearer_token_env_var = "{TOKEN_VAR}"\n' if AUTH_TOKEN else ''
+        return f'[mcp_servers.formweb]\nurl = {json.dumps(url)}\n{token}startup_timeout_sec = 30\ntool_timeout_sec = 120\n'
+    named = '${' + TOKEN_VAR + '}' if client_id == 'claude-code' else '${env:' + TOKEN_VAR + '}'
+    headers = {'headers': {'Authorization': 'Bearer ' + named}} if AUTH_TOKEN else {}
+    entry = {**({'type': 'http'} if client_id == 'claude-code' else {}), 'url': url, **headers}
+    return json.dumps({'mcpServers': {'formweb': entry}}, indent=2) + '\n'
 
 
 def content(client_id, system=None):
+    if FROZEN:
+        return http_content(client_id)
     if client_id == 'codex' and (system or os.name) == 'nt':
         return f'[mcp_servers.formweb]\ncommand = {json.dumps(str(ROOT / "formweb.bat"), ensure_ascii=False)}\nargs = ["mcp"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 120\n'
     return CLIENTS[client_id]['content']
@@ -59,8 +78,18 @@ def antigravity_file():
     return Path.home() / '.gemini' / 'config' / 'mcp_config.json'
 
 
+PROTECTED = f'FORMWEB_AUTH_TOKEN is set, and FormWeb does not write that token into {ANTIGRAVITY["path"]}, so nothing was written. Open in Agent Connect starts Antigravity with FormWeb\'s tools.'
+
+
 def antigravity_entry():
+    if FROZEN:
+        return {'serverUrl': claude_code.mcp_url()}
     return {'command': str(ROOT / ('formweb.bat' if os.name == 'nt' else 'formweb')), 'args': ['mcp']}
+
+
+def antigravity_ours(entry):
+    """An installed app's entry for another port: only a serverUrl on this computer's /mcp, nothing a person added."""
+    return FROZEN and isinstance(entry, dict) and set(entry) == {'serverUrl'} and isinstance(entry['serverUrl'], str) and OWN_URL.fullmatch(entry['serverUrl']) is not None
 
 
 def antigravity_read():
@@ -75,12 +104,19 @@ def antigravity_read():
 def antigravity_card():
     data = antigravity_read()
     entry = None if data is None else data.get('mcpServers', {}).get(ANTIGRAVITY_ENTRY)
-    status = 'changed' if data is None else 'missing' if entry is None else 'ready' if entry == antigravity_entry() else 'changed'
+    guarded = FROZEN and bool(AUTH_TOKEN)  # the entry cannot carry the token, so no entry of FormWeb's can connect
+    status = 'changed' if data is None else 'missing' if entry is None else 'ready' if entry == antigravity_entry() and not guarded else 'changed'
     notes = []
     if data is None:
         notes.append(f'{ANTIGRAVITY["path"]} is not an MCP servers file FormWeb can read, so it was left alone.')
+    elif guarded and antigravity_ours(entry):
+        notes.append(f'FORMWEB_AUTH_TOKEN is set, and the {ANTIGRAVITY_ENTRY} entry in {ANTIGRAVITY["path"]} carries no token, so it cannot connect.')
+    elif status == 'changed' and antigravity_ours(entry):
+        notes.append(f'The {ANTIGRAVITY_ENTRY} entry in {ANTIGRAVITY["path"]} names another port. Write points it at this one.')
     elif status == 'changed':
         notes.append(f'{ANTIGRAVITY["path"]} has an entry named {ANTIGRAVITY_ENTRY} that FormWeb did not write, so it was left alone.')
+    if guarded:
+        notes.append(f'FORMWEB_AUTH_TOKEN is set, so Write adds no entry to {ANTIGRAVITY["path"]}.')
     if (Path.home() / '.gemini' / 'antigravity-cli' / 'mcp_config.json').is_file():
         notes.append(f'An older file, {OLDER_FILE}, was seen and left alone.')
     found = claude_code.located('antigravity').path is not None
@@ -88,8 +124,11 @@ def antigravity_card():
 
 
 def antigravity_write():
+    if FROZEN and AUTH_TOKEN:
+        raise EngineError(PROTECTED, 409)
     data = antigravity_read()
-    if data is not None and data.get('mcpServers', {}).get(ANTIGRAVITY_ENTRY) is None:
+    entry = None if data is None else data.get('mcpServers', {}).get(ANTIGRAVITY_ENTRY)
+    if data is not None and (entry is None or antigravity_ours(entry)):
         path = antigravity_file()
         data.setdefault('mcpServers', {})[ANTIGRAVITY_ENTRY] = antigravity_entry()
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -114,8 +153,6 @@ def cards():
 
 
 def write(client_id):
-    if FROZEN:
-        raise EngineError(INSTALLED, 409)
     if client_id == 'antigravity':
         return antigravity_write()
     if client_id not in CLIENTS:
