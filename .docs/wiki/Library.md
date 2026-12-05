@@ -1,6 +1,6 @@
 # Section library
 
-The library is data that ships with FormWeb: 35 section templates from the formai.studio family sites plus a header and a footer, 21 first-party page components, the `formai-studio` design-system preset and a `product-site` starter. Templates are restyled by tokens and text presets, so they are starting points for builds, not frozen copies. The full guide is `docs/LIBRARY.md`; measured fidelity to the originals is in `docs/SECTION_PARITY.md`.
+The library is data that ships with FormWeb: 35 section templates from the formai.tools family sites plus a header and a footer, 21 first-party page components, the `formai-studio` design-system preset and a `product-site` starter. Templates are restyled by tokens and text presets, so they are starting points for builds, not frozen copies. The full guide is `docs/LIBRARY.md`; measured fidelity to the originals is in `docs/SECTION_PARITY.md`.
 
 ## Where it lives
 

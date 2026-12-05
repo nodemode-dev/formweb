@@ -159,7 +159,7 @@ The picture each demo's card shows on Home, 640 x 360.
 
 ## Pictures linked by code, not stored
 
-The Lowlight orbit component's source (inside `lowlight/site.fweb` and `preview.html`) names twelve default picture addresses under `https://media.formai.studio/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures (`LICENSES.md`, "Bundled content: section library").
+The Lowlight orbit component's source (inside `lowlight/site.fweb` and `preview.html`) names twelve default picture addresses under `https://media.formai.tools/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures (`LICENSES.md`, "Bundled content: section library").
 
 ## Fonts
 
@@ -169,7 +169,7 @@ Stored inside each `.fweb` and again inside `preview.html`. All SIL Open Font Li
 | --- | --- | --- | --- |
 | Space Grotesk (400, 700) | Lowlight, Northfold Studio | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | `licenses/OFL-SpaceGrotesk.txt` |
 | IBM Plex Mono (400) | Lowlight, Looking Back, Harbour Ferries, Northfold Studio, The Slow Allotment, Wenlow Type Day | Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex" | `licenses/OFL-IBMPlexMono.txt` |
-| Inter (variable, latin) | Lowlight, through the formai.studio preset; Coldmere Plumbing | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) | `library/presets/fonts/LICENSE-Inter.txt` |
+| Inter (variable, latin) | Lowlight, through the formai.tools preset; Coldmere Plumbing | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) | `library/presets/fonts/LICENSE-Inter.txt` |
 | Playfair Display (400) | Looking Back, The Slow Allotment, Fernhollow Pottery | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display" | `licenses/OFL-PlayfairDisplay.txt` |
 | Source Serif 4 (400, 400 italic, 700) | Looking Back, The Slow Allotment | Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif) | `licenses/OFL-SourceSerif4.txt` |
 | Oswald (400, 700) | Harbour Ferries, Wenlow Type Day | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | `licenses/OFL-Oswald.txt` |
