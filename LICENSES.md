@@ -189,13 +189,13 @@ The shell's lock contains neither `ring` nor `webpki-roots` (no updater), so the
 
 ## Bundled content: section library
 
-`library/` holds the first-party section library (DEV_PLAN AD7): page components, section templates, the formai.studio preset and the product-site starter.
+`library/` holds the first-party section library (DEV_PLAN AD7): page components, section templates, the formai.tools preset and the product-site starter.
 
 | Item | Source | Licence | Notes |
 | --- | --- | --- | --- |
 | `library/presets/fonts/inter-4-var-latin.woff2` | Inter 4 variable, latin subset, as shipped in the formai-xmental-webspun kit (`_kit/public/fonts`); SHA-256 `2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa` | SIL OFL 1.1 (Copyright (c) 2016 The Inter Project Authors) | full text beside it as `LICENSE-Inter.txt`; a site that applies the preset embeds the font file in its export, and adding the OFL text to that export's credits is listed as open work in the planning sidecar |
 | `library/components/*`, `library/sections/*`, `library/presets/formai-studio.json`, `library/starters/*` | ported from formai-xmental-webspun v3.1.0 (`assets/sections/*`, `_kit/site.css`) | Apache-2.0 as part of FormWeb | the pack is NodeAgentc, Inc.'s own work, cleared by the owner on 2026-11-09 to come into FormWeb (DEV_PLAN dependencies table) |
-| pictures referenced by template defaults | `https://media.formai.studio/media/...` | owner's captures, linked, not bundled | the formai and Form app names and marks stay trademarks of NodeAgentc, Inc. |
+| pictures referenced by template defaults | `https://media.formai.tools/media/...` | owner's captures, linked, not bundled | the formai and Form app names and marks stay trademarks of NodeAgentc, Inc. |
 
 ## Bundled content: demo media
 
@@ -213,7 +213,7 @@ The shell's lock contains neither `ring` nor `webpki-roots` (no updater), so the
 | `lowlight/cover.webp`, `looking-back/cover.webp`, `harbour-ferries/cover.webp` | 640 x 360 captures of each demo's home page | Own work, Apache-2.0 as part of FormWeb | the Looking Back cover shows the Earth of `ap-17.webp` (NASA content) |
 | the sites themselves: pages, copy, styles, the harbour map | written for the demos; Lowlight is built from `library/` sections and page components | Apache-2.0 as part of FormWeb | Lowlight and Harbour Ferries are fictional; the facts in Looking Back are from the public NASA record |
 | demo fonts inside the `.fweb` files and `preview.html`: Space Grotesk 400 and 700, IBM Plex Mono 400, Playfair Display 400, Source Serif 4 400, 400 italic and 700, Oswald 400 and 700, Work Sans 400 and 700 | latin subset woff2 files copied unmodified from formvis `frontend/public/fonts/` (IBM Plex Mono, Playfair Display, Oswald) and formtxt `demo/assets/` (Space Grotesk, Source Serif 4, Work Sans, from the @fontsource packages) | SIL OFL 1.1 | full text per family in `frontend/public/demos/licenses/OFL-<Family>.txt`, unchanged from each family's `OFL.txt` in github.com/google/fonts; copyright lines in `NOTICE.md`, "Demo fonts" |
-| Inter inside Lowlight's `.fweb` and `preview.html` | `library/presets/fonts/inter-4-var-latin.woff2`, embedded by the formai.studio preset | SIL OFL 1.1 | text in `library/presets/fonts/LICENSE-Inter.txt` (row above, section library) |
+| Inter inside Lowlight's `.fweb` and `preview.html` | `library/presets/fonts/inter-4-var-latin.woff2`, embedded by the formai.tools preset | SIL OFL 1.1 | text in `library/presets/fonts/LICENSE-Inter.txt` (row above, section library) |
 | the five whole-site starters (0.28.0): Coldmere Plumbing, Northfold Studio, The Slow Allotment, Wenlow Type Day, Fernhollow Pottery: their sites, copy, styles, 45 stored pictures (SVG drawings, 256 px PNG site icons, 1200 x 630 PNG share pictures) and five covers | written and drawn in code for the starters, built through the engine's HTTP API | Apache-2.0 as part of FormWeb | no photograph and no outside picture; every name, business, person and place is invented; the fonts are the same files as the rows above (Inter from the section library row); every file is listed in `frontend/public/demos/CREDITS.md` |
 
 ## License text integrity

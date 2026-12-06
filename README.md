@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formweb.formai.studio/"><b>Download FormWeb on formai.studio</b></a> ·
+  <a href="https://formweb.formai.tools/"><b>Download FormWeb on formai.tools</b></a> ·
   <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true">Latest release</a> ·
   <a href="docs/guide/README.md">User guide</a> ·
   <a href="#run-it-from-source">Run it from source</a>
@@ -103,7 +103,7 @@
 
 The editor runs in 26 languages, switched live in Preferences (Edit > Settings..., Ctrl+comma, or Cmd+comma on macOS).
 
-A built-in library adds 35 section templates from the formai.studio sites, 21 first-party page components, a design-system preset, a product-site starter and Import HTML; see [docs/LIBRARY.md](docs/LIBRARY.md).
+A built-in library adds 35 section templates from the formai.tools sites, 21 first-party page components, a design-system preset, a product-site starter and Import HTML; see [docs/LIBRARY.md](docs/LIBRARY.md).
 
 Eight finished demo sites come with the app, on Home and under Help > Demos: Lowlight (a studio site made from library sections, with scroll scenes and animated components), Looking Back (a photo essay told in pinned scroll scenes, with a filterable gallery and a lightbox), Harbour Ferries (a service site with a fare calculator, CMS route pages, site search and redirects), and five whole-site starters, one per common kind of site: Coldmere Plumbing (business and services), Northfold Studio (portfolio), The Slow Allotment (blog), Wenlow Type Day (a one-day event) and Fernhollow Pottery (a shop window that takes orders by email). Each demo folder has a `demo.json` with its name, description and site type (`business`, `portfolio`, `blog`, `event` or `shop`). Each opens as a new, unsaved site to take apart, and Preview shows the finished site, every page, without replacing the site you are working on. Picture credits are in [frontend/public/demos/CREDITS.md](frontend/public/demos/CREDITS.md).
 
@@ -137,9 +137,9 @@ Agents can also start a blank site, set native motion and variables, build and p
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormWeb for macOS](https://formai.studio/get/formweb/macos) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
-| Windows | [Download FormWeb for Windows](https://formai.studio/get/formweb/windows) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
-| Linux | [Download FormWeb for Linux](https://formai.studio/get/formweb/linux) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
+| macOS | [Download FormWeb for macOS](https://formai.tools/get/formweb/macos) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
+| Windows | [Download FormWeb for Windows](https://formai.tools/get/formweb/windows) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
+| Linux | [Download FormWeb for Linux](https://formai.tools/get/formweb/linux) | [FormWeb releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formweb-v&expanded=true) |
 
 All FormWeb builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 

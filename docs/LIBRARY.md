@@ -2,7 +2,7 @@
 
 The library is a set of ready-made sections, page components, a design-system preset and a starter site that ship inside FormWeb. It exists so a designer can start a page from a finished, animated section and then change it like anything else on the canvas. A section from the library is a template, not a frozen copy: its colours, type, spacing and radii come from design tokens and text presets, so applying a different preset or changing a token restyles it, and every element it creates is an ordinary node you can select and edit.
 
-This release carries 35 section templates from the formai.studio family sites, two chrome templates (the header and the footer), 21 first-party page components for the effects that cannot be written as data, one preset (`formai-studio`) and one starter (`product-site`). How closely each template matches its original is recorded in [SECTION_PARITY.md](SECTION_PARITY.md). The page component mechanism itself is described in [ADVANCED_SCHEMA.md](ADVANCED_SCHEMA.md) and, for components you write yourself, in [CODE_COMPONENTS.md](CODE_COMPONENTS.md).
+This release carries 35 section templates from the formai.tools family sites, two chrome templates (the header and the footer), 21 first-party page components for the effects that cannot be written as data, one preset (`formai-studio`) and one starter (`product-site`). How closely each template matches its original is recorded in [SECTION_PARITY.md](SECTION_PARITY.md). The page component mechanism itself is described in [ADVANCED_SCHEMA.md](ADVANCED_SCHEMA.md) and, for components you write yourself, in [CODE_COMPONENTS.md](CODE_COMPONENTS.md).
 
 Everything here is plain data under `library/` plus one Python module, `backend/app/library.py`, which expands a template into ordinary engine commands. The Library panel, the HTTP routes and the command line all call that module, so an insert behaves the same from each.
 
@@ -186,7 +186,7 @@ A template installs a component with `code.instance.set` on a host node, naming 
 
 ## Bundled media
 
-Pictures, video and fonts a template needs live in `library/media/` or in a component's own `media/` folder. They are content addressed: a file is referenced as `/api/assets/<sha256>.<ext>`, which is the name the site's asset store gives the same bytes. On insert the route uploads every bundled file that a template, its components' manifests or a starter mentions, and gives the site ownership of it, so the section renders offline and travels inside the `.fweb` file and the export. `./formweb library check` fails when a referenced name is not in the library. Remote pictures on `media.formai.studio` are kept as real `https` addresses with their `width` and `height`.
+Pictures, video and fonts a template needs live in `library/media/` or in a component's own `media/` folder. They are content addressed: a file is referenced as `/api/assets/<sha256>.<ext>`, which is the name the site's asset store gives the same bytes. On insert the route uploads every bundled file that a template, its components' manifests or a starter mentions, and gives the site ownership of it, so the section renders offline and travels inside the `.fweb` file and the export. `./formweb library check` fails when a referenced name is not in the library. Remote pictures on `media.formai.tools` are kept as real `https` addresses with their `width` and `height`.
 
 ## The preset
 

@@ -4,7 +4,7 @@ FormWeb · Copyright 2026 NodeAgentc, Inc. Licensed under Apache-2.0, see LICENS
 
 FormDesign v0.19.0 and FormPath v0.23.0, supplied by the owner, were studied as read-only family architecture references. Their documents, source trees and git histories are not included in this new repository. The Apache license text is preserved from the supplied family repository. New identity SVG and starter website content are original to this build.
 
-The section library in `library/` (page components, section templates, the formai.studio preset and the product-site starter) is ported from formai-xmental-webspun v3.1.0, NodeAgentc, Inc.'s own section pack, and is distributed here under Apache-2.0 with the owner's clearance of 2026-11-09. It bundles the Inter typeface (SIL Open Font License 1.1, Copyright (c) 2016 The Inter Project Authors), whose licence text sits beside the font in `library/presets/fonts/`.
+The section library in `library/` (page components, section templates, the formai.tools preset and the product-site starter) is ported from formai-xmental-webspun v3.1.0, NodeAgentc, Inc.'s own section pack, and is distributed here under Apache-2.0 with the owner's clearance of 2026-11-09. It bundles the Inter typeface (SIL Open Font License 1.1, Copyright (c) 2016 The Inter Project Authors), whose licence text sits beside the font in `library/presets/fonts/`.
 
 Direct dependencies are registered in LICENSES.md. Build outputs and installed dependencies are omitted from source archives; installers use locked Rust/frontend versions and pinned direct Python requirements. Python transitive versions may change. Dependency notices must accompany any later compiled distribution: THIRD-PARTY-NOTICES.txt holds their full licence texts and ships in the installers and the frozen engine.
 
@@ -79,7 +79,7 @@ Coldmere Plumbing (`coldmere-plumbing/site.fweb`, 4 pictures), Northfold Studio 
 
 ### Pictures linked by code, not stored
 
-The Lowlight orbit component's source (inside `lowlight/site.fweb` and `preview.html`) names twelve default picture addresses under `https://media.formai.studio/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures (`LICENSES.md`, "Bundled content: section library").
+The Lowlight orbit component's source (inside `lowlight/site.fweb` and `preview.html`) names twelve default picture addresses under `https://media.formai.tools/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures (`LICENSES.md`, "Bundled content: section library").
 
 ### Demo fonts
 
@@ -89,7 +89,7 @@ Each demo site stores its fonts inside its `.fweb`, and `preview.html` carries t
 | --- | --- | --- | --- |
 | Space Grotesk (400, 700) | Lowlight | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | `licenses/OFL-SpaceGrotesk.txt` |
 | IBM Plex Mono (400) | Lowlight, Looking Back, Harbour Ferries | Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex" | `licenses/OFL-IBMPlexMono.txt` |
-| Inter (variable, latin) | Lowlight, through the formai.studio preset | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) | `library/presets/fonts/LICENSE-Inter.txt` |
+| Inter (variable, latin) | Lowlight, through the formai.tools preset | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter) | `library/presets/fonts/LICENSE-Inter.txt` |
 | Playfair Display (400) | Looking Back | Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display" | `licenses/OFL-PlayfairDisplay.txt` |
 | Source Serif 4 (400, 400 italic, 700) | Looking Back | Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif) | `licenses/OFL-SourceSerif4.txt` |
 | Oswald (400, 700) | Harbour Ferries | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | `licenses/OFL-Oswald.txt` |
