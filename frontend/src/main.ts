@@ -33,6 +33,7 @@ import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './featur
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
 import { VariablesPanel } from './features/variables-panel';
 import { BOARD_PRESETS, boardCommands, boardNote, canvasSize, installBoards, isBoardPage, newBoardPageCommands, type BoardKind } from './features/boards';
+import { Player } from './features/prototype';
 import { BackgroundRemover, type BackgroundStatus } from './features/background-remover';
 import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
@@ -2473,6 +2474,9 @@ installSelection({ ready, site: () => state().site, primary: () => selectedId, s
 installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote });
 registerCommands(installSelectMode({ heads: [{ head: pagesHead, kind: 'pages' }, { head: layersHead, kind: 'layers' }], lists: [pagesList, layersList], frame: canvas.frame, loaded: canvas.loaded(), ready, status: message => status(message) }));
 registerCommands(boards.commands);
+const player = new Player(canvas.frame);
+overlay.append(player.element);
+registerCommands([{ id: 'prototype.play', label: 'Play prototype', menu: 'View', keys: ['Mod+Alt+Enter'], run: () => void run(() => player.open(state().site, currentPage())), enabled: () => ready() && isBoardPage(state().site, currentPage().id), description: 'Play the open design board page as a prototype: it opens on the starting board, and clicks, hovers and delays run the flows set in the Prototype section of the Motion tab. Escape closes it.' }]);
 registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview, root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
 registerCommands(installHoverOutline({ frame: canvas.frame, loaded: () => canvas.loaded(), list: layersList, ready, editing: () => !preview && !fullPreview.isOpen, busy: () => insertFlyout.isOpen() || !scrim.hidden || tryKit.busy(), root: () => currentPage().root, selectionIds: selectedIds, status: message => status(message) }));
 const vector = installVector({ canvas, getSelected: () => selectedId, select: selectNode, pageRoot: () => currentPage().root, notify: message => status(message, true), panelHost: document.body });

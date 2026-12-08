@@ -139,8 +139,23 @@ fn design_fonts(value:&Value)->Result<(),String>{let entries=maps(value,"fonts")
         if let Some(display)=font.get("display"){if !display.as_str().map(|s|["swap","block","fallback","optional"].contains(&s)).unwrap_or(false){return Err("invalid font display".into());}}}
     Ok(())}
 // Design board pages (issue #52): a page whose root is a free canvas; each element directly under the root is a board the editor moves by its position. `color` is the canvas around the boards.
-fn boards(site:&Site,value:&Value)->Result<(),String>{keys(value,&["pages"])?;let pages=maps(value,"pages")?;if pages.len()>64{return Err("too many design board pages".into());}
-    for(id,entry)in pages{page(site,id)?;keys(entry,&["color"])?;if let Some(color)=entry.get("color"){if !color.as_str().map(|c|c.len()<=64&&safe_css_value(c)).unwrap_or(false){return Err("invalid design board color".into());}}}
+// `flows` (prototype flows) maps an element to up to 10 interactions, each a trigger and what it does in Play: go to a board, open one as an overlay, close the overlay or go back. `starts` names each board page's first board.
+pub fn board_of(site:&Site,value:&Value,id:&str)->Option<String>{let pages=value.get("pages")?.as_object()?;site.pages.iter().filter(|p|pages.contains_key(&p.id)).find(|p|site.nodes.get(&p.root).map(|r|r.children.iter().any(|c|c==id)).unwrap_or(false)).map(|p|p.id.clone())}
+fn flow(site:&Site,value:&Value,entry:&Value)->Result<(),String>{keys(entry,&["trigger","delay","action","target","transition","duration","easing"])?;
+    let trigger=string(entry,"trigger")?;if !["click","hover","delay"].contains(&trigger){return Err("a flow trigger is click, hover or delay".into());}
+    match entry.get("delay"){Some(delay)=>{if trigger!="delay"||!delay.as_u64().map(|d|d<=60000).unwrap_or(false){return Err("delay is 0 to 60000 milliseconds, for a delay trigger".into());}},None=>if trigger=="delay"{return Err("a delay trigger needs its delay".into());}}
+    let action=string(entry,"action")?;if !["board","overlay","close","back"].contains(&action){return Err("a flow action is board, overlay, close or back".into());}
+    match entry.get("target"){Some(target)=>{let target=target.as_str().ok_or("target must be a board id")?;if !["board","overlay"].contains(&action)||board_of(site,value,target).is_none(){return Err("a flow target is a board, for a board or overlay action".into());}},None=>if ["board","overlay"].contains(&action){return Err("a board or overlay action needs its target".into());}}
+    if let Some(transition)=entry.get("transition"){if !transition.as_str().map(|t|["instant","dissolve","slide-left","slide-right","slide-up","slide-down","push-left","push-right"].contains(&t)).unwrap_or(false){return Err("unknown flow transition".into());}}
+    number(entry,"duration",5000)?;
+    if let Some(easing)=entry.get("easing"){if !easing.as_str().map(|e|["linear","ease","ease-in","ease-out","ease-in-out"].contains(&e)).unwrap_or(false){return Err("unknown flow easing".into());}}
+    Ok(())}
+pub fn validate_boards(site:&Site,value:&Value)->Result<(),String>{boards(site,value)}
+fn boards(site:&Site,value:&Value)->Result<(),String>{keys(value,&["pages","flows","starts"])?;let pages=maps(value,"pages")?;if pages.len()>64{return Err("too many design board pages".into());}
+    for(id,entry)in &pages{page(site,id)?;keys(entry,&["color"])?;if let Some(color)=entry.get("color"){if !color.as_str().map(|c|c.len()<=64&&safe_css_value(c)).unwrap_or(false){return Err("invalid design board color".into());}}}
+    let flows=maps(value,"flows")?;if flows.len()>500{return Err("too many elements with flows".into());}
+    for(id,list)in flows{node(site,id)?;let list=list.as_array().filter(|l|(1..=10).contains(&l.len())).ok_or("an element has 1 to 10 flows")?;for entry in list{flow(site,value,entry)?;}}
+    for(id,start)in maps(value,"starts")?{if !pages.iter().any(|(p,_)|p.as_str()==id.as_str()){return Err("a starting board belongs to a design board page".into());}let start=start.as_str().ok_or("a starting board is a board id")?;if board_of(site,value,start).as_deref()!=Some(id.as_str()){return Err("a starting board must be a board of its page".into());}}
     Ok(())}
 fn same_token(a:&str,b:&str)->bool{a.trim_start_matches("--")==b.trim_start_matches("--")}
 fn mode_ids(collection:&Value)->Vec<&str>{collection.get("modes").and_then(Value::as_array).map(|modes|modes.iter().filter_map(|m|m.get("id").and_then(Value::as_str)).collect()).unwrap_or_default()}

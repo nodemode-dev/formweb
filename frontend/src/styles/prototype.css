@@ -1,0 +1,19 @@
+/* Play window for prototype flows, and the Prototype section of the Motion tab. Mounted once; tokens only. */
+.fw-player { position: fixed; inset: 0; z-index: var(--z-overlay); pointer-events: auto; display: grid; grid-template-rows: 44px minmax(0, 1fr); background: var(--surface-0); }
+.fw-player[hidden] { display: none; }
+.fw-player-bar { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-bottom: 1px solid var(--line-1); }
+.fw-player-title { flex: 1; overflow: hidden; color: var(--text-primary); font-size: var(--fs-12); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.fw-player-button { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 28px; }
+.fw-player-stage { position: relative; min-height: 0; }
+.fw-player-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.fw-flows { display: flex; flex-direction: column; gap: var(--space-2); }
+.fw-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 28px; align-items: end; gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-1); }
+.fw-flow > .field { min-width: 0; }
+.fw-flow > :nth-child(1) { grid-area: 1 / 1; } .fw-flow > :nth-child(2) { grid-area: 1 / 2; } .fw-flow > :nth-child(3) { grid-area: 1 / 3; }
+.fw-flow > :nth-child(4) { grid-area: 2 / 1; } .fw-flow > :nth-child(5) { grid-area: 2 / 2; } .fw-flow > :nth-child(6) { grid-area: 2 / 3; }
+.fw-flow > :nth-child(7) { grid-area: 3 / 1; } .fw-flow > :nth-child(8) { grid-area: 3 / 2; }
+.fw-flow > .field[hidden] { display: none; }
+.fw-flow-remove { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); }
+.fw-flow-remove:hover { background: var(--bg-hover); color: var(--text-primary); }
+.fw-flow-start { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); color: var(--text-secondary); font-size: var(--fs-12); }
+.fw-flow-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
