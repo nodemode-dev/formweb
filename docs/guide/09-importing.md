@@ -209,12 +209,15 @@ The old page's difference is in line heights: pages with an old HTML 4 doctype a
 What arrives:
 
 - Every top-level frame or layer is a board, placed as it was; the frames inside a section become boards of their own.
-- Frames, groups, rectangles, ellipses, text, images and vectors keep their size, place, fill, gradient, stroke, corner radius, shadow, blur, opacity and rotation. Auto layout frames keep their direction, gap, padding and alignment.
-- Components and their instances are drawn as layers, with each instance's text and other overrides.
-- Colour and number variables become tokens in **Variables** collections, with their modes, and fills bound to a variable use it.
-- Prototype links (on click, on hover, after delay) that go to a frame, open one as an overlay, close it or go back become flows, and the starting frame is the starting board, ready for **View > Play prototype**.
+- Frames, groups, rectangles, ellipses, text, images and vectors keep their size, place, fill, gradient, stroke, corner radius, shadow, blur, opacity, rotation, flip and blend mode. Auto layout frames keep their direction, gap, padding, alignment, wrapping and stroke room; grid layouts stay grids, with their tracks, gaps and spans.
+- Hidden layers come in hidden, so you can show them in the layers panel. Masks clip the layers above them.
+- Text keeps every style it mixes: each run of characters keeps its own font, weight, size, colour, decoration and link.
+- Components and their instances are drawn as layers, with each instance's text, properties, swapped components, shared styles and other overrides.
+- Colour and number variables become tokens in **Variables** collections, with their modes, and fills bound to a variable use it; a frame that picks a mode keeps it.
+- Prototype links (on click, on hover, after delay) that go to a frame, open one as an overlay, close it or go back become flows, and the starting frame is the starting board, ready for **View > Play prototype**. A component that changes to another variant on hover or click (an interactive component) brings that variant in hidden beside it, with a **Change to** flow, so the hover or click plays. A layer that opens a web address on click becomes a link to it.
+- Inter, the font many design files use, comes with FormWeb and is added to the site's fonts when the file uses it.
 
-What is left out, named in the status line after the import: hidden layers, masks, grid layouts (placed by position instead), text that mixes several styles (it takes the style of its first characters), and anything past 4,000 elements in one import. Fonts are named but not brought: text shows in the font when it is on the computer or in the site, else in the fallback.
+One import brings up to 60,000 elements, so a whole design system file comes in at once. What is still drawn approximately or left out is named in the status line after the import: angular and diamond gradients and tiled images are drawn approximately, and fonts other than Inter are named but not brought: text shows in the font when it is on the computer or in the site, else in the fallback.
 
 ## FormWeb projects: .fweb and .fpub
 
