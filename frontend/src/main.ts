@@ -31,6 +31,7 @@ import './dock/dock.css';
 import { formwebDock } from './dock-adapter';
 import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './features/brand-kit';
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
+import { VariablesPanel } from './features/variables-panel';
 import { BackgroundRemover, type BackgroundStatus } from './features/background-remover';
 import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
@@ -1192,6 +1193,9 @@ const teamLibraries = new TeamLibraries({
   assetUrl: url => apiBase && url.startsWith('/') ? apiBase + url : url
 });
 teamPane.append(teamLibraries.element);
+const variablesPane = dialogPane('variables');
+const variablesPanel = new VariablesPanel({ state, commands: batch => commands(batch), notify: (message, error) => status(message, error) });
+variablesPane.append(variablesPanel.element);
 const backgroundPane = dialogPane('background');
 const backgroundRemover = new BackgroundRemover({
   status: () => request<BackgroundStatus>('/api/background/status'),
@@ -1254,6 +1258,7 @@ function updateBrand(next: EditorState): void {
   fill(brandColorList, [...brand.colors.map(item => ({ ...item, name: `Brand color ${item.name}` })), ...brand.teamColors.map(item => ({ ...item, name: `Team color ${item.name}` }))], '');
   fill(brandFontList, [...brand.fonts.map(item => ({ ...item, name: `Brand font ${item.name}` })), ...brand.teamFonts.map(item => ({ ...item, name: `Team font ${item.name}` }))], '');
   if (dialogMode === 'brand') brandKit.update(next);
+  if (dialogMode === 'variables') variablesPanel.update(next);
 }
 const tokensPane = dialogPane('tokens');
 const tokensList = element('div');
@@ -1869,7 +1874,7 @@ function openDialog(id: string): void {
   if (!lastState && !['settings', 'help'].includes(id)) return;
   if (scrim.hidden) lastFocus = document.activeElement as HTMLElement;
   dialogMode = id;
-  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
+  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
   text(dialogTitle, titles[id] || id);
   panes.forEach((pane, key) => { pane.hidden = key !== id; });
   const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
@@ -1891,6 +1896,7 @@ function openDialog(id: string): void {
   if (id === 'tokens') updateTokens();
   if (id === 'page') { pageSlug.reset(); options(newPageLook, startChoices(state().site, currentPage().id)); newPageLook.value = ''; }
   if (id === 'brand') brandKit.update(state());
+  if (id === 'variables') variablesPanel.update(state());
   if (id === 'team') void teamLibraries.refresh().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'stock') void stockLibrary.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'generate-site') void siteGenerator.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
@@ -2395,6 +2401,7 @@ registerCommands([
   ...PRESETS.map(preset => ({ id: `workspace.${preset.id}`, label: `${preset.label} workspace`, menu: 'Window', group: 5, run: () => usePreset(preset.id), checked: () => layout.preset === preset.id })),
   { id: 'workspace.reset', label: 'Reset this workspace', menu: 'Window', group: 5, run: () => { layout.resetPreset(); rail.refresh(); } },
   { id: 'window.tokens', label: 'Design system...', menu: 'Window', group: 2, run: () => openDialog('tokens'), enabled: ready },
+  { id: 'window.variables', label: 'Variables...', menu: 'Window', group: 2, keys: ['Mod+Alt+K'], run: () => openDialog('variables'), enabled: ready },
   { id: 'window.brand', label: 'Brand kit...', menu: 'Window', group: 2, run: () => openDialog('brand'), enabled: ready },
   { id: 'window.team', label: 'Team libraries...', menu: 'Window', group: 2, run: () => openDialog('team'), enabled: ready },
   { id: 'window.studio', label: 'Website studio...', menu: 'Window', group: 2, run: () => featureStudio.button.click(), enabled: ready },

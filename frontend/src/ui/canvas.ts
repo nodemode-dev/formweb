@@ -2,6 +2,7 @@ import type { Collection, Page, Site } from '../types';
 import { t } from '../i18n';
 import type { LayerFrame, LayerName } from '../features/try/types';
 import { pictureSizes } from '../features/convert/snapshot';
+import { modeAttributes, modeCss } from '../features/variable-modes';
 
 type ItemContext = { collection: string; item: Collection['items'][number]; ids: Record<string, string>; suffix: string };
 
@@ -78,6 +79,7 @@ export class Canvas {
   private tokenOverride: Record<string, string> = {};
   private tokenNames = new Set<string>();
   private faceCss = '';
+  private modeStyle: HTMLStyleElement | null = null;
   private faceStyle?: HTMLStyleElement;
   private motionFrame: Record<string, Record<string, string>> | null = null;
   private layers: Record<LayerName, LayerFrame | null> = { play: null, trial: null };
@@ -264,6 +266,11 @@ export class Canvas {
     }
     for (const property of this.tokenNames) if (!names.has(property)) this.doc.documentElement.style.removeProperty(property);
     this.tokenNames = names;
+    const modes = modeCss(site, 'body', (name, content) => safeStyle(name, content));
+    if (modes || this.modeStyle) {
+      if (!this.modeStyle) { this.modeStyle = this.doc.createElement('style'); this.doc.head.append(this.modeStyle); }
+      if (this.modeStyle.textContent !== modes) this.modeStyle.textContent = modes;
+    }
     const visited = new Set<string>();
     const root = this.patch(site, page.root, selected, scope, locale, visited);
     if (root && root.parentNode !== this.doc.body) this.doc.body.append(root);
@@ -381,7 +388,7 @@ export class Canvas {
     node.toggleAttribute('data-fw-selected', selected === id);
     node.toggleAttribute('data-fw-marked', this.marked.has(id) && selected !== id);
     this.scopes.set(key, context?.ids || {});
-    const attributes = { ...data.attrs };
+    const attributes = { ...data.attrs, ...modeAttributes(site, id) };
     let displayedText = site.locales[locale]?.[id] ?? data.text;
     if (data.binding?.field) {
       const collection = site.collections[data.binding.collection];
@@ -394,7 +401,8 @@ export class Canvas {
     const nextAttrs = new Set<string>();
     for (const [name, content] of Object.entries(attributes)) {
       const vectorAttribute = vectorTags.has(tag) && vectorAttributes.has(name) && safeVectorValue(name, content);
-      if ((!allowedAttributes.has(name) && !vectorAttribute && !/^aria-[a-z-]+$/.test(name) && !/^data-[a-z-]+$/.test(name)) || (/^data-fw-/.test(name) && name !== 'data-fw-theme-only')) continue;
+      const modeAttribute = /^data-fw-mode-[A-Za-z0-9_-]{1,96}$/.test(name) && /^[A-Za-z0-9_-]{1,32}$/.test(content);
+      if (!modeAttribute && ((!allowedAttributes.has(name) && !vectorAttribute && !/^aria-[a-z-]+$/.test(name) && !/^data-[a-z-]+$/.test(name)) || (/^data-fw-/.test(name) && name !== 'data-fw-theme-only'))) continue;
       if (['href', 'src', 'poster'].includes(name) && !safeUrl(content)) continue;
       if (name === 'srcset' && !content.split(',').every(candidate => safeUrl(candidate.trim().split(/\s+/)[0]))) continue;
       let actual = content;
