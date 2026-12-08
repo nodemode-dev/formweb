@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.0 · 2026-12-08
+
+- The first of five releases for issue #52, interface design: variables with modes.
+- **Window > Variables...** (Ctrl+Alt+K, Cmd+Option+K on a Mac) groups the site's tokens into collections, each with as many modes as you need, for example a Theme collection with Light and Dark. The table has one column per mode: the first column is the token itself, the others hold that mode's own value. Rename collections and modes in place, add and remove modes, create a variable, bring in a token the site already has, or take one out (the token stays).
+- **Dark mode of the system** picks the mode visitors whose computer is set to dark see, when no element chooses one.
+- The Design tab starts with **Variable modes**: one list per collection, with **Auto** (the mode of the element around it, named in brackets) and the collection's modes. Everything inside the element shows that mode, on the canvas and in the exported site. Every change is one undo step.
+- Removing a token, a mode or a collection also removes it from every element that used it, in the same step.
+- Agents: `design.set` is documented with its new `collections` and `modes` keys and listed with the design system tools; `window.variables` opens the window.
+- Known gaps: nothing was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader. Variables hold CSS values only (no booleans or text content yet).
+
 ## 0.37.0 · 2026-11-30
 
 - Menus in the menu bar always open just under their button and are at most three quarters of the window tall; what does not fit scrolls. Before, in a short window a menu could be moved up over the menu bar.

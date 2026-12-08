@@ -1,0 +1,31 @@
+/* Variables window. The skeleton mounts once; collections, mode columns and rows are keyed. Tokens only. */
+.fw-vars { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: var(--space-4); min-height: 360px; }
+.fw-vars-nav { display: flex; flex-direction: column; gap: var(--space-2); padding-right: var(--space-3); border-right: 1px solid var(--line-1); }
+.fw-vars-title { color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.fw-vars-collections { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; }
+.fw-vars-collection { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); min-height: 30px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font-size: var(--fs-12); text-align: left; }
+.fw-vars-collection:hover { background: var(--bg-hover); }
+.fw-vars-collection[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-primary); font-weight: 600; }
+.fw-vars-collection-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-vars-count { color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; }
+.fw-vars-new { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: var(--space-1); margin-top: auto; }
+.fw-vars-main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.fw-vars-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto 28px; align-items: center; gap: var(--space-2); }
+.fw-vars-system { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
+.fw-vars-row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) 28px; align-items: center; gap: var(--space-2); min-height: 34px; border-bottom: 1px solid var(--line-1); }
+.fw-vars-head { min-height: 30px; color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; }
+.fw-vars-rows { display: flex; flex-direction: column; min-height: 0; max-height: 320px; overflow-y: auto; }
+.fw-vars-modes { display: grid; grid-template-columns: repeat(var(--fw-vars-modes, 1), minmax(0, 1fr)); gap: var(--space-2); min-width: 0; }
+.fw-vars-cell { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.fw-vars-cell > input { flex: 1; min-width: 0; }
+.fw-vars-value > input { font-family: var(--font-mono); font-size: var(--fs-11); }
+.fw-vars-name { color: var(--text-primary); font-size: var(--fs-12); }
+.fw-vars-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-vars-swatch { flex: none; width: 14px; height: 14px; border: 1px solid var(--line-2); border-radius: var(--radius-xs); }
+.fw-vars-icon { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); }
+.fw-vars-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+.fw-vars-icon[hidden] { display: none; }
+.fw-vars-add { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr) auto; gap: var(--space-2); padding-top: var(--space-2); }
+.fw-vars-add > select:last-child { grid-column: 1 / -1; }
+.fw-vars-create { display: inline-flex; align-items: center; gap: var(--space-1); }
+.fw-vars-empty { margin: var(--space-2) 0; }

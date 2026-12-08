@@ -97,6 +97,18 @@ In Harbour Ferries the pages use `var(--bg)`, which is `#f3f6f7`. Setting `--bg`
 
 Below the token list, the **Themes** block lets a site have a second set of values for the other theme (light or dark): fill a token there to give it another value in that theme, and leave it empty to keep the default. The moon and sun buttons above the canvas show the page in each theme. A site with no themes says so in the block: Default theme reads None, every visitor sees the one set of colors, and the moon and sun buttons are greyed out, because the published page has no other theme to show. Pick Dark or Light as the default theme to start a second set of values; picking None again removes the themes. Visitors can switch themes, and their choice is remembered on their device.
 
+## Variables and modes
+
+Themes give a site two sets of colors. **Variables** (**Window > Variables...**, `Ctrl+Alt+K`, `Cmd+Option+K` on a Mac) go further: you group tokens into **collections**, and each collection can have as many **modes** as you need, for example a Theme collection with Light and Dark, or a Sizes collection with Compact and Comfortable.
+
+- The left column lists the collections. Type a name under it and press **+** to add one. A new collection has one mode, Mode 1.
+- The table shows the chosen collection's variables, one column per mode. Click a mode's name to rename it, **+** at the end of the header row adds a mode, and **x** beside a mode removes it (the first mode cannot be removed).
+- The first column is the token itself: changing a value there changes the token everywhere it is used. The other columns hold that mode's own value; leave one empty to use the first mode's value.
+- **Create variable** adds a new token to the collection with its first value. **Add an existing token** brings in a token the site already has. The trash at the end of a row takes the token out of the collection; the token stays in the design system.
+- **Dark mode of the system** picks the mode a visitor whose computer is set to dark sees, when no element chooses a mode.
+
+To use a mode, select an element and open **Variable modes** at the top of the **Design** tab: each collection has a list with **Auto** (the mode of the element around it, named in brackets) and the collection's modes. Everything inside the element shows the chosen mode's values, on the canvas and in the exported site, so a dark band in a light page is one choice on that band. Every change is one undo step.
+
 ## Next
 
 [Preview](06-preview.md).
