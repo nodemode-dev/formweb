@@ -94,6 +94,19 @@ The paragraph is now inside a new, empty div called **Container**, which is sele
 
 Drag other elements into the container, or give it a background and padding in the right panel.
 
+## Design board pages
+
+A design board page is a free canvas for laying out screens side by side, as in a design tool, instead of a web page that flows from top to bottom. Choose **Page > New design board page**: FormWeb adds a page called Design board with one Desktop frame and opens it. The page is marked not to be indexed by search engines.
+
+- Every element directly on the page is a **board**: a frame, a rectangle, an ellipse or an image. Its name is shown above it.
+- **Insert > Frame...** (`F`) opens **Add to the board**: pick the kind, a size (Desktop 1440 × 1024, Laptop, Tablet, Phone, Square, Presentation, or type a width and height), a name, and for an image the image file. The new board is placed to the right of the others.
+- Drag a board, or its name, to move it anywhere. Double-click the name to rename it; Enter keeps the name and Escape puts the old one back. Every move and rename is one undo step.
+- The canvas grows as boards move outward, so there is always room around them.
+- Inside a board, build as on any page: add elements, sections and components, and arrange them with the usual layout tools.
+- With a board, or any element placed by position, selected, the **Frame** section at the top of the Design tab has its X, Y, W and H, rotation, corner radius, opacity, fill, stroke and stroke weight, **Clip content**, and **Frame size** to resize it to a preset.
+
+A board's size is just its size: it has nothing to do with breakpoints, and the canvas never switches breakpoints because of a board.
+
 ## Copy and paste styles
 
 Copy styles takes the look of one element and gives it to another.
