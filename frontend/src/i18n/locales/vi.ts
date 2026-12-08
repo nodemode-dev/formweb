@@ -3205,9 +3205,10 @@ export default [
   "{0} biến trong {1} bộ sưu tập, {2} hình ảnh.",
   "{0} bảng vẽ, {1} lớp",
   "Hãy đánh dấu ít nhất một trang để nhập.",
-  "Các trang đã đánh dấu có {0} lớp; mỗi lần nhập mang vào tối đa 4.000, nên các lớp cuối sẽ bị bỏ qua. Đánh dấu ít trang hơn để mang vào tất cả.",
+  "Các trang đã đánh dấu có {0} lớp; mỗi lần nhập mang vào tối đa 60.000, nên các lớp cuối sẽ bị bỏ qua. Đánh dấu ít trang hơn để mang vào tất cả.",
   "Mỗi trang đã đánh dấu trở thành một trang bảng vẽ. Việc nhập được hoàn tác trong một bước.",
   "Hãy chọn tệp .fig và đánh dấu ít nhất một trang trước.",
   "Đã nhập 1 trang từ {0}.",
   "Đã nhập {0} trang từ {1}.",
+  "Đổi thành",
 ] as readonly string[];

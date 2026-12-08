@@ -3205,9 +3205,10 @@ export default [
   "Proměnné: {0} v kolekcích: {1}, obrázky: {2}.",
   "Plochy: {0}, vrstvy: {1}",
   "Zaškrtněte aspoň jednu stránku k importu.",
-  "Zaškrtnuté stránky mají vrstev: {0}; jeden import přenese nejvýše 4 000, takže poslední budou vynechány. Zaškrtněte méně stránek, abyste přenesli všechny.",
+  "Zaškrtnuté stránky mají vrstev: {0}; jeden import přenese nejvýše 60 000, takže poslední budou vynechány. Zaškrtněte méně stránek, abyste přenesli všechny.",
   "Každá zaškrtnutá stránka se stane stránkou s plochami. Import se vrací jedním krokem.",
   "Nejprve vyberte soubor .fig a zaškrtněte aspoň jednu stránku.",
   "Importována 1 stránka z {0}.",
   "Importované stránky z {1}: {0}.",
+  "Změnit na",
 ] as readonly string[];

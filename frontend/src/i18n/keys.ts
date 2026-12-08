@@ -3205,9 +3205,10 @@ export const KEYS: readonly string[] = [
   "{0} variables in {1} collections, {2} images.",
   "{0} boards, {1} layers",
   "Tick at least one page to import.",
-  "The ticked pages hold {0} layers; one import brings at most 4,000, so the last ones will be left out. Tick fewer pages to bring them all.",
+  "The ticked pages hold {0} layers; one import brings at most 60,000, so the last ones will be left out. Tick fewer pages to bring them all.",
   "Each ticked page becomes a design board page. Import is one undo step.",
   "Choose a .fig file and tick at least one page first.",
   "1 page imported from {0}.",
   "{0} pages imported from {1}.",
+  "Change to",
 ];

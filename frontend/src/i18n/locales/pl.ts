@@ -3205,9 +3205,10 @@ export default [
   "Zmienne: {0} w kolekcjach: {1}, obrazy: {2}.",
   "Obszary: {0}, warstwy: {1}",
   "Zaznacz co najmniej jedną stronę do importu.",
-  "Zaznaczone strony mają warstw: {0}; jeden import przenosi najwyżej 4000, więc ostatnie zostaną pominięte. Zaznacz mniej stron, aby przenieść wszystkie.",
+  "Zaznaczone strony mają warstw: {0}; jeden import przenosi najwyżej 60 000, więc ostatnie zostaną pominięte. Zaznacz mniej stron, aby przenieść wszystkie.",
   "Każda zaznaczona strona staje się stroną z obszarami projektowymi. Import cofa się jednym krokiem.",
   "Najpierw wybierz plik .fig i zaznacz co najmniej jedną stronę.",
   "Zaimportowano 1 stronę z {0}.",
   "Zaimportowano strony z {1}: {0}.",
+  "Zmień na",
 ] as readonly string[];

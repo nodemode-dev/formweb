@@ -3205,9 +3205,10 @@ export default [
   "{0} variables dans {1} collections, {2} images.",
   "{0} plans de travail, {1} calques",
   "Cochez au moins une page à importer.",
-  "Les pages cochées contiennent {0} calques ; une importation en apporte au plus 4 000, les derniers seront donc laissés de côté. Cochez moins de pages pour tout apporter.",
+  "Les pages cochées contiennent {0} calques ; une importation en apporte au plus 60 000, les derniers seront donc laissés de côté. Cochez moins de pages pour tout apporter.",
   "Chaque page cochée devient une page de plans de travail. L'importation s'annule en une seule étape.",
   "Choisissez d'abord un fichier .fig et cochez au moins une page.",
   "1 page importée depuis {0}.",
   "{0} pages importées depuis {1}.",
+  "Changer en",
 ] as readonly string[];

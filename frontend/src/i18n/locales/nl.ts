@@ -3205,9 +3205,10 @@ export default [
   "{0} variabelen in {1} collecties, {2} afbeeldingen.",
   "{0} tekenvlakken, {1} lagen",
   "Vink minstens één pagina aan om te importeren.",
-  "De aangevinkte pagina's hebben {0} lagen; één import brengt er hoogstens 4.000, dus de laatste blijven weg. Vink minder pagina's aan om ze allemaal te brengen.",
+  "De aangevinkte pagina's hebben {0} lagen; één import brengt er hoogstens 60.000, dus de laatste blijven weg. Vink minder pagina's aan om ze allemaal te brengen.",
   "Elke aangevinkte pagina wordt een pagina met tekenvlakken. Importeren is één stap ongedaan maken.",
   "Kies eerst een .fig-bestand en vink minstens één pagina aan.",
   "1 pagina geïmporteerd uit {0}.",
   "{0} pagina's geïmporteerd uit {1}.",
+  "Wijzigen in",
 ] as readonly string[];

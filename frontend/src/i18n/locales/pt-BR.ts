@@ -3205,9 +3205,10 @@ export default [
   "{0} variáveis em {1} coleções, {2} imagens.",
   "{0} quadros, {1} camadas",
   "Marque pelo menos uma página para importar.",
-  "As páginas marcadas têm {0} camadas; uma importação traz no máximo 4.000, então as últimas ficarão de fora. Marque menos páginas para trazer todas.",
+  "As páginas marcadas têm {0} camadas; uma importação traz no máximo 60.000, então as últimas ficarão de fora. Marque menos páginas para trazer todas.",
   "Cada página marcada vira uma página de quadros de design. A importação é uma única etapa de desfazer.",
   "Escolha um arquivo .fig e marque pelo menos uma página primeiro.",
   "1 página importada de {0}.",
   "{0} páginas importadas de {1}.",
+  "Mudar para",
 ] as readonly string[];

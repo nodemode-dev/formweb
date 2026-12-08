@@ -3205,9 +3205,10 @@ export default [
   "{0} variabler i {1} samlinger, {2} billeder.",
   "{0} tegneflader, {1} lag",
   "Markér mindst én side, der skal importeres.",
-  "De markerede sider har {0} lag; én import henter højst 4.000, så de sidste udelades. Markér færre sider for at hente dem alle.",
+  "De markerede sider har {0} lag; én import henter højst 60.000, så de sidste udelades. Markér færre sider for at hente dem alle.",
   "Hver markeret side bliver en side med tegneflader. Importen fortrydes i ét trin.",
   "Vælg først en .fig-fil, og markér mindst én side.",
   "1 side importeret fra {0}.",
   "{0} sider importeret fra {1}.",
+  "Skift til",
 ] as readonly string[];

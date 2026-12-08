@@ -3205,9 +3205,10 @@ export default [
   "{0} variabel dalam {1} koleksi, {2} gambar.",
   "{0} papan, {1} lapisan",
   "Centang setidaknya satu halaman untuk diimpor.",
-  "Halaman yang dicentang memiliki {0} lapisan; satu impor membawa paling banyak 4.000, jadi yang terakhir tidak ikut. Centang lebih sedikit halaman untuk membawa semuanya.",
+  "Halaman yang dicentang memiliki {0} lapisan; satu impor membawa paling banyak 60.000, jadi yang terakhir tidak ikut. Centang lebih sedikit halaman untuk membawa semuanya.",
   "Setiap halaman yang dicentang menjadi halaman papan desain. Impor dibatalkan dalam satu langkah.",
   "Pilih file .fig dan centang setidaknya satu halaman terlebih dahulu.",
   "1 halaman diimpor dari {0}.",
   "{0} halaman diimpor dari {1}.",
+  "Ubah ke",
 ] as readonly string[];

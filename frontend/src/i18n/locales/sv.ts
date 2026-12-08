@@ -3205,9 +3205,10 @@ export default [
   "{0} variabler i {1} samlingar, {2} bilder.",
   "{0} ritytor, {1} lager",
   "Markera minst en sida att importera.",
-  "De markerade sidorna har {0} lager; en import tar med högst 4 000, så de sista utelämnas. Markera färre sidor för att ta med alla.",
+  "De markerade sidorna har {0} lager; en import tar med högst 60 000, så de sista utelämnas. Markera färre sidor för att ta med alla.",
   "Varje markerad sida blir en sida med ritytor. Importen ångras i ett steg.",
   "Välj först en .fig-fil och markera minst en sida.",
   "1 sida importerad från {0}.",
   "{0} sidor importerade från {1}.",
+  "Byt till",
 ] as readonly string[];

@@ -3205,9 +3205,10 @@ export default [
   "{0} Variablen in {1} Sammlungen, {2} Bilder.",
   "{0} Zeichenflächen, {1} Ebenen",
   "Mindestens eine Seite zum Importieren ankreuzen.",
-  "Die angekreuzten Seiten haben {0} Ebenen; ein Import bringt höchstens 4.000, die letzten bleiben also weg. Weniger Seiten ankreuzen, um alle zu bringen.",
+  "Die angekreuzten Seiten haben {0} Ebenen; ein Import bringt höchstens 60.000, die letzten bleiben also weg. Weniger Seiten ankreuzen, um alle zu bringen.",
   "Jede angekreuzte Seite wird eine Seite mit Zeichenflächen. Der Import ist ein Rückgängig-Schritt.",
   "Zuerst eine .fig-Datei wählen und mindestens eine Seite ankreuzen.",
   "1 Seite aus {0} importiert.",
   "{0} Seiten aus {1} importiert.",
+  "Wechseln zu",
 ] as readonly string[];

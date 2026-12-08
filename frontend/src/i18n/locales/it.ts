@@ -3205,9 +3205,10 @@ export default [
   "{0} variabili in {1} raccolte, {2} immagini.",
   "{0} tavole, {1} livelli",
   "Seleziona almeno una pagina da importare.",
-  "Le pagine selezionate hanno {0} livelli; un'importazione ne porta al massimo 4.000, quindi gli ultimi resteranno fuori. Seleziona meno pagine per portarli tutti.",
+  "Le pagine selezionate hanno {0} livelli; un'importazione ne porta al massimo 60.000, quindi gli ultimi resteranno fuori. Seleziona meno pagine per portarli tutti.",
   "Ogni pagina selezionata diventa una pagina di tavole di design. L'importazione è un solo passo di annullamento.",
   "Scegli prima un file .fig e seleziona almeno una pagina.",
   "1 pagina importata da {0}.",
   "{0} pagine importate da {1}.",
+  "Cambia in",
 ] as readonly string[];

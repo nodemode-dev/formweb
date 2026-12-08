@@ -3205,9 +3205,10 @@ export default [
   "{0} muuttujaa {1} kokoelmassa, {2} kuvaa.",
   "{0} piirtoaluetta, {1} tasoa",
   "Valitse vähintään yksi tuotava sivu.",
-  "Valituilla sivuilla on {0} tasoa; yksi tuonti tuo enintään 4 000, joten viimeiset jäävät pois. Valitse vähemmän sivuja tuodaksesi kaikki.",
+  "Valituilla sivuilla on {0} tasoa; yksi tuonti tuo enintään 60 000, joten viimeiset jäävät pois. Valitse vähemmän sivuja tuodaksesi kaikki.",
   "Jokaisesta valitusta sivusta tulee piirtoaluesivu. Tuonnin voi kumota yhdellä askeleella.",
   "Valitse ensin .fig-tiedosto ja vähintään yksi sivu.",
   "1 sivu tuotu tiedostosta {0}.",
   "{0} sivua tuotu tiedostosta {1}.",
+  "Vaihda kohteeseen",
 ] as readonly string[];

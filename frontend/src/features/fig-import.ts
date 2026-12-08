@@ -15,7 +15,7 @@ export interface FigResult { pages: string[]; assets: number; warnings: string[]
 
 type Hooks = { notify: (message: string, error?: boolean) => void; opened: (pages: string[]) => void };
 
-const LIMIT = 4000;
+const LIMIT = 60000;
 
 export class FigImport {
   readonly element = element('div', 'fw-fig');
