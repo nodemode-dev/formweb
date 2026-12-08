@@ -87,6 +87,7 @@ pub fn validate_extensions_now(site: &Site) -> Result<(), String> {
             "design"=>design(site,value)?, "components"=>components(site,value)?, "libraries"=>libraries(site,value)?,
             "cms"=>cms(site,value)?, "localization"=>localization(site,value)?, "seo"=>seo(site,value)?,
             "behaviors"=>behaviors(site,value)?, "motion"=>crate::motion::validate(site,value)?, "forms"=>forms(site,value)?, "integrations"=>integrations(site,value)?, "code"=>code(site,value)?, "variables"=>crate::variables::validate(site,value)?,
+            "boards"=>boards(site,value)?,
             _=>return Err(format!("unknown extension group {group}")),
         }
     }
@@ -136,6 +137,10 @@ fn design_fonts(value:&Value)->Result<(),String>{let entries=maps(value,"fonts")
         if let Some(weight)=font.get("weight"){let weight=weight.as_str().ok_or("weight must be text")?;let parts:Vec<&str>=weight.split(' ').collect();if parts.is_empty()||parts.len()>2||parts.iter().any(|p|!p.parse::<u32>().map(|n|(1..=1000).contains(&n)).unwrap_or(false)){return Err("invalid font weight".into());}}
         if let Some(style)=font.get("style"){if !style.as_str().map(|s|["normal","italic"].contains(&s)).unwrap_or(false){return Err("invalid font style".into());}}
         if let Some(display)=font.get("display"){if !display.as_str().map(|s|["swap","block","fallback","optional"].contains(&s)).unwrap_or(false){return Err("invalid font display".into());}}}
+    Ok(())}
+// Design board pages (issue #52): a page whose root is a free canvas; each element directly under the root is a board the editor moves by its position. `color` is the canvas around the boards.
+fn boards(site:&Site,value:&Value)->Result<(),String>{keys(value,&["pages"])?;let pages=maps(value,"pages")?;if pages.len()>64{return Err("too many design board pages".into());}
+    for(id,entry)in pages{page(site,id)?;keys(entry,&["color"])?;if let Some(color)=entry.get("color"){if !color.as_str().map(|c|c.len()<=64&&safe_css_value(c)).unwrap_or(false){return Err("invalid design board color".into());}}}
     Ok(())}
 fn same_token(a:&str,b:&str)->bool{a.trim_start_matches("--")==b.trim_start_matches("--")}
 fn mode_ids(collection:&Value)->Vec<&str>{collection.get("modes").and_then(Value::as_array).map(|modes|modes.iter().filter_map(|m|m.get("id").and_then(Value::as_str)).collect()).unwrap_or_default()}

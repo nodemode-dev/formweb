@@ -266,6 +266,9 @@ export class Canvas {
     }
     for (const property of this.tokenNames) if (!names.has(property)) this.doc.documentElement.style.removeProperty(property);
     this.tokenNames = names;
+    const board = ((site.extensions?.boards as { pages?: Record<string, { color?: string }> } | undefined)?.pages?.[page.id]?.color) ?? '';
+    const ground = board && safeStyle('background', board) ? board : '';
+    if (this.doc.body.style.background !== ground) this.doc.body.style.background = ground;
     const modes = modeCss(site, 'body', (name, content) => safeStyle(name, content));
     if (modes || this.modeStyle) {
       if (!this.modeStyle) { this.modeStyle = this.doc.createElement('style'); this.doc.head.append(this.modeStyle); }

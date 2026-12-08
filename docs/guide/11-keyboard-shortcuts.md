@@ -26,6 +26,7 @@ To find any command by name, with its shortcut, press Ctrl+K (Cmd+K on a Mac) an
 | Search commands | View | `Ctrl+K` | `Cmd+K` |
 | Search properties | Window | `Ctrl+Alt+F` | `Cmd+Option+F` |
 | Variables... | Window | `Ctrl+Alt+K` | `Cmd+Option+K` |
+| Frame... (on a design board page) | Insert | `F` | `F` |
 | Left panel | Window | `Ctrl+[` | `Cmd+[` |
 | Right panel | Window | `Ctrl+]` | `Cmd+]` |
 | Terminal | View | `` Ctrl+` `` | `` Cmd+` `` |

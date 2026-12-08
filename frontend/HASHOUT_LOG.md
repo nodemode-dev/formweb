@@ -1,5 +1,23 @@
 # Frontend context map
 
+## Design board pages: boards on a free canvas, their names, free moves and the Frame section · v0.39.0 (2026-12-08)
+
+Issue #52, part 2 of 5. New: `features/boards.ts` (the presets, `boardPages`, `isBoardPage`, `boardIds`, `canvasSize`, the command builders for a new board page, a new board and a move, and `installBoards`, which owns the labels and the free move), `styles/boards.css`, `features/inspector/frame.ts`. Changed: `main.ts` (the `board` dialog pane, its action, `page.add-board` and `insert.board` through `registerCommands`, and the canvas width on a board page), `ui/canvas.ts` (the board color behind the page), `features/inspector/index.ts`, `commands/catalogue.ts`, the i18n keys and 23 locales (21 strings).
+
+The model. A page in `extensions.boards.pages` is a board page; every element directly under its root is a board, placed by its own `left`/`top`/`width`/`height` in a `position: relative` root. Nothing marks a board but its place, so a frame, a shape and an image are boards alike, and a board leaves the set by being moved into another element. The engine validates the group and prunes and duplicates it with its page (sidecar native log).
+
+The canvas. On a board page `canvas.render` gets `canvasSize(site, page).w` instead of the breakpoint width: the room every board needs plus a 160 px margin, at least 1600 by 1000. The picked breakpoint still decides the styles; nothing here reads or sets a breakpoint (CLAUDE.md, the canvas rules). The root grows by `node.update` in the same batch as an insert or a move that needs more room. `body` takes the board color as its own style because the root's `min-height` stops before the frame's viewport at small scales.
+
+Labels. One fixed layer the size of the stage (`--z-raised`), the labels keyed and placed with `translate`, refreshed through one `requestAnimationFrame` on render, canvas scroll, stage scroll, window resize and a `ResizeObserver` on the stage. A label is the second handle of its board: a press moves the board, a double-click swaps the name for an input in place (the input is mounted with the label and only toggled).
+
+The move. A capture `pointerdown` on the canvas document takes a press whose nearest `[data-fw-id]` is a board, so `canvas-drag.ts` (a bubble listener on the same document) never arms for it; presses on anything inside a board go on as before. The press captures the pointer on its element, so every move event stays in the document it began in (canvas units in the frame, window pixels divided by the frame's scale on a label). After 4 px the board follows with `style.translate`; the drop sends one batch and only then clears `translate`, after the render that placed the board, so the board never steps back for a frame. Escape cancels.
+
+The state guard. Menus ask `insert.board`'s enabled state, and the first label pass runs, before the engine is connected, when `state()` throws; the first build let that throw and the start screen never showed (seen as a window test waiting for the page list). Every read now goes through a guarded `site()`.
+
+The Frame section. Shown for a board or any element whose picked-breakpoint `position` is `absolute`; ten fields and Clip content, each one CSS property through the inspector's `setStyle` (a stroke weight with no `border-style` also sets `solid`). Frame size writes width and height from the presets.
+
+Seen in Chromium at 4x CPU: a new board page with a Desktop frame, a Phone frame, an ellipse, a rectangle and an image added through the dialog; a frame dragged by its body and another by its name, each landing where it was dropped with no `translate` left behind and nothing added or removed in the canvas; a rename by double-click; corner radius set from the Frame section; undo.
+
 ## Variable collections with modes: the Variables window and Variable modes in the Design tab · v0.38.0 (2026-12-08)
 
 Issue #52, part 1 of 5 (0.38.0 to 0.42.0; 0.42.0 closes it). New: `features/variable-modes.ts` (types, readers, `modeCss`, `modeAttributes`, the two `design.set` command builders, `freeId`), `features/variables-panel.ts` with `styles/variables-panel.css`, `features/inspector/modes.ts`. Changed: `ui/canvas.ts` (the mode attributes and one mode stylesheet), `features/inspector/index.ts`, `main.ts` (the `variables` dialog pane and `window.variables`, Mod+Alt+K, Window menu), `commands/catalogue.ts`, the i18n keys and 23 locales (31 strings).

@@ -1,0 +1,10 @@
+/* Design board names over the canvas. One fixed layer the size of the stage; labels are keyed and moved with translate. */
+.fw-boards { position: fixed; z-index: var(--z-raised); overflow: hidden; pointer-events: none; }
+.fw-boards[hidden] { display: none; }
+.fw-board-label { position: absolute; top: 0; left: 0; display: flex; align-items: center; max-width: 320px; height: 18px; padding: 0 2px; color: var(--text-secondary); font-size: var(--fs-11); line-height: 18px; white-space: nowrap; cursor: default; pointer-events: auto; user-select: none; }
+.fw-board-label:hover { color: var(--text-primary); }
+.fw-board-name { overflow: hidden; text-overflow: ellipsis; }
+.fw-board-rename { width: 180px; height: 18px; min-height: 0; padding: 0 4px; font-size: var(--fs-11); }
+.fw-frame-clip { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); color: var(--text-secondary); font-size: var(--fs-12); }
+.fw-board-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.fw-board-form .micro { grid-column: 1 / -1; margin: 0; }

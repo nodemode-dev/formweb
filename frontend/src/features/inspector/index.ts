@@ -10,6 +10,7 @@ import { installVariables } from './variables';
 import { installComponents } from './components';
 import { installCodeSection } from './code-section';
 import { installModes } from './modes';
+import { installFrame } from './frame';
 import { installMotion } from '../motion';
 import '../../styles/inspector.css';
 
@@ -34,6 +35,7 @@ export function installInspector(ctx: InspectorContext): InspectorExtensions {
   const codeSection = installCodeSection(ctx);
   const motion = installMotion(ctx);
   const modes = installModes(ctx);
+  const frame = installFrame(ctx);
 
   function apply(rerender: boolean): void {
     if (!latest) return;
@@ -50,6 +52,7 @@ export function installInspector(ctx: InspectorContext): InspectorExtensions {
       codeSection.update(next, node);
       motion.update(next, node);
       modes.update(next, node);
+      frame.update(next, node);
       apply(false);
     },
     updateTokens(next) {
