@@ -45,6 +45,7 @@ COMMAND_DOCS = {
     'page.bulk': '{template, rows:[{slug, name?, values:{column:value}}]} 1 to 300 pages from a template; {{column}} tokens in text, attributes and SEO are filled',
     'token.set': '{name, value} sets a CSS custom property',
     'token.define': '{name, type: color|number|length|text, value} typed design token',
+    'design.set': '{key: properties|themes|fonts|collections|modes, value|null} replaces one part of the design system; collections is {id:{name, modes:[{id,name}], tokens:[token], values?:{mode:{token:value}}, system?:{light,dark}}} (the first mode is the tokens themselves), modes is {node:{collection:mode}}, the mode an element and everything in it shows',
     'textpreset.set': '{name, styles} defines a reusable text style',
     'textpreset.apply': '{id, name} applies a text style to an element',
     'breakpoint.set': '{id, name, maxWidth} creates or updates a breakpoint; exported as a CSS max-width media query, so the browser switches it at that width (the editor canvas shows only the breakpoint the person picked)',
@@ -91,7 +92,7 @@ COMMAND_DOCS = {
 DOMAINS = [
     ('edit_nodes', 'Edit elements', 'Add, change, move or remove elements (sections, text, images, buttons, forms) on a page. Use for most visual edits.', ['node.add', 'node.update', 'node.move', 'node.remove', 'node.duplicate', 'node.paste']),
     ('edit_pages', 'Edit pages', 'Create, rename, re-slug, duplicate, reorder, bulk-create from data, or remove pages, and set page SEO.', ['page.add', 'page.update', 'page.duplicate', 'page.move', 'page.bulk', 'page.remove']),
-    ('edit_styles', 'Edit design system', 'Change design tokens, text presets and responsive breakpoints shared across the site.', ['token.set', 'token.define', 'textpreset.set', 'textpreset.apply', 'breakpoint.set', 'breakpoint.remove']),
+    ('edit_styles', 'Edit design system', 'Change design tokens, text presets and responsive breakpoints shared across the site.', ['token.set', 'token.define', 'design.set', 'textpreset.set', 'textpreset.apply', 'breakpoint.set', 'breakpoint.remove']),
     ('edit_components', 'Edit components', 'Create reusable components, insert linked instances, set props, variants and slots, or work with pinned libraries.', ['component.create', 'component.insert', 'component.configure', 'component.props', 'component.variant', 'component.reset', 'component.slot', 'component.detach', 'library.import', 'library.update', 'library.detach']),
     ('edit_cms', 'Edit CMS', 'Create collections, add or replace items, bind elements to fields and set list queries for dynamic pages.', ['collection.create', 'collection.update', 'cms.upsert', 'cms.remove', 'cms.replace', 'cms.query', 'cms.binding', 'cms.localize', 'cms.list', 'cms.reorder', 'cms.move', 'cms.folder']),
     ('edit_locales', 'Edit translations', 'Set translated text for a locale.', ['locale.set']),
