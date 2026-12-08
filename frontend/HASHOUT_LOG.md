@@ -1,5 +1,17 @@
 # Frontend context map
 
+## Inspect and the Assets panel · v0.41.0 (2026-12-08)
+
+Issue #52, part 4 of 5. New: `features/inspect.ts` (`authoredStyles`, `cssText`, `InspectPanel`), `features/assets-panel.ts` (`AssetsPanel`), `styles/inspect.css`. Changed: `main.ts` (the Inspect toggle in the inspector's name row, `window.inspect`, Mod+Alt+I; the Assets rail entry and sidebar pane, `window.assets`, Mod+Alt+A), `styles/shell.css` (one more column in `.inspector-identity`), `commands/catalogue.ts`, the i18n keys and 23 locales (21 strings).
+
+Why a toggle and not a fifth tab. The four tab columns are reserved at their widest language (62/74/59/56 fr, the two-column switch at 254 px, entry for the language-switch work). Inspect measured up to 73 px (Spanish "Inspeccionar", German "Untersuchen"), so a fifth column put the default 290 px panel into two tab rows in every language and wrapped the fifth tab alone in English. The toggle is an icon button beside the collapse button; `setInspector('inspect')` hides the four panes and marks no tab, `lastInspectorTab` is where the toggle and the command go back to. The button carries only `data-cmd`: the document click handler runs `data-cmd`, so an action on the button too ran the command twice.
+
+Inspect. Mounted once in `inspectorScroll`; `update` runs from the render path only while Inspect is shown and from `setInspector`. Size and place read the canvas drawing: on a design board page X and Y are from the element's board (`boardOf`), else from the nearest drawn ancestor; the distance line is to the nearest drawn ancestor. Groups are `keyed` by id and rows by property, filtered against `DEFAULTS` so a plain element shows few rows; a value whose authored source is `var(--x)` shows the token under it. The CSS block is the authored styles at the picked breakpoint (`authoredStyles`), not the computed ones, so what is copied is what FormWeb would export for that element.
+
+Assets. Built once with five keyed groups (colors, text styles, components, variables, images); `update` returns while hidden, so the render path costs nothing with the panel closed. Images come from `/api/assets` when the panel opens. Rows are buttons whose item is swapped on update, so a click always runs the current item. A color click is one `setStyle('background')`, Shift for `color`; a text style is `textpreset.apply`; a component and an image use the same inserts as the Insert pane.
+
+Seen in Chromium at 4x CPU and 200 KB/s: turning Inspect on added and removed nothing in the tab row (no layout shift); selecting the same element again changed nothing; another element added only the rows its values need; a color click in Assets added and removed nothing in the panel. The tab and Inspect widths of English and the 23 locales were measured in the editor (sidecar build notes).
+
 ## Prototype flows: the Prototype section and the Play window · v0.40.0 (2026-12-08)
 
 Issue #52, part 3 of 5. New: `features/prototype.ts` (types, `readBoards`, `boardsCommand`, `boardOf`, the `Player`), `features/inspector/prototype.ts`, `styles/prototype.css`. Changed: `features/inspector/index.ts`, `main.ts` (the player in the overlay root and `prototype.play`, Mod+Alt+Enter, View menu, enabled on board pages), `commands/catalogue.ts`, the i18n keys and 23 locales (24 strings).
