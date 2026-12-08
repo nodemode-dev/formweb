@@ -137,9 +137,23 @@ fn design_fonts(value:&Value)->Result<(),String>{let entries=maps(value,"fonts")
         if let Some(style)=font.get("style"){if !style.as_str().map(|s|["normal","italic"].contains(&s)).unwrap_or(false){return Err("invalid font style".into());}}
         if let Some(display)=font.get("display"){if !display.as_str().map(|s|["swap","block","fallback","optional"].contains(&s)).unwrap_or(false){return Err("invalid font display".into());}}}
     Ok(())}
+fn same_token(a:&str,b:&str)->bool{a.trim_start_matches("--")==b.trim_start_matches("--")}
+fn mode_ids(collection:&Value)->Vec<&str>{collection.get("modes").and_then(Value::as_array).map(|modes|modes.iter().filter_map(|m|m.get("id").and_then(Value::as_str)).collect()).unwrap_or_default()}
+// Variable collections (issue #52): named groups of site tokens with modes. The first mode's values are the tokens themselves; `values` holds the other modes. `modes` picks a mode per element and collection.
+fn design_collections(site:&Site,value:&Value)->Result<(),String>{let collections=maps(value,"collections")?;if collections.len()>32{return Err("too many variable collections".into());}let mut owned:BTreeSet<String>=BTreeSet::new();
+    for(id,collection)in &collections{if !identifier(id){return Err("invalid variable collection id".into());}keys(collection,&["name","modes","tokens","values","system"])?;let name=string(collection,"name")?;if name.trim().is_empty()||name.chars().count()>64{return Err("a variable collection needs a name of up to 64 characters".into());}
+        let modes=collection.get("modes").and_then(Value::as_array).filter(|m|(1..=16).contains(&m.len())).ok_or("a variable collection has 1 to 16 modes")?;let mut ids=BTreeSet::new();
+        for mode in modes{keys(mode,&["id","name"])?;let mode_id=string(mode,"id")?;let mode_name=string(mode,"name")?;if !identifier(mode_id)||mode_id.len()>32||!ids.insert(mode_id){return Err("invalid or duplicate mode id".into());}if mode_name.trim().is_empty()||mode_name.chars().count()>64{return Err("a mode needs a name of up to 64 characters".into());}}
+        let tokens=collection.get("tokens").and_then(Value::as_array).filter(|t|t.len()<=500).ok_or("a variable collection lists up to 500 tokens")?;
+        for token in tokens{let token=token.as_str().ok_or("variable names are text")?;if !site.tokens.keys().any(|k|same_token(k,token)){return Err(format!("variable {token} is not a site token"));}if !owned.insert(token.trim_start_matches("--").to_string()){return Err(format!("variable {token} is in two collections"));}}
+        let first=string(&modes[0],"id")?;
+        for(mode,values)in maps(collection,"values")?{if mode==first||!ids.contains(mode.as_str()){return Err("collection values are kept for its modes after the first".into());}for(token,content)in object(values)?{if !tokens.iter().filter_map(Value::as_str).any(|t|same_token(t,token)){return Err(format!("mode value {token} is not a variable of the collection"));}if !content.as_str().map(|c|c.len()<=200&&safe_css_value(c)).unwrap_or(false){return Err(format!("unsafe mode value {token}"));}}}
+        if let Some(system)=collection.get("system"){keys(system,&["light","dark"])?;for side in ["light","dark"]{if !ids.contains(string(system,side)?){return Err("system modes must be modes of the collection".into());}}}}
+    for(id,choice)in maps(value,"modes")?{node(site,id)?;for(collection,mode)in object(choice)?{let mode=mode.as_str().ok_or("a mode choice is a mode id")?;if !collections.iter().any(|(c,v)|c.as_str()==collection.as_str()&&mode_ids(v).contains(&mode)){return Err("a mode choice names an unknown collection or mode".into());}}}
+    Ok(())}
 fn design(site:&Site,value:&Value)->Result<(),String> {
-    keys(value,&["tokens","textPresets","applications","properties","themes","fonts"])?;
-    design_properties(value)?;design_themes(site,value)?;design_fonts(value)?;
+    keys(value,&["tokens","textPresets","applications","properties","themes","fonts","collections","modes"])?;
+    design_properties(value)?;design_themes(site,value)?;design_fonts(value)?;design_collections(site,value)?;
     for (name,token) in maps(value,"tokens")? {
         keys(token,&["type","value"])?;
         let kind=string(token,"type")?;let raw=string(token,"value")?;

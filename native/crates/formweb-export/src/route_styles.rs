@@ -14,6 +14,7 @@ pub fn render(site: &Site, root: &str) -> String {
     if let Some(behaviors)=scoped.extensions.get("behaviors") { values.push(behaviors.to_string()); }
     if let Some(motion)=scoped.extensions.get("motion") { values.push(motion.to_string()); }
     if let Some(themes)=scoped.extensions.get("design").and_then(|v|v.get("themes")) { values.push(themes.to_string()); }
+    if let Some(collections)=scoped.extensions.get("design").and_then(|v|v.get("collections")) { values.push(collections.to_string()); }
     if let Some(components)=scoped.extensions.get("components").and_then(|v|v.get("definitions")).and_then(serde_json::Value::as_object) { let used:BTreeSet<_>=scoped.nodes.values().filter_map(|node|node.component_id.as_ref()).collect();for(id,definition)in components{if used.contains(id){values.push(definition.to_string());}} }
     // Page components and code sections read tokens from their own CSS and script, which no node style mentions.
     if let Some(code)=scoped.extensions.get("code") {

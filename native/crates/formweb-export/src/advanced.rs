@@ -130,6 +130,25 @@ pub fn boot_script(site:&Site)->String {
     script.push_str(&preload);
     script
 }
+// Each mode of a variable collection is a rule on its data-fw-mode-[collection] attribute; the first mode repeats the tokens' own values so it can be chosen inside another mode. A collection that follows the system takes its dark mode at the root when the visitor prefers dark.
+fn collections_css(site:&Site,design:&Value)->String {
+    let mut css=String::new();let Some(collections)=design.get("collections").and_then(Value::as_object) else{return css};
+    let token=|name:&str|site.tokens.iter().find(|(k,_)|k.trim_start_matches("--")==name.trim_start_matches("--")).map(|(_,v)|v.clone());
+    for(id,collection)in collections {
+        let names:Vec<&str>=collection.get("tokens").and_then(Value::as_array).map(|t|t.iter().filter_map(Value::as_str).filter(|t|token(t).is_some()).collect()).unwrap_or_default();if names.is_empty(){continue;}
+        let modes:Vec<&str>=collection.get("modes").and_then(Value::as_array).map(|m|m.iter().filter_map(|m|m.get("id").and_then(Value::as_str)).collect()).unwrap_or_default();
+        let declarations=|mode:&str,first:bool|->String{names.iter().filter_map(|name|{let own=collection.get("values").and_then(|v|v.get(mode)).and_then(|v|v.get(*name).or_else(||v.get(format!("--{}",name.trim_start_matches("--"))))).and_then(Value::as_str).map(String::from);let value=if first{token(name)}else{own.or_else(||token(name))}?;Some(format!("--{}:{value};",name.trim_start_matches("--")))}).collect()};
+        for(index,mode)in modes.iter().enumerate(){css.push_str(&format!("[data-fw-mode-{id}=\"{mode}\"]{{{}}}\n",declarations(mode,index==0)));}
+        if let Some(dark)=collection.get("system").and_then(|s|s.get("dark")).and_then(Value::as_str) {
+            let light=collection.get("system").and_then(|s|s.get("light")).and_then(Value::as_str).unwrap_or(modes.first().copied().unwrap_or(""));
+            if light==modes.first().copied().unwrap_or(""){css.push_str(&format!("@media (prefers-color-scheme:dark){{:root{{{}}}}}\n",declarations(dark,modes.first()==Some(&dark))));}
+        }
+    }
+    css
+}
+pub fn mode_attrs(site:&Site,node:&Node,attrs:&mut Strings) {
+    if let Some(choice)=site.extensions.get("design").and_then(|d|d.get("modes")).and_then(|m|m.get(&node.id)).and_then(Value::as_object) { for(collection,mode)in choice { if let Some(mode)=mode.as_str() { attrs.insert(format!("data-fw-mode-{collection}"),mode.into()); } } }
+}
 fn design_css(site:&Site)->String {
     let mut css=String::new();
     let Some(design)=site.extensions.get("design") else{return css};
@@ -145,6 +164,7 @@ fn design_css(site:&Site)->String {
             if !kept.is_empty() { css.push_str(&format!("html[data-theme=\"{other}\"]{{{kept}}}\n")); }
         }
     }
+    css.push_str(&collections_css(site,design));
     if themes.is_some()||site.nodes.values().any(|n|n.attrs.contains_key("data-fw-theme-only"))||crate::code::has_light_posters(site) {
         let default=themes.and_then(|t|t.get("default")).and_then(Value::as_str).unwrap_or("dark");
         css.push_str(&format!("html[data-theme=\"dark\"] [data-fw-theme-only=\"light\"],html[data-theme=\"light\"] [data-fw-theme-only=\"dark\"]{{display:none!important}}html:not([data-theme]) [data-fw-theme-only]:not([data-fw-theme-only=\"{default}\"]){{display:none!important}}\n"));
@@ -227,6 +247,7 @@ pub fn text_html(site:&Site,node:&Node,text:&str)->String {
     out
 }
 pub fn attrs(site:&Site,node:&Node,locale:&str,attrs:&mut Strings) {
+    mode_attrs(site,node,attrs);
     if let Some(url)=site.extensions.get("localization").and_then(|v|v.get("assets")).and_then(|v|v.get(&node.id)).and_then(|v|v.get(locale)).and_then(Value::as_str) { attrs.insert(if node.tag=="video"{"poster"}else{"src"}.into(),url.into()); }
     if let Some(name)=attrs.get("name").cloned() { if let Some(forms)=site.extensions.get("forms").and_then(|v|v.get("forms")).and_then(Value::as_object) {
         for(form,config)in forms { if descendant(site,form,&node.id) { if let Some(key)=config.get("tracking").and_then(|v|v.get(&name)).and_then(Value::as_str) { attrs.insert("data-fw-track".into(),key.into()); } if let Some(constraint)=config.get("constraints").and_then(|v|v.get(&name)).and_then(Value::as_object) { for(key,value)in constraint { if matches!(key.as_str(),"preset"|"maxSize"){continue;} let attr=match key.as_str(){"minLength"=>"minlength","maxLength"=>"maxlength",other=>other};if attr=="required"{if value.as_bool()==Some(true){attrs.insert(attr.into(),String::new());}else{attrs.remove(attr);}}else{attrs.insert(attr.into(),cms::display(value));} } } } }
