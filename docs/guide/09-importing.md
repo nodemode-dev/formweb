@@ -199,6 +199,23 @@ The old page's difference is in line heights: pages with an old HTML 4 doctype a
 
 ![The old hardware store page side by side: on the left the original, on the right the converted page as exported; the green title band, the Departments column, the price table and the footer look the same, the footer band on the right is a few pixels taller](images/convert-old-editor.webp)
 
+## Design files: Import .fig file
+
+**File > Import .fig file...** brings designs from a `.fig` file into the open site. FormWeb reads `.fig` files; it does not save them.
+
+1. Choose the file. The dialog lists its pages, each with its number of boards and layers, and how many variables, collections and images the file holds.
+2. Untick the pages you do not want, then press **Import**. Each ticked page becomes a design board page (see [Design board pages](03-canvas.md#design-board-pages)), and the first one opens. Import is one undo step.
+
+What arrives:
+
+- Every top-level frame or layer is a board, placed as it was; the frames inside a section become boards of their own.
+- Frames, groups, rectangles, ellipses, text, images and vectors keep their size, place, fill, gradient, stroke, corner radius, shadow, blur, opacity and rotation. Auto layout frames keep their direction, gap, padding and alignment.
+- Components and their instances are drawn as layers, with each instance's text and other overrides.
+- Colour and number variables become tokens in **Variables** collections, with their modes, and fills bound to a variable use it.
+- Prototype links (on click, on hover, after delay) that go to a frame, open one as an overlay, close it or go back become flows, and the starting frame is the starting board, ready for **View > Play prototype**.
+
+What is left out, named in the status line after the import: hidden layers, masks, grid layouts (placed by position instead), text that mixes several styles (it takes the style of its first characters), and anything past 4,000 elements in one import. Fonts are named but not brought: text shows in the font when it is on the computer or in the site, else in the fallback.
+
 ## FormWeb projects: .fweb and .fpub
 
 **File > Import .fweb or .fpub file...** opens a project file. It replaces the open site, so save your work first.

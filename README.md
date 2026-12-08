@@ -91,6 +91,10 @@
   </tr>
 </table>
 
+## .fig import
+
+.fig import and conversion support has been added. **File > Import .fig file...** brings the pages of a `.fig` design file in as design board pages: frames, layers, auto layout, components, images, vectors, variables with their modes and prototype links, in one undo step. FormWeb reads `.fig` files; it does not export them. See [Importing](docs/guide/09-importing.md#design-files-import-fig-file).
+
 ## Everything in the box
 
 <table>

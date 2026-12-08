@@ -83,7 +83,7 @@ Inside the editor's terminal (or any shell in the FormWeb folder) `./formweb run
 
 If a call waits and then reports that no one approved it, the owner has turned on approvals in Agent Connect; ask them to watch the panel and retry once.
 
-Editor ids for the same actions: `site.favicon`, `site.favicon-dark`, `site.favicon-clear`, `page.bulk`, `insert.embed`, `page.qr`, `brand.check`, `brand.fix-all`, `brand.restrict`, `window.team`, `image.remove-background`, `insert.stock`, `image.edit-in-formvis`, `image.update-from-formvis`, `page.generate`, `ai.suggest`, `ai.accept`, `ai.site-reference`, `ai.site-revise`, `page.background`, `page.background-clear`, `page.background-all`, `page.background-site {color?}`, `page.background-site-all`, `page.background-site-color {color, theme?}`, `page.background-site-theme`, `window.theme-colors`, `window.variables`, `page.add-board`, `insert.board`, `prototype.play`, `window.assets`, `window.inspect`.
+Editor ids for the same actions: `site.favicon`, `site.favicon-dark`, `site.favicon-clear`, `page.bulk`, `insert.embed`, `page.qr`, `brand.check`, `brand.fix-all`, `brand.restrict`, `window.team`, `image.remove-background`, `insert.stock`, `image.edit-in-formvis`, `image.update-from-formvis`, `page.generate`, `ai.suggest`, `ai.accept`, `ai.site-reference`, `ai.site-revise`, `page.background`, `page.background-clear`, `page.background-all`, `page.background-site {color?}`, `page.background-site-all`, `page.background-site-color {color, theme?}`, `page.background-site-theme`, `window.theme-colors`, `window.variables`, `page.add-board`, `insert.board`, `prototype.play`, `window.assets`, `window.inspect`, `file.import-fig`.
 
 ## Creative, CMS and vector commands (v0.7)
 
