@@ -28,6 +28,8 @@ To find any command by name, with its shortcut, press Ctrl+K (Cmd+K on a Mac) an
 | Variables... | Window | `Ctrl+Alt+K` | `Cmd+Option+K` |
 | Frame... (on a design board page) | Insert | `F` | `F` |
 | Play prototype (on a design board page) | View | `Ctrl+Alt+Enter` | `Cmd+Option+Enter` |
+| Assets | Window | `Ctrl+Alt+A` | `Cmd+Option+A` |
+| Inspect | Window | `Ctrl+Alt+I` | `Cmd+Option+I` |
 | Left panel | Window | `Ctrl+[` | `Cmd+[` |
 | Right panel | Window | `Ctrl+]` | `Cmd+]` |
 | Terminal | View | `` Ctrl+` `` | `` Cmd+` `` |
