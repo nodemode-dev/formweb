@@ -86,7 +86,7 @@ The full TypeScript NOTICE.txt, Vite LICENSE.md and Rolldown THIRD-PARTY-LICENSE
 
 ## Python backend
 
-Direct pinned requirements are FastAPI, Uvicorn with its standard extras, the official MCP Python SDK, python-dotenv, segno (local QR code generation, no dependencies of its own) Pillow (compositing background-removal cut-outs, v0.5.3; reference-image colours, v0.5.7) and pypdf (reading reference PDFs for page generation, v0.5.7; no dependencies of its own), and keyring (keeps the key that seals the agent approval setting in the system keychain). The table records the distributions actually installed in the backend virtual environment. Transitive versions may change during a future installation unless constrained; re-audit after dependency updates or before a frozen-binary distribution.
+Direct pinned requirements are FastAPI, Uvicorn with its standard extras, the official MCP Python SDK, python-dotenv, segno (local QR code generation, no dependencies of its own) Pillow (compositing background-removal cut-outs, v0.5.3; reference-image colours, v0.5.7) and pypdf (reading reference PDFs for page generation, v0.5.7; no dependencies of its own), and keyring (keeps the key that seals the agent approval setting in the system keychain), and zstandard (unpacks the zstd-compressed parts of `.fig` files for the `.fig` import, v0.42.0; its C extension carries the Zstandard library, BSD-3-Clause, whose text is retained beside its own). The table records the distributions actually installed in the backend virtual environment. Transitive versions may change during a future installation unless constrained; re-audit after dependency updates or before a frozen-binary distribution.
 
 | Distribution | Observed version | Declared license |
 | --- | --- | --- |
@@ -134,10 +134,11 @@ Direct pinned requirements are FastAPI, Uvicorn with its standard extras, the of
 | uvloop | 0.23.0 | MIT metadata; MIT and Apache texts supplied |
 | watchfiles | 1.3.0 | MIT |
 | websockets | 17.2 | BSD-3-Clause |
+| zstandard (bundles the Zstandard library 1.5.7) | 0.25.0 | BSD-3-Clause |
 
 Pip 25.0.1 is installer tooling under MIT, not an application runtime dependency. Its top-level license was retained, but the virtual environment and pip implementation are not shipped in the source archive.
 
-Backend texts live under `legal/third-party/python/<distribution>-<version>/`. httptools includes vendor HTTP parser and llhttp notices, retained in their supplied nested paths. cryptography supplies Apache and BSD texts, both retained. typing_extensions supplies the PSF license text. uvloop's supplied Apache and MIT texts are both retained.
+Backend texts live under `legal/third-party/python/<distribution>-<version>/`. httptools includes vendor HTTP parser and llhttp notices, retained in their supplied nested paths. cryptography supplies Apache and BSD texts, both retained. typing_extensions supplies the PSF license text. uvloop's supplied Apache and MIT texts are both retained. zstandard's wheel carries only its own licence; the text of the Zstandard library its C extension is built from (facebook/zstd v1.5.7, `LICENSE`) is kept as `zstd-1.5.7-LICENSE` beside it, and `setup/notices.py` adds it to THIRD-PARTY-NOTICES.txt (`VENDORED`).
 
 ### Frozen engine in the desktop app
 

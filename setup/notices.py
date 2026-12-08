@@ -25,6 +25,7 @@ OUT = os.path.join(REPO, "THIRD-PARTY-NOTICES.txt")
 REQUIREMENTS = ("backend/requirements.txt",)
 # The freezer ships only its bootloader inside the engine, so its own dependencies are not followed.
 BUNDLER = ("backend/requirements_desktop.txt", ("pyinstaller",))
+VENDORED = {"zstandard": ("zstd-1.5.7-LICENSE", "legal/third-party/python/zstandard-0.25.0/licenses/zstd-1.5.7-LICENSE")}
 TARGETS = (
     {"sys_platform": "darwin", "platform_system": "Darwin", "os_name": "posix", "python_version": "3.12", "python_full_version": "3.12.0",
      "platform_machine": "arm64", "platform_python_implementation": "CPython", "implementation_name": "cpython"},
@@ -187,6 +188,8 @@ def python_sections(closure: Dict[str, md.Distribution]) -> List[Section]:
     sections = []
     for name, dist in sorted(closure.items()):
         files = _python_files(dist)
+        if name in VENDORED:
+            files.append((VENDORED[name][0], open(os.path.join(REPO, VENDORED[name][1]), encoding="utf-8").read()))
         note = "" if files else "The distribution carries no licence file; its licence is given above."
         if name in BUNDLER[1]:
             note = ("Only its bootloader ships: it starts the frozen engine. The bootloader is covered by the exception "
