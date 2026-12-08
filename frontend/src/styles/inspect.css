@@ -1,0 +1,27 @@
+/* Inspect view and Assets panel. Mounted once; groups and rows are keyed. Tokens only. */
+.fw-inspect { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-6); }
+.fw-inspect[hidden] { display: none; }
+.fw-inspect-head { display: flex; flex-direction: column; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.fw-inspect-size { color: var(--text-primary); font-weight: 600; }
+.fw-inspect-place[hidden] { display: none; }
+.fw-inspect-groups { display: flex; flex-direction: column; gap: var(--space-3); }
+.fw-inspect-title { color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.fw-inspect-rows { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-1); }
+.fw-inspect-row { display: grid; grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); column-gap: var(--space-2); font-size: var(--fs-11); line-height: 1.6; }
+.fw-inspect-key { color: var(--text-muted); font-family: var(--font-mono); }
+.fw-inspect-value { overflow-wrap: anywhere; color: var(--text-primary); font-family: var(--font-mono); }
+.fw-inspect-token { grid-column: 2; color: var(--accent-line); font-family: var(--font-mono); }
+.fw-inspect-token[hidden] { display: none; }
+.fw-inspect-codehead { display: flex; align-items: center; justify-content: space-between; }
+.fw-inspect-copy { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 26px; }
+.fw-inspect-code { margin: 0; padding: var(--space-3); max-height: 320px; overflow: auto; border: 1px solid var(--line-1); border-radius: var(--radius); background: var(--surface-field); color: var(--text-primary); font-family: var(--font-mono); font-size: var(--fs-11); line-height: 1.55; white-space: pre-wrap; }
+.fw-assets { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); overflow-y: auto; min-height: 0; }
+.fw-assets[hidden] { display: none; }
+.fw-assets-group { display: flex; flex-direction: column; gap: 2px; }
+.fw-assets-group[hidden] { display: none; }
+.fw-assets-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); min-height: 30px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: transparent; color: var(--text-secondary); font-size: var(--fs-12); text-align: left; }
+.fw-assets-row:hover { background: var(--bg-hover); color: var(--text-primary); }
+.fw-assets-swatch { width: 16px; height: 16px; border: 1px solid var(--line-2); border-radius: var(--radius-xs); }
+.fw-assets-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-assets-meta { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-10); }
+.fw-assets-thumb { width: 20px; height: 20px; border-radius: var(--radius-xs); object-fit: cover; background: var(--surface-1); }

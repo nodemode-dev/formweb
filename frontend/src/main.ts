@@ -34,6 +34,8 @@ import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './feat
 import { VariablesPanel } from './features/variables-panel';
 import { BOARD_PRESETS, boardCommands, boardNote, canvasSize, installBoards, isBoardPage, newBoardPageCommands, type BoardKind } from './features/boards';
 import { Player } from './features/prototype';
+import { InspectPanel } from './features/inspect';
+import { AssetsPanel } from './features/assets-panel';
 import { BackgroundRemover, type BackgroundStatus } from './features/background-remover';
 import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
@@ -88,6 +90,7 @@ let locale = 'en';
 let preview = false;
 let agentsEnabled = false;
 let activeInspector = 'design';
+let lastInspectorTab = 'design';
 let activeSidebar = 'pages';
 let collectionId = '';
 let localeEditing = 'en';
@@ -469,7 +472,18 @@ const libraryPanel = installLibrary({
   url: path => apiBase + path,
   convert: hosts => convertSections(hosts, true)
 });
-sidebar.append(sidebarTabs, pagesPane, insertPane, agentsPane, libraryPanel.element);
+const assetsPanel = new AssetsPanel({
+  state,
+  fill: (content, textColor) => setStyle(textColor ? 'color' : 'background', content),
+  textStyle: name => command('textpreset.apply', { id: selectedId, name }),
+  component: id => insertComponent(id),
+  image: (url, name) => insertImageAsset(url, name),
+  variables: () => openDialog('variables'),
+  assets: () => request<{ assets: { id: string; url: string; mime: string; name: string }[] }>('/api/assets'),
+  assetUrl: url => apiBase && url.startsWith('/') ? apiBase + url : url,
+  status: (message, error) => status(message, error)
+});
+sidebar.append(sidebarTabs, pagesPane, insertPane, agentsPane, libraryPanel.element, assetsPanel.element);
 
 const stagePanel = element('section', 'stage-panel');
 const stageHead = element('div', 'stage-head');
@@ -500,7 +514,9 @@ const inspectorLabel = element('div');
 const inspectorName = element('div', 'inspector-name', 'Selection');
 const inspectorTag = element('div', 'inspector-tag');
 inspectorLabel.append(inspectorName, inspectorTag);
-inspectorIdentity.append(icon('box'), inspectorLabel, collapseButton({ command: 'window.toggle-right', label: 'Collapse right panel', icon: 'chevronsRight' }));
+const inspectToggle = iconButton('Inspect', 'code', undefined, 'window.inspect');
+inspectToggle.setAttribute('aria-pressed', 'false');
+inspectorIdentity.append(icon('box'), inspectorLabel, inspectToggle, collapseButton({ command: 'window.toggle-right', label: 'Collapse right panel', icon: 'chevronsRight' }));
 const inspectorTabs = element('div', 'inspector-tabs');
 inspectorTabs.dataset.ownKeys = '';
 const inspectorTabButtons = new Map<string, HTMLButtonElement>();
@@ -515,7 +531,9 @@ const contentPane = element('div');
 const pagePane = element('div');
 const motionPane = element('div');
 motionPane.hidden = true;
-inspectorScroll.append(designPane, motionPane, contentPane, pagePane);
+const inspectPanel = new InspectPanel({ frame: canvas.frame, breakpoint: () => breakpoint, status: (message, error) => status(message, error) });
+inspectPanel.element.hidden = true;
+inspectorScroll.append(designPane, motionPane, contentPane, pagePane, inspectPanel.element);
 const scriptPanes = installScriptPanes([designPane, motionPane]);
 inspector.append(inspectorIdentity, inspectorTabs, inspectorScroll, dockStrip('right', [{ command: 'window.design', label: 'Design', icon: 'sliders' }, { command: 'window.content', label: 'Content', icon: 'text' }, { command: 'page.settings', label: 'Page', icon: 'page' }], { command: 'window.toggle-right', label: 'Expand right panel', icon: 'chevronsLeft' }));
 const inspectorSearch = installInspectorSearch({
@@ -526,6 +544,7 @@ const rail = new Rail([
   { command: 'window.layers', label: 'Pages and layers', icon: 'layers', active: () => activeSidebar === 'pages' && layout.state.left === 'open' },
   { command: 'window.insert', label: 'Insert', icon: 'plus', active: () => activeSidebar === 'insert' && layout.state.left === 'open' },
   { command: 'window.library', label: 'Library', icon: 'grid', active: () => activeSidebar === 'library' && layout.state.left === 'open' },
+  { command: 'window.assets', label: 'Assets', icon: 'component', active: () => activeSidebar === 'assets' && layout.state.left === 'open' },
   { command: 'window.tokens', label: 'Design system', icon: 'palette' },
   { command: 'window.brand', label: 'Brand kit', icon: 'image' },
   { command: 'window.team', label: 'Team libraries', icon: 'folder' },
@@ -547,6 +566,7 @@ const toggleLeft = (pane: string): void => {
   else { openDock('left'); setSidebar(pane); }
   agentConnect.setVisible(activeSidebar === 'agents' && layout.state.left === 'open');
   libraryPanel.setVisible(activeSidebar === 'library' && layout.state.left === 'open');
+  assetsPanel.setVisible(activeSidebar === 'assets' && layout.state.left === 'open');
   rail.refresh();
 };
 
@@ -1562,17 +1582,23 @@ function setSidebar(id: string): void {
   pagesPane.hidden = id !== 'pages';
   insertPane.hidden = id !== 'insert';
   agentsPane.hidden = id !== 'agents';
-  text(sidebarTitle, id === 'insert' ? 'Insert' : id === 'agents' ? 'Agent Connect' : id === 'library' ? 'Library' : 'Pages and layers');
+  text(sidebarTitle, id === 'insert' ? 'Insert' : id === 'agents' ? 'Agent Connect' : id === 'library' ? 'Library' : id === 'assets' ? 'Assets' : 'Pages and layers');
   agentConnect.setVisible(id === 'agents' && layout.state.left === 'open');
   libraryPanel.setVisible(id === 'library' && layout.state.left === 'open');
+  assetsPanel.setVisible(id === 'assets' && layout.state.left === 'open');
   rail.refresh();
 }
 function setInspector(id: string): void {
   activeInspector = id;
+  if (id !== 'inspect') lastInspectorTab = id;
+  inspectToggle.classList.toggle('active', id === 'inspect');
+  inspectToggle.setAttribute('aria-pressed', String(id === 'inspect'));
   designPane.hidden = id !== 'design';
   contentPane.hidden = id !== 'content';
   motionPane.hidden = id !== 'motion';
   pagePane.hidden = id !== 'page';
+  inspectPanel.element.hidden = id !== 'inspect';
+  if (id === 'inspect' && lastState) inspectPanel.update(lastState, currentNode());
   inspectorTabButtons.forEach((node, key) => node.classList.toggle('active', key === id));
 }
 function updateAgents(): void {
@@ -1742,6 +1768,8 @@ function update(next: EditorState): void {
   canvas.mark(selectedIds());
   canvas.render(site, page, selectedId, isBoardPage(site, page.id) ? canvasSize(site, page).w : widths[breakpoint], locale, breakpoint);
   boards.refresh();
+  if (activeInspector === 'inspect') inspectPanel.update(next, currentNode());
+  assetsPanel.update(next);
   auditMarkers.sync(next);
   runtimePreview.update(preview, next, page.id, locale, widths[breakpoint]);
   if (refreshPreviewButton.classList.contains('active') !== preview) refreshPreviewButton.classList.toggle('active', preview);
@@ -2441,6 +2469,8 @@ registerCommands([
   { id: 'window.layers', label: 'Pages and layers', menu: 'Window', run: () => toggleLeft('pages'), checked: () => activeSidebar === 'pages' && layout.state.left === 'open' },
   { id: 'window.insert', label: 'Insert', menu: 'Window', run: () => toggleLeft('insert'), checked: () => activeSidebar === 'insert' && layout.state.left === 'open' },
   { id: 'window.library', label: 'Library', menu: 'Window', run: () => toggleLeft('library'), checked: () => activeSidebar === 'library' && layout.state.left === 'open' },
+  { id: 'window.assets', label: 'Assets', menu: 'Window', keys: ['Mod+Alt+A'], run: () => toggleLeft('assets'), checked: () => activeSidebar === 'assets' && layout.state.left === 'open', enabled: ready },
+  { id: 'window.inspect', label: 'Inspect', menu: 'Window', keys: ['Mod+Alt+I'], run: () => { const shown = activeInspector === 'inspect' && layout.state.right === 'open'; openDock('right'); setInspector(shown ? lastInspectorTab : 'inspect'); }, checked: () => activeInspector === 'inspect' && layout.state.right === 'open', enabled: ready },
   { id: 'window.design', label: 'Design inspector', menu: 'Window', group: 1, run: () => { openDock('right'); setInspector('design'); }, checked: () => activeInspector === 'design' && layout.state.right === 'open' },
   { id: 'window.motion', label: 'Motion inspector', menu: 'Window', group: 1, run: () => { openDock('right'); setInspector('motion'); }, checked: () => activeInspector === 'motion' && layout.state.right === 'open' },
   { id: 'window.content', label: 'Content inspector', menu: 'Window', group: 1, run: () => { openDock('right'); setInspector('content'); }, checked: () => activeInspector === 'content' && layout.state.right === 'open' },
