@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.40.0 · 2026-12-08
+
+- The third of five releases for issue #52, interface design: prototype flows and Play.
+- On a design board page, any element can lead somewhere: the **Prototype** section of the Motion tab adds interactions, each a trigger (On click, On hover, After delay), an action (Go to board, Open as overlay, Close overlay, Back), the board it goes to, and a transition (Instant, Dissolve, four slides, two pushes) with its duration. An element can have up to ten.
+- **Starting board** marks the board Play opens with.
+- **View > Play prototype** (Ctrl+Alt+Enter, Cmd+Option+Enter on a Mac) plays the page in a window over the editor, each board fitted to the window. Overlays open over the board with the board dimmed behind them; a click outside closes them. Restart goes back to the start and Escape leaves Play. With reduced motion turned on, transitions are instant.
+- Removing a board removes the interactions that lead to it.
+- Agents: `prototype.play` is listed, and the schema describes `boards.flows` and `boards.starts`; a flow whose target is not a board is refused when it is set.
+- Known gaps: flows run in Play only; the exported site does not run them. Play shows the boards of the open page only, and the canvas draws no arrows between boards yet. Nothing was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader.
+
 ## 0.39.0 · 2026-12-08
 
 - The second of five releases for issue #52, interface design: design board pages.
