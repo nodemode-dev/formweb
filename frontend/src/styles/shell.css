@@ -262,7 +262,7 @@ a.fw-home-action { text-decoration: none; }
 .workspace[data-right="collapsed"] .inspector > .fw-dock-strip { display: flex; }
 .sidebar-tabs { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 40px; padding: 0 var(--space-2) 0 var(--space-3); background: var(--group-head); }
 .fw-panel-title { font-size: var(--fs-12); font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inspector-identity { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.inspector-identity { grid-template-columns: 24px minmax(0, 1fr) auto auto; }
 .section-title[role="button"] { cursor: pointer; user-select: none; margin-bottom: 0; }
 .section-title[role="button"] .fw-section-chevron { transition: none; }
 .inspector-section:not(.is-collapsed) > .section-title[role="button"] { margin-bottom: var(--space-4); }

@@ -17,6 +17,16 @@ At the top the panel names the selected element and its HTML tag, for example **
 
 With a Page script selected (a script imported without HTML of its own), the panel opens the Content tab on its code, and Design and Motion only say that these settings do not apply to it, because a script has no box on the page. See [A page script](09-importing.md#a-page-script).
 
+### Inspect
+
+The **Inspect** button (the code icon beside the element's name, **Window > Inspect**, `Ctrl+Alt+I`, `Cmd+Option+I` on a Mac) swaps the tabs' content for a read-only spec of the selected element, for handing a design over:
+
+- its size as drawn, its X and Y from its board on a design board page (or from the page), and its distance to its parent on each side;
+- the values the canvas uses, in Layout, Typography, Fill and stroke, Spacing and Effects, each value that comes from a token shown with the token's name;
+- the CSS FormWeb stores for the element at the picked breakpoint, with **Copy CSS**.
+
+Press the button again, or pick a tab, to go back. Nothing in Inspect changes the site.
+
 Many fields show a grey placeholder such as Auto / inherit. That means the element has no value of its own and uses what it inherits. A field you have set gets a **Reset** link that removes your value again.
 
 ## Try a choice before keeping it

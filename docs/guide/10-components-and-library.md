@@ -36,6 +36,18 @@ In the Layers list of the other pages, the header's row says **instance**. Insid
 
 Components can also have properties, variants and slots, set up in **Window > Website studio...** under Components & libraries. The [manual](../MANUAL.md#components-and-tokens) describes them.
 
+## Assets
+
+The **Assets** panel (the component icon in the rail, **Window > Assets**, `Ctrl+Alt+A`, `Cmd+Option+A` on a Mac) gathers what the site already has, in one list with a search:
+
+- **Colors**: the site's color tokens. A click fills the selected element with one; Shift+click sets its text color instead.
+- **Text styles**: the type presets. A click applies one to the selected element.
+- **Components**: a click inserts one into the selected element.
+- **Variables**: each collection with its counts; a click opens **Window > Variables...**.
+- **Images**: the site's images. A click inserts one into the selected element.
+
+Every click is one undo step. A group with nothing in it is not shown.
+
 ## The Library
 
 The Library holds finished sections you can drop into any site, design presets, and starter sites. Open it with the **Library** icon in the rail (the third icon) or **Window > Library**. It has three views: **Sections**, **Kits** and **Import HTML** (see [Importing](09-importing.md)).

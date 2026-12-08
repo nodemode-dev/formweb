@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.41.0 · 2026-12-08
+
+- The fourth of five releases for issue #52, interface design: Inspect and Assets.
+- **Inspect**, the code button beside the selected element's name (**Window > Inspect**, Ctrl+Alt+I, Cmd+Option+I on a Mac), shows a read-only spec of the element: its size as drawn, its X and Y from its board on a design board page (or from the page), its distance to its parent, the values the canvas uses grouped as Layout, Typography, Fill and stroke, Spacing and Effects with the token each one comes from, and its CSS with **Copy CSS**. Press it again, or pick a tab, to go back.
+- **Assets**, a new panel in the left rail (**Window > Assets**, Ctrl+Alt+A, Cmd+Option+A on a Mac), lists the site's colors, text styles, components, variable collections and images with a search. A click fills the selected element with a color (Shift+click for its text color), applies a text style, or inserts a component or an image; each is one undo step.
+- The four inspector tabs keep their place and width in every language; Inspect is a button rather than a fifth tab so they never wrap.
+- Agents: `window.assets` and `window.inspect` are listed.
+- Known gaps: Inspect measures what the canvas draws at the picked breakpoint and copies the CSS FormWeb stores, not the full computed CSS. Assets does not reach libraries of other sites yet. Nothing was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader.
+
 ## 0.40.0 · 2026-12-08
 
 - The third of five releases for issue #52, interface design: prototype flows and Play.
