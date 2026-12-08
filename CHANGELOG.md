@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.39.0 · 2026-12-08
+
+- The second of five releases for issue #52, interface design: design board pages.
+- **Page > New design board page** adds a free canvas for laying out screens side by side, with one Desktop frame to start. It is marked not to be indexed by search engines.
+- Every element directly on a design board page is a board, with its name above it: frames, rectangles, ellipses and images alike. **Insert > Frame...** (F) adds one with a size preset (Desktop, Laptop, Tablet, Phone, Square, Presentation) or a typed size, to the right of the others.
+- Drag a board, or its name, to move it anywhere; double-click the name to rename it. The canvas grows to keep room around the boards. Every move and rename is one undo step.
+- The Design tab starts with a **Frame** section for boards and for any element placed by position: X, Y, W, H, rotation, corner radius, opacity, fill, stroke, stroke weight, Clip content and Frame size.
+- Board sizes are free sizes, not breakpoints: picking a board never changes the breakpoint the canvas shows.
+- Agents: `page.add-board` and `insert.board` are listed; the `boards` extension group is in the schema.
+- Known gaps: the canvas fits all boards to the window and has no zoom yet, so many boards draw small. Nothing was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader.
+
 ## 0.38.0 · 2026-12-08
 
 - The first of five releases for issue #52, interface design: variables with modes.
