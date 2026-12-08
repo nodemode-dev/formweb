@@ -1,5 +1,19 @@
 # Frontend context map
 
+## Variable collections with modes: the Variables window and Variable modes in the Design tab · v0.38.0 (2026-12-08)
+
+Issue #52, part 1 of 5 (0.38.0 to 0.42.0; 0.42.0 closes it). New: `features/variable-modes.ts` (types, readers, `modeCss`, `modeAttributes`, the two `design.set` command builders, `freeId`), `features/variables-panel.ts` with `styles/variables-panel.css`, `features/inspector/modes.ts`. Changed: `ui/canvas.ts` (the mode attributes and one mode stylesheet), `features/inspector/index.ts`, `main.ts` (the `variables` dialog pane and `window.variables`, Mod+Alt+K, Window menu), `commands/catalogue.ts`, the i18n keys and 23 locales (31 strings).
+
+The data. `design.collections` and `design.modes`, validated and pruned by the engine (sidecar native log). A collection lists site tokens; its first mode is the tokens themselves, so the window's first column sends `token.set` and the other columns rewrite the collection. Nothing is kept in the window: every read goes through `readCollections`/`readModes` on the current state.
+
+The canvas. The canvas sets token values as the html element's own style, which beats any `:root` rule, so `modeCss(site, 'body', safe)` writes the system rule on `body` instead; the per-mode rules are attribute selectors and need no root. Each declaration goes through the canvas's `safeStyle`; collection and mode ids must match `[A-Za-z0-9_-]`. The style element is created once and only its text changes. The attribute filter lets `data-fw-mode-*` through (it refuses every other `data-fw-*` but `data-fw-theme-only`), with the value held to `[A-Za-z0-9_-]{1,32}`.
+
+The window. Collections are a keyed list, the mode headers and each row's cells keyed lists, so an edit patches inputs in place. Changes run through one promise queue and capture the typed value at the event: two quick edits used to read the same state and the second wrote the first away (seen with Light and Dark typed one after the other). A mode cannot be removed while it is the first; Dark mode of the system writes `system: {light: first, dark}` and is offered only for later modes.
+
+Variable modes. One select per collection, "Auto (Mode)" naming the mode the element inherits (the nearest ancestor with a choice, else the first mode); placed after the first child of the Design pane. Edit variables runs `window.variables` through the registry.
+
+Seen in Chromium at 4x CPU and 200 KB/s: a value edit added and removed no element in the window, adding a mode added only the six elements of the new column, and choosing Dark on the Home page added and removed nothing in the canvas while its background turned #121816; undo took it back.
+
 ## Menus keep under the menu bar, take a three-quarter cap and show a more-below hint · v0.37.0 (2026-11-30)
 
 FORM-MENU-OVERLAP-FIX 1.2.0 (FormVis 2.8.3 and 2.8.4), ported. No engine, service or command change. Changed: `ui/context-menu.ts`, `ui/shell.ts` (`Menubar`), `styles/shell.css`, and one selector in `tests/unit/ui/context-menu.test.ts`.

@@ -1,5 +1,9 @@
 # Backend context
 
+## design.set is documented for agents, with collections and modes · v0.38.0 (2026-12-08)
+
+Issue #52, part 1 of 5. `mcp_domains.py`: `design.set` had no line in `COMMAND_DOCS` and no domain, so agents saw it only in the raw command list. It now has its parameter line (the five keys, the shape of `collections` and `modes`) and sits in `edit_styles` beside `token.set` and `token.define`. The engine side (validation in `formweb-model`, the strict `modes` check, `prune_collections`, the export rules) is in the sidecar's native log; `docs/ADVANCED_SCHEMA.md` has the row.
+
 ## The shared finder is 1.1.0 and the full third-party licence texts ship with the app · unreleased (2026-11-29)
 
 No engine change and no version bump. `frontend/HASHOUT_LOG.md` has the Settings > About side.
