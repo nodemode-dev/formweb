@@ -32,6 +32,7 @@ import { formwebDock } from './dock-adapter';
 import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './features/brand-kit';
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
 import { VariablesPanel } from './features/variables-panel';
+import { BOARD_PRESETS, boardCommands, boardNote, canvasSize, installBoards, isBoardPage, newBoardPageCommands, type BoardKind } from './features/boards';
 import { BackgroundRemover, type BackgroundStatus } from './features/background-remover';
 import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
@@ -1196,6 +1197,38 @@ teamPane.append(teamLibraries.element);
 const variablesPane = dialogPane('variables');
 const variablesPanel = new VariablesPanel({ state, commands: batch => commands(batch), notify: (message, error) => status(message, error) });
 variablesPane.append(variablesPanel.element);
+const boardPane = dialogPane('board');
+const boardKind = select([{ id: 'frame', name: 'Frame' }, { id: 'rectangle', name: 'Rectangle' }, { id: 'ellipse', name: 'Ellipse' }, { id: 'image', name: 'Image' }]);
+const boardPreset = select([...BOARD_PRESETS.map(([id, name, w, h]) => ({ id, name: `${name} ${w} × ${h}` })), { id: 'custom', name: 'Custom size' }]);
+const boardWidth = input('1440'), boardHeight = input('1024'), boardName = input('Frame'), boardFile = element('input');
+boardWidth.type = boardHeight.type = 'number';
+boardFile.type = 'file';
+boardFile.accept = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml';
+const boardFileField = field('Image file', boardFile, true);
+const boardForm = element('div', 'fw-board-form');
+boardForm.append(field('Kind', boardKind), field('Size', boardPreset), field('Width', boardWidth), field('Height', boardHeight), field('Name', boardName, true), boardFileField, element('p', 'micro', boardNote()));
+boardPane.append(boardForm);
+function syncBoardForm(): void {
+  const preset = BOARD_PRESETS.find(entry => entry[0] === boardPreset.value);
+  if (preset) { boardWidth.value = String(preset[2]); boardHeight.value = String(preset[3]); }
+  boardFileField.hidden = boardKind.value !== 'image';
+}
+boardPreset.addEventListener('change', syncBoardForm);
+boardKind.addEventListener('change', syncBoardForm);
+for (const size of [boardWidth, boardHeight]) size.addEventListener('input', () => { boardPreset.value = 'custom'; });
+const boards = installBoards({
+  frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, page: currentPage, editing: () => !preview,
+  select: id => selectNode(id), commands: batch => commands(batch), status: (message, error) => status(message, error),
+  newPage: () => run(async () => {
+    const made = newBoardPageCommands(state().site, uuid);
+    await commands(made.commands);
+    pageId = made.page;
+    selectedId = made.frame;
+    update(state());
+    status(t('Design board page added. Press F to add a frame, shape or image.'));
+  }),
+  insert: () => openDialog('board')
+});
 const backgroundPane = dialogPane('background');
 const backgroundRemover = new BackgroundRemover({
   status: () => request<BackgroundStatus>('/api/background/status'),
@@ -1706,7 +1739,8 @@ function update(next: EditorState): void {
   updatePasswordState();
   if (passwordGatesFor !== site.id) void loadPasswordGates().catch(() => undefined);
   canvas.mark(selectedIds());
-  canvas.render(site, page, selectedId, widths[breakpoint], locale, breakpoint);
+  canvas.render(site, page, selectedId, isBoardPage(site, page.id) ? canvasSize(site, page).w : widths[breakpoint], locale, breakpoint);
+  boards.refresh();
   auditMarkers.sync(next);
   runtimePreview.update(preview, next, page.id, locale, widths[breakpoint]);
   if (refreshPreviewButton.classList.contains('active') !== preview) refreshPreviewButton.classList.toggle('active', preview);
@@ -1874,10 +1908,10 @@ function openDialog(id: string): void {
   if (!lastState && !['settings', 'help'].includes(id)) return;
   if (scrim.hidden) lastFocus = document.activeElement as HTMLElement;
   dialogMode = id;
-  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
+  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
   text(dialogTitle, titles[id] || id);
   panes.forEach((pane, key) => { pane.hidden = key !== id; });
-  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
+  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
   dialogPrimary.hidden = !primaryLabels[id];
   dialogPrimary.disabled = false;
   text(dialogPrimary.querySelector('span')!, primaryLabels[id] || 'Apply');
@@ -1897,6 +1931,7 @@ function openDialog(id: string): void {
   if (id === 'page') { pageSlug.reset(); options(newPageLook, startChoices(state().site, currentPage().id)); newPageLook.value = ''; }
   if (id === 'brand') brandKit.update(state());
   if (id === 'variables') variablesPanel.update(state());
+  if (id === 'board') { boardName.value = ''; boardFile.value = ''; syncBoardForm(); }
   if (id === 'team') void teamLibraries.refresh().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'stock') void stockLibrary.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'generate-site') void siteGenerator.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
@@ -1935,6 +1970,20 @@ async function performDialogAction(): Promise<void> {
     if (!(await mayReplace())) return;
     await createSite(name, starter);
     status('New site created.');
+  } else if (dialogMode === 'board') {
+    const site = state().site, page = currentPage(), kind = boardKind.value as BoardKind;
+    const width = Number(boardWidth.value), height = Number(boardHeight.value);
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 20000 || height > 20000) throw new Error(t('Width and height are whole numbers from 1 to 20,000.'));
+    const file = boardFile.files?.[0];
+    if (kind === 'image' && !file) throw new Error(t('Choose an image file first.'));
+    const fallback = kind === 'frame' ? (BOARD_PRESETS.find(entry => entry[0] === boardPreset.value)?.[1] ?? 'Frame') : kind === 'rectangle' ? 'Rectangle' : kind === 'ellipse' ? 'Ellipse' : file?.name.replace(/\.[^.]+$/, '') || 'Image';
+    const name = boardName.value.trim() || fallback;
+    const src = kind === 'image' && file ? (await upload(file)).url : '';
+    const id = uuid('board');
+    closeDialog();
+    await commands(boardCommands(site, page, kind, [width, height], name, id, src));
+    selectNode(id);
+    status(t('{0} added to the board.', [name]));
   } else if (dialogMode === 'page') {
     const before = new Set(state().site.pages.map(page => page.id));
     const look = startCommands(state().site, uuid('page-root'), state().site.pages.find(page => page.id === newPageLook.value));
@@ -2423,6 +2472,7 @@ registerCommands(panel.commands);
 installSelection({ ready, site: () => state().site, primary: () => selectedId, select: selectNode, pageId: () => pageId, openPage, pageRoot: () => currentPage().root, refresh: () => update(state()), layersList, pagesList });
 installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote });
 registerCommands(installSelectMode({ heads: [{ head: pagesHead, kind: 'pages' }, { head: layersHead, kind: 'layers' }], lists: [pagesList, layersList], frame: canvas.frame, loaded: canvas.loaded(), ready, status: message => status(message) }));
+registerCommands(boards.commands);
 registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview, root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
 registerCommands(installHoverOutline({ frame: canvas.frame, loaded: () => canvas.loaded(), list: layersList, ready, editing: () => !preview && !fullPreview.isOpen, busy: () => insertFlyout.isOpen() || !scrim.hidden || tryKit.busy(), root: () => currentPage().root, selectionIds: selectedIds, status: message => status(message) }));
 const vector = installVector({ canvas, getSelected: () => selectedId, select: selectNode, pageRoot: () => currentPage().root, notify: message => status(message, true), panelHost: document.body });

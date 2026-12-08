@@ -55,6 +55,8 @@ const META: Record<string, Meta> = {
   'insert.panel': { description: 'Show the Elements and components panel.' },
   'insert.stock': { description: 'Open the stock icons and photos library.', flags: 'm' },
   'page.add': { description: 'Open the Add page dialog.', flags: 'm' },
+  'page.add-board': { description: 'Add a design board page with one Desktop frame and open it: a free canvas where each element directly under the page is a board placed by its left, top, width and height.', flags: 'm', when: 'Use when the person wants to lay out screens, frames or mockups side by side rather than build a web page.' },
+  'insert.board': { description: 'Open the Add to the board dialog on a design board page: a frame, rectangle, ellipse or image, with a size preset or a typed size, placed to the right of the other boards.', flags: 'm' },
   'page.generate': { description: 'Open the dialog that drafts pages from a description.', flags: 'm' },
   'page.settings': { description: 'Show the Page settings inspector (name, slug, SEO, password).' },
   'page.password': { description: 'Protect the open page with the password typed in Page settings.', flags: 'mr' },
