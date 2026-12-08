@@ -17,7 +17,7 @@ from contextvars import ContextVar
 
 from . import claude_code, seal
 from .access import LOCAL_OWNER, AccessControl, actor
-from .assets import bundle_assets, file_bytes, project_envelope
+from .assets import ProjectTooLarge, bundle_assets, file_bytes, project_envelope, write_project_archive
 from .collaboration import Collaboration
 from .config import DATA_DIR, PUBLIC_BASE
 from .delivery import DeliveryQueue
@@ -243,7 +243,10 @@ class Studio:
                 self.store.set_meta('branchCheckpoint:' + active_branch, checkpoint)
                 return {**result, 'branch': True, 'name': self.collaboration.branch(active_branch)['name'], 'downloadUrl': '/api/project-file'}
             previous_key = self.access.project_key()
-            envelope = project_envelope(state['site'], checkpoint)
+            try:
+                envelope, archive = project_envelope(state['site'], checkpoint), None
+            except ProjectTooLarge:
+                envelope, archive = None, write_project_archive(state['site'], checkpoint)
             result = self.store.save_project(state, name, self.store.get_meta('currentProject'), checkpoint)
             if previous_key != result['id']:
                 self.store.db.execute('INSERT OR IGNORE INTO members SELECT ?,identity_id,role FROM members WHERE project_id=?', (result['id'], previous_key))
@@ -255,7 +258,10 @@ class Studio:
             folder.mkdir(parents=True, exist_ok=True)
             target = folder / (result['id'] + '.fweb')
             pending = folder / ('.pending-' + uuid4().hex)
-            pending.write_text(json.dumps(envelope, ensure_ascii=False, indent=2), encoding='utf-8')
+            if archive is None:
+                pending.write_text(json.dumps(envelope, ensure_ascii=False, indent=2), encoding='utf-8')
+            else:
+                shutil.move(archive, pending)
             pending.replace(target)
             self.access.record('project.save', {'id': result['id'], 'revision': state['revision']})
             return {**result, 'path': str(target), 'downloadUrl': '/api/projects/' + result['id'] + '/file'}
