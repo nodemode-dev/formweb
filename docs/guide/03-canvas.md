@@ -107,6 +107,17 @@ A design board page is a free canvas for laying out screens side by side, as in 
 
 A board's size is just its size: it has nothing to do with breakpoints, and the canvas never switches breakpoints because of a board.
 
+### Prototype flows and Play
+
+On a design board page, any element can lead somewhere when it is clicked, hovered or shown, so a set of boards plays like the app it designs.
+
+- Select the element (a button inside a board, or a board itself), open the **Motion** tab and find **Prototype**. **Add interaction** adds one row: **Trigger** (On click, On hover, After delay with its delay in milliseconds), **Action** (Go to board, Open as overlay, Close overlay, Back), **Board** for the first two, **Transition** (Instant, Dissolve, the four slides, the two pushes) and its **Duration**. An element can have up to ten. The trash at the end of a row removes it.
+- With a board selected, **Starting board** marks the board Play opens with; without one, Play opens with the first board.
+- **View > Play prototype** (`Ctrl+Alt+Enter`, `Cmd+Option+Enter` on a Mac), or **Play prototype** in the section, plays the page in a window over the editor, each board fitted to the window. **Restart** goes back to the starting board, a click outside an overlay closes it, and Escape or the close button leaves Play.
+- With reduced motion turned on in the system, every transition is instant.
+
+Play shows the boards as the canvas draws them; nothing about flows changes the exported site. Removing a board removes the interactions that lead to it.
+
 ## Copy and paste styles
 
 Copy styles takes the look of one element and gives it to another.
