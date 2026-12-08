@@ -247,10 +247,10 @@ pub fn void_tag(tag: &str) -> bool {
 }
 
 pub fn validate(site: &Site) -> Result<(), String> {
-    if serde_json::to_vec(site).map_err(|e|e.to_string())?.len()>8*1024*1024 { return Err("site exceeds 8 MiB".into()); }
+    if serde_json::to_vec(site).map_err(|e|e.to_string())?.len()>48*1024*1024 { return Err("site exceeds 48 MiB".into()); }
     if site.schema_version != 1 { return Err("unsupported schemaVersion".into()); }
     if !identifier(&site.id) || site.name.len() > 1000 { return Err("invalid site identity".into()); }
-    if site.nodes.len() > 10000 || site.pages.is_empty() || site.pages.len() > 200 { return Err("site must contain 1 to 200 pages and at most 10000 nodes".into()); }
+    if site.nodes.len() > 60000 || site.pages.is_empty() || site.pages.len() > 200 { return Err("site must contain 1 to 200 pages and at most 60000 nodes".into()); }
     if !locale_code(&site.default_locale) { return Err("invalid defaultLocale".into()); }
     let mut page_ids = BTreeSet::new();
     let mut slugs = BTreeSet::new();
