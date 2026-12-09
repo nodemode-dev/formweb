@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.1 · 2026-12-09
+
+- The Intel Mac desktop app builds again. The 0.42.0 build stopped on Intel Macs because the bundled engine could not load its `cryptography` library, which the MCP server needs: cryptography stopped publishing Intel Mac wheels after 48.0.1, so it was compiled against Homebrew's OpenSSL, and the frozen engine picked up an older OpenSSL that lacks a function it calls. The Intel Mac app now uses cryptography 48.0.1, whose wheel carries its own OpenSSL; Apple silicon, Linux and Windows are unchanged.
+
 ## 0.42.0 · 2026-12-08
 
 - The last of five releases for issue #52, interface design, which this release closes: `.fig` import. Together with 0.38.0 (variables with modes), 0.39.0 (design board pages), 0.40.0 (prototype flows and Play) and 0.41.0 (Inspect and Assets), FormWeb now has frames on a free canvas, prototyping, an Assets panel, an inspect view and design files coming in; team libraries were already there (**Window > Team libraries...**).
