@@ -1,5 +1,11 @@
 # Backend context
 
+## The Intel Mac engine pins cryptography 48.0.1 · v0.42.1 (2026-12-09)
+
+The 0.42.0 release build failed on `desktop / macos-x64` at the frozen engine's selfcheck: `cryptography/hazmat/bindings/_rust.abi3.so` could not find `_SSL_get0_group_name` in the bundled `libssl.3.dylib`. `mcp` needs `pyjwt[crypto]`, which needs `cryptography`. From 49.0.0 cryptography publishes no Intel macOS wheel (51.0.1 has only `macosx_11_0_arm64`; 48.0.1 is the last `macosx_10_9_universal2`), so pip built 51.0.1 from source against Homebrew's OpenSSL 3, linked dynamically. PyInstaller then bundled one `libssl.3.dylib` for both that build and Python's own `_ssl`, and the copy that won is older than OpenSSL 3.2, which added the symbol. The universal2 wheel links OpenSSL statically, so it never looks for a shared libssl.
+
+`requirements_macos.txt` pins `cryptography==48.0.1` only where `sys_platform == "darwin" and platform_machine == "x86_64"`; Apple silicon, Linux and Windows keep the newest wheel. The pin is not in `requirements.txt`: `setup/notices.py --check` holds every pin there to the one version THIRD-PARTY-NOTICES.txt lists, and the Mac build installs `requirements_macos.txt` first, so the later `requirements_desktop.txt` pass finds cryptography already satisfied and keeps 48.0.1. Lift the pin when cryptography ships an Intel macOS wheel again, or when the Intel build moves to a Python whose `_ssl` and cryptography share one OpenSSL. LICENSES.md notes the Intel version; the licence texts are the same.
+
 ## The .fig import on real files · v0.42.0 (2026-12-08)
 
 Checked with four community files saved by Figma (auto layout playground, Radix icons, Simple Design System, iOS 26) and the REST `document.json` of the first two. Every element of both REST files lands within 1 px of its `absoluteBoundingBox` on the canvas, with the same text and fill colours; the design system matches Figma's own stored transforms for 97.1% of its elements, and the rest are nested instances whose stored transforms Figma had not recomputed (stored children overlap, or a fill-width child keeps its old width), where the CSS layout follows the auto layout rules. What the real files taught, all in `fig_import.py`:
