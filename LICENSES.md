@@ -96,7 +96,7 @@ Direct pinned requirements are FastAPI, Uvicorn with its standard extras, the of
 | attrs | 26.1.0 | MIT |
 | cffi | 2.1.1 | MIT-0 |
 | click | 8.5.0 | BSD-3-Clause |
-| cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
+| cryptography | 50.0.2; 48.0.1 in the Intel Mac app | Apache-2.0 OR BSD-3-Clause |
 | fastapi | 0.143.0 | MIT |
 | h11 | 0.16.0 | MIT |
 | httpcore2 | 2.13.1 | BSD-3-Clause |
