@@ -17,7 +17,7 @@ FPUB_ENTRIES = ['fpub.json', 'publish.json', 'site.zip']
 SIGNATURE_ENTRY = 'site.zip.sig'
 SITE_MODEL = 'site.formweb.json'
 MAX_PACKAGE_ENTRIES = 20000
-MAX_MODEL_BYTES = 8 * 1024 * 1024
+MAX_MODEL_BYTES = 48 * 1024 * 1024
 MAX_META_BYTES = 8 * 1024 * 1024
 HEX64 = re.compile(r'^[0-9a-f]{64}$')
 BUNDLED_REF = re.compile(r'(?<![A-Za-z0-9_./-])assets/([0-9a-f]{64}\.(?:png|jpg|gif|webp|svg|mp4|webm|woff2))')
@@ -116,7 +116,7 @@ def _read_site_zip(path: Path, staged: dict) -> dict:
             if model is None:
                 raise EngineError(NOT_FORMWEB)
             if model.file_size > MAX_MODEL_BYTES:
-                raise EngineError('Editable site content exceeds 8 MiB.', 413)
+                raise EngineError('Editable site content exceeds 48 MiB.', 413)
             try:
                 site = json.loads(BUNDLED_REF.sub(r'/api/assets/\1', archive.read(model).decode('utf-8')))
             except (ValueError, UnicodeDecodeError) as error:

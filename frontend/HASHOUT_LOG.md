@@ -1,5 +1,17 @@
 # Frontend context map
 
+## Change to, the swap flow · v0.42.0 (2026-12-08)
+
+`features/prototype.ts`: `Action` adds `swap` ("Change to"). `trigger()` and the delay timers pass the element into `run(flow, from)`, and `swap(from, flow)` hides `from` and shows the target with `from`'s computed display (an optional dissolve). The inline `display` of both is saved and put back, because the player renders styles inline: clearing to `''` left the hidden variant showing and the source without its flex. On hover the swap ends on the first `pointermove` outside the target's box or a `pointerleave` of the frame's document: the target appears under a still pointer, so it never gets `pointerenter` and a `pointerleave` on it never comes when the pointer jumps away. `features/inspector/prototype.ts`: the target field is relabelled Element for swap and lists the element's siblings (`siblingsOf`, read from the current site at change time, since rows are reused across selections); switching between swap and board actions picks a fresh target of the right kind. `fig-import.ts` warns past 60,000 layers. Seen in Chromium with the Simple Design System's Buttons page: six hover swaps showed the hover variant in place and put the default back on leave, both with a gradual and a direct pointer exit.
+
+## Import .fig file · v0.42.0 (2026-12-08)
+
+Issue #52, part 5 of 5 (closes it). New: `features/fig-import.ts` (`FigImport`), `styles/fig-import.css`. Changed: `main.ts` (the `fig` dialog pane, its title and Import button, `file.import-fig` in the File menu), `api.ts` (the review waits for queued mutations like the site review, so its revision is current), `commands/catalogue.ts`, the i18n keys and 23 locales (12 strings; "Import .fig file..." and "Reading {0}..." use the trailing-ellipsis lookup). The service side is in `backend/HASHOUT_LOG.md`.
+
+The dialog. Built once: the file field, a one-line summary, a page list of fixed height that scrolls, and a note with three reserved lines. Choosing a file posts its bytes to the review; a later choice wins (`this.file !== file` drops a stale answer). Pages are keyed rows of a tick, the name and "boards, layers"; ticking only changes the tick and the note, which warns when the ticked layers pass the 60,000 an import brings. Import posts the same bytes with the ticked page ids and the review's revision through `libraryMutate`, so the batch state is accepted in one step; the status line names the pages and up to three of the service's sentences about what was left out, and the first new page opens.
+
+Seen in Chromium at 4x CPU: choosing the file added one row to the dialog and nothing else, with no layout shift; unticking changed the note only; Import added one design board page whose two boards, flows and starting board matched the file, and one undo removed it.
+
 ## Inspect and the Assets panel · v0.41.0 (2026-12-08)
 
 Issue #52, part 4 of 5. New: `features/inspect.ts` (`authoredStyles`, `cssText`, `InspectPanel`), `features/assets-panel.ts` (`AssetsPanel`), `styles/inspect.css`. Changed: `main.ts` (the Inspect toggle in the inspector's name row, `window.inspect`, Mod+Alt+I; the Assets rail entry and sidebar pane, `window.assets`, Mod+Alt+A), `styles/shell.css` (one more column in `.inspector-identity`), `commands/catalogue.ts`, the i18n keys and 23 locales (21 strings).

@@ -7,7 +7,7 @@ import secrets
 from fastapi import APIRouter, Request
 from starlette.responses import FileResponse
 
-from . import library, outside_fetch, site_import
+from . import fig_import, library, outside_fetch, site_import
 from .assets import ingest, own_asset
 from .code_components import build_component
 from .config import MAX_SITE_ARCHIVE_BYTES
@@ -16,6 +16,7 @@ from .service import studio
 
 router = APIRouter()
 SITE_ARCHIVE_PATHS = ('/api/library/import-site/review', '/api/library/import-site')
+FIG_PATHS = ('/api/library/import-fig/review', '/api/library/import-fig')
 
 HTML_CAP = 512 * 1024
 CSS_CAP = 256 * 1024
@@ -404,3 +405,71 @@ async def library_review_site(request: Request):
 async def library_import_site(request: Request, mode: str = 'new', revision: int | None = None, outside: str | None = None):
     studio.access.authorize('edit')
     return await import_site(await _archive(request), mode, revision, outside)
+
+
+async def _fig_document(request: Request) -> tuple[fig_import.Document, int]:
+    body = bytearray()
+    async for chunk in request.stream():
+        body.extend(chunk)
+        if len(body) > fig_import.MAX_FIG_BYTES:
+            raise EngineError('The .fig file is larger than 512 MiB, the most an import takes. Nothing was imported.', 413)
+    data = bytes(body)
+    return await asyncio.to_thread(lambda: fig_import.Document(fig_import.read(data))), len(data)
+
+
+def _fig_commands(doc: fig_import.Document, site: dict, picks: list, image) -> tuple[list, list, list]:
+    convert = fig_import.Convert(doc, site, image, _bundled_font)
+    try:
+        commands, opened = convert.run(picks)
+    except (TypeError, ValueError, AttributeError, KeyError, RecursionError) as error:
+        raise EngineError(fig_import.DAMAGED, 422) from error
+    return commands, opened, convert.summary()
+
+
+def _bundled_font(family: str) -> str:
+    """The asset url of a typeface FormWeb ships whose licence lets it travel with a site (Inter, SIL OFL 1.1), else ''."""
+    path = library.LIBRARY / 'presets' / 'fonts' / 'inter-4-var-latin.woff2'
+    if family != 'Inter' or not path.is_file():
+        return ''
+    return ingest(path.read_bytes(), 'application/octet-stream', 'inter-4-var-latin.woff2')['url']
+
+
+@router.post('/api/library/import-fig/review')
+async def library_review_fig(request: Request):
+    studio.access.authorize('edit')
+    doc, _ = await _fig_document(request)
+    _, revision = await _current()
+    return {**fig_import.review(doc), 'revision': revision}
+
+
+@router.post('/api/library/import-fig')
+async def library_import_fig(request: Request, pages: str = '', revision: int | None = None):
+    studio.access.authorize('edit')
+    doc, size = await _fig_document(request)
+    site, current = await _current()
+    if revision is not None and revision != current:
+        raise EngineError('The site changed after the review. Choose the .fig file again before importing.', 409)
+    stored: dict[str, str] = {}
+
+    def image(digest: str) -> str:
+        if digest not in stored:
+            body = doc.images.get(digest)
+            try:
+                stored[digest] = ingest(body, 'application/octet-stream', 'figma-' + digest[:12])['url'] if body else ''
+            except EngineError:
+                smaller = fig_import.fit_image(body)
+                try:
+                    stored[digest] = ingest(smaller, 'application/octet-stream', 'figma-' + digest[:12])['url'] if smaller else ''
+                except EngineError:
+                    stored[digest] = ''
+        return stored[digest]
+    commands, opened, warnings = await asyncio.to_thread(_fig_commands, doc, site, [p for p in pages.split(',') if p][:200], image)
+    kept = [url.rsplit('/', 1)[1] for url in stored.values() if url]
+    fonts = [entry['params']['value'][name]['src'][len('/api/assets/'):] for entry in commands
+             if entry['command'] == 'design.set' and entry['params']['key'] == 'fonts' for name in entry['params']['value']
+             if str(entry['params']['value'][name].get('src', '')).startswith('/api/assets/')]
+    for asset in kept + fonts:
+        own_asset(studio, asset)
+    outcome = await studio.mutate('batch', {'commands': commands, 'expectedRevision': current})
+    studio.access.record('library.import-fig', {'pages': opened, 'assets': len(kept), 'bytes': size})
+    return {**(outcome if isinstance(outcome, dict) else {}), 'pages': opened, 'assets': len(kept), 'warnings': warnings}

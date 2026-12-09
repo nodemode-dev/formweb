@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.42.0 · 2026-12-08
+
+- The last of five releases for issue #52, interface design, which this release closes: `.fig` import. Together with 0.38.0 (variables with modes), 0.39.0 (design board pages), 0.40.0 (prototype flows and Play) and 0.41.0 (Inspect and Assets), FormWeb now has frames on a free canvas, prototyping, an Assets panel, an inspect view and design files coming in; team libraries were already there (**Window > Team libraries...**).
+- **File > Import .fig file...** reads a `.fig` design file and lists its pages with their boards and layers. Each ticked page becomes a design board page, in one undo step, and the first one opens.
+- Frames and other top-level layers become boards where they were; the frames in a section become boards of their own. Groups, rectangles, ellipses, text, images and vectors keep their size, place, fills, gradients, strokes, corner radii, shadows, blurs, opacity, rotation, flips and blend modes. Auto layout frames keep their direction, gap, padding, alignment, wrapping and stroke room; grid layouts stay grids.
+- Hidden layers come in hidden; masks clip the layers above them; text keeps every style it mixes, run by run.
+- Components and their instances are drawn as layers, with each instance's overrides, component properties, swapped components and shared styles. A component that changes to another variant on hover or click brings that variant in hidden, with a new **Change to** action in the Prototype section that Play runs. A layer that opens a web address on click becomes a link.
+- Colour and number variables become tokens in Variables collections, with their modes; fills bound to a variable use it, and a frame that picks a mode keeps it.
+- Prototype links (on click, on hover, after delay) that go to a frame, open one as an overlay, close it or go back become flows, with the starting frame as the starting board.
+- Inter, used by many design files, ships with FormWeb and is added to the site's fonts when a file uses it; other fonts are named in the status line.
+- Larger sites: up to 60,000 elements per site and per import (was 10,000 per site), 48 MiB of site content (was 8 MiB), `.fig` files up to 512 MiB, and flows on up to 5,000 elements. A saved project over 64 MiB is written as a version 2 `.fweb` instead of being refused.
+- Checked with four community files saved by Figma (an auto layout playground, an icon set, a design system and an iOS kit). Every element of the two files with a REST export lands within 1 px of the boxes Figma reports, with the same text and fill colours; the design system and the iOS kit import, save, download, export and load back. Angular and diamond gradients and tiled images are drawn approximately, and some nested instances whose stored layout Figma had not recomputed are laid out by their auto layout rules instead.
+- FormWeb reads `.fig` files; it does not write or export them. Agents have no tool for the import yet. Nothing was run in the desktop app, on Windows or macOS, in Firefox or Safari, or with a screen reader.
+
 ## 0.41.0 · 2026-12-08
 
 - The fourth of five releases for issue #52, interface design: Inspect and Assets.

@@ -17,8 +17,8 @@ async def load_native(native, archive=None, staged=None):
         raise EngineError('Unsupported native project format or version.')
     if len(json.dumps(native).encode()) > 64 * 1024 * 1024:
         raise EngineError('Native project exceeds 64 MiB.', 413)
-    if len(json.dumps(native['site']).encode()) > 8 * 1024 * 1024:
-        raise EngineError('Editable site content exceeds 8 MiB.', 413)
+    if len(json.dumps(native['site']).encode()) > 48 * 1024 * 1024:
+        raise EngineError('Editable site content exceeds 48 MiB.', 413)
     checkpoint = native.get('checkpoint')
     if checkpoint is not None:
         if not isinstance(checkpoint, dict) or checkpoint.get('site') != native['site'] or checkpoint.get('schemaVersion') != 1 or not isinstance(checkpoint.get('revision'), int) or isinstance(checkpoint['revision'], bool) or checkpoint['revision'] < 0:

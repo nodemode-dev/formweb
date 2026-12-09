@@ -107,7 +107,7 @@ impl Engine {
 
     pub fn batch(&mut self, commands: &[Value], expected: Option<u64>) -> Result<Value, String> {
         self.check_revision(expected)?;
-        if commands.is_empty() || commands.len() > 4000 { return Err("batch needs 1 to 4000 commands".into()); }
+        if commands.is_empty() || commands.len() > 60000 { return Err("batch needs 1 to 60000 commands".into()); }
         let mut candidate = self.site.clone();
         // Linked components need their instances materialized between commands; any other batch synchronizes once at
         // its end, which leaves the same document and keeps a whole starter site inside the engine's request limit.

@@ -65,6 +65,13 @@ export function installPrototype(ctx: InspectorContext): PrototypeHandle {
     }));
   }
 
+  function siblingsOf(id: string): { id: string; name: string }[] {
+    if (!site) return [];
+    const nodes = site.nodes;
+    const holder = Object.values(nodes).find(each => each.children.includes(id));
+    return (holder?.children || []).filter(each => each !== id).map(each => ({ id: each, name: nodes[each]?.name || each }));
+  }
+
   start.addEventListener('change', () => { const on = start.checked; edit(() => undefined, on); });
 
   return {
@@ -81,6 +88,7 @@ export function installPrototype(ctx: InspectorContext): PrototypeHandle {
       const flows = group.flows?.[node.id] || [];
       empty.hidden = flows.length > 0;
       const boardChoices = boards.map(id => ({ id, name: next.site.nodes[id]?.name || id }));
+      const swapChoices = siblingsOf(node.id);
       keyed(list, flows.map((flow, index): Row => ({ index, flow })), row => String(row.index), row => {
         const card = element('div', 'fw-flow');
         const trigger = element('select'), delay = element('input'), action = element('select'), target = element('select'), transition = element('select'), duration = element('input');
@@ -96,7 +104,7 @@ export function installPrototype(ctx: InspectorContext): PrototypeHandle {
         const set = (patch: (flow: Flow) => void): void => edit(flowsNow => { const flow = flowsNow[at()]; if (flow) patch(flow); });
         trigger.addEventListener('change', () => { const chosen = trigger.value as Trigger; set(flow => { flow.trigger = chosen; if (chosen === 'delay') flow.delay = flow.delay ?? 1000; else delete flow.delay; }); });
         delay.addEventListener('change', () => { const ms = Math.min(60000, Math.max(0, Math.round(Number(delay.value) || 0))); set(flow => { flow.delay = ms; }); });
-        action.addEventListener('change', () => { const chosen = action.value as Action; const first = target.options[0]?.value; set(flow => { flow.action = chosen; if (chosen === 'board' || chosen === 'overlay') flow.target = flow.target || first; else delete flow.target; }); });
+        action.addEventListener('change', () => { const chosen = action.value as Action; const first = target.options[0]?.value; const sibling = siblingsOf(nodeId)[0]?.id, board = fresh().target; set(flow => { const was = flow.action; flow.action = chosen; if (chosen === 'swap') flow.target = was === 'swap' ? flow.target : sibling; else if (chosen === 'board' || chosen === 'overlay') flow.target = was === 'swap' ? board : flow.target || first; else delete flow.target; if (!flow.target) delete flow.target; }); });
         target.addEventListener('change', () => { const chosen = target.value; set(flow => { flow.target = chosen; }); });
         transition.addEventListener('change', () => { const chosen = transition.value as Transition; set(flow => { flow.transition = chosen; }); });
         duration.addEventListener('change', () => { const ms = Math.min(5000, Math.max(0, Math.round(Number(duration.value) || 0))); set(flow => { flow.duration = ms; }); });
@@ -115,9 +123,11 @@ export function installPrototype(ctx: InspectorContext): PrototypeHandle {
         delay.hidden = row.flow.trigger !== 'delay';
         value(pick(delay), String(row.flow.delay ?? 1000));
         value(pick(action), row.flow.action);
-        const goes = row.flow.action === 'board' || row.flow.action === 'overlay';
+        const swaps = row.flow.action === 'swap';
+        const goes = swaps || row.flow.action === 'board' || row.flow.action === 'overlay';
         target.hidden = !goes;
-        choices(pick(target) as HTMLSelectElement, boardChoices);
+        label(target.firstElementChild as HTMLElement, swaps ? 'Element' : 'Board');
+        choices(pick(target) as HTMLSelectElement, swaps ? swapChoices : boardChoices);
         value(pick(target), row.flow.target ?? '');
         transition.hidden = row.flow.action === 'close';
         duration.hidden = row.flow.action === 'close' || (row.flow.transition ?? 'instant') === 'instant';

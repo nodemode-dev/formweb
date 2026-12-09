@@ -228,7 +228,7 @@ fn a_site_needs_a_page_a_breakpoint_and_a_known_schema() {
 }
 
 #[test]
-fn a_site_over_eight_mebibytes_is_refused() {
+fn a_site_over_forty_eight_mebibytes_is_refused() {
     let mut big = starter("Fixture");
     for index in 0..9 {
         let id = format!("blob-{index}");
@@ -236,12 +236,12 @@ fn a_site_over_eight_mebibytes_is_refused() {
         big.nodes.get_mut(&id).unwrap().text = "x".repeat(100_000);
     }
     validate(&big).unwrap();
-    for index in 0..90 {
+    for index in 0..520 {
         let id = format!("more-{index}");
         with_node(&mut big, "root", &id, "p");
         big.nodes.get_mut(&id).unwrap().text = "x".repeat(100_000);
     }
-    assert!(refused(&big).contains("8 MiB"));
+    assert!(refused(&big).contains("48 MiB"));
 }
 
 #[test]

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.41.0" src="https://img.shields.io/badge/version-0.41.0-eef0f4?style=flat-square">
+  <img alt="version 0.42.0" src="https://img.shields.io/badge/version-0.42.0-eef0f4?style=flat-square">
   <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust-engine-b7410e?style=flat-square">
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-native-2f7bf5?style=flat-square">
@@ -90,6 +90,10 @@
     </td>
   </tr>
 </table>
+
+## .fig import
+
+.fig import and conversion support has been added. **File > Import .fig file...** brings the pages of a `.fig` design file in as design board pages: frames, layers, auto layout, components, images, vectors, variables with their modes and prototype links, in one undo step. FormWeb reads `.fig` files; it does not export them. See [Importing](docs/guide/09-importing.md#design-files-import-fig-file).
 
 ## Everything in the box
 

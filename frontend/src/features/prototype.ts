@@ -13,14 +13,14 @@ import '../styles/prototype.css';
  * canvas, the site or the export.
  */
 export type Trigger = 'click' | 'hover' | 'delay';
-export type Action = 'board' | 'overlay' | 'close' | 'back';
+export type Action = 'board' | 'overlay' | 'close' | 'back' | 'swap';
 export type Transition = 'instant' | 'dissolve' | 'slide-left' | 'slide-right' | 'slide-up' | 'slide-down' | 'push-left' | 'push-right';
 export type Easing = 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
 export interface Flow { trigger: Trigger; delay?: number; action: Action; target?: string; transition?: Transition; duration?: number; easing?: Easing }
 export interface BoardsGroup { pages?: Record<string, { color?: string }>; flows?: Record<string, Flow[]>; starts?: Record<string, string> }
 
 export const TRIGGERS: [Trigger, string][] = [['click', 'On click'], ['hover', 'On hover'], ['delay', 'After delay']];
-export const ACTIONS: [Action, string][] = [['board', 'Go to board'], ['overlay', 'Open as overlay'], ['close', 'Close overlay'], ['back', 'Back']];
+export const ACTIONS: [Action, string][] = [['board', 'Go to board'], ['overlay', 'Open as overlay'], ['close', 'Close overlay'], ['back', 'Back'], ['swap', 'Change to']];
 export const TRANSITIONS: [Transition, string][] = [['instant', 'Instant'], ['dissolve', 'Dissolve'], ['slide-left', 'Slide in from the right'], ['slide-right', 'Slide in from the left'], ['slide-up', 'Slide in from below'], ['slide-down', 'Slide in from above'], ['push-left', 'Push to the left'], ['push-right', 'Push to the right']];
 
 export function readBoards(site: Site): BoardsGroup {
@@ -246,10 +246,9 @@ export class Player {
     const screen = this.overlays.find(entry => entry.board === board)?.node ?? (this.current?.board === board ? this.current.node : null);
     if (!screen) return;
     const flows = this.flows().flows || {};
-    const ids = [...screen.querySelectorAll<HTMLElement>('[data-fw-id]')].map(node => node.dataset.fwId!);
-    for (const id of ids) for (const flow of flows[id] || []) {
+    for (const node of screen.querySelectorAll<HTMLElement>('[data-fw-id]')) for (const flow of flows[node.dataset.fwId!] || []) {
       if (flow.trigger !== 'delay') continue;
-      this.timers.push(window.setTimeout(() => this.run(flow), Math.max(0, flow.delay ?? 0)));
+      this.timers.push(window.setTimeout(() => this.run(flow, node), Math.max(0, flow.delay ?? 0)));
     }
   }
 
@@ -265,14 +264,42 @@ export class Player {
         node.dataset.fwHovered = NONE;
         node.addEventListener('pointerleave', () => { delete node!.dataset.fwHovered; }, { once: true });
       }
-      this.run(flow);
+      this.run(flow, node);
       return;
     }
   }
 
-  private run(flow: Flow): void {
+  /** Change to: the element gives its place to another (a variant drawn hidden beside it); while hovering, it comes back on leave. */
+  private swap(from: HTMLElement, flow: Flow): void {
+    const to = from.ownerDocument.querySelector<HTMLElement>(`[data-fw-id="${CSS.escape(flow.target || '')}"]`);
+    if (!to || to === from) return;
+    const shown = getComputedStyle(from).display, before = [from.style.display, to.style.display];
+    from.style.display = 'none';
+    to.style.display = shown === 'none' ? 'block' : shown;
+    if (flow.transition === 'dissolve' && !matchMedia('(prefers-reduced-motion: reduce)').matches) to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: flow.duration ?? 300, easing: flow.easing ?? 'ease-out' });
+    if (flow.trigger === 'hover') {
+      const doc = to.ownerDocument;
+      const revert = (): void => {
+        doc.removeEventListener('pointermove', moved);
+        doc.documentElement.removeEventListener('pointerleave', revert);
+        from.style.display = before[0];
+        to.style.display = before[1];
+        delete from.dataset.fwHovered;
+      };
+      const moved = (event: PointerEvent): void => {
+        const box = to.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) revert();
+      };
+      doc.addEventListener('pointermove', moved);
+      doc.documentElement.addEventListener('pointerleave', revert);
+    }
+  }
+
+  private run(flow: Flow, from?: HTMLElement): void {
     const transition = flow.transition ?? 'instant', duration = flow.duration ?? 300, easing = flow.easing ?? 'ease-out';
-    if (flow.action === 'board' && flow.target && flow.target !== this.current?.board) {
+    if (flow.action === 'swap') {
+      if (from) this.swap(from, flow);
+    } else if (flow.action === 'board' && flow.target && flow.target !== this.current?.board) {
       if (this.current) this.history.push(this.current.board);
       this.closeOverlay(true);
       this.show(flow.target, transition, duration, easing);

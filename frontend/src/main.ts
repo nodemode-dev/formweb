@@ -32,6 +32,7 @@ import { formwebDock } from './dock-adapter';
 import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './features/brand-kit';
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
 import { VariablesPanel } from './features/variables-panel';
+import { FigImport } from './features/fig-import';
 import { BOARD_PRESETS, boardCommands, boardNote, canvasSize, installBoards, isBoardPage, newBoardPageCommands, type BoardKind } from './features/boards';
 import { Player } from './features/prototype';
 import { InspectPanel } from './features/inspect';
@@ -1218,6 +1219,9 @@ teamPane.append(teamLibraries.element);
 const variablesPane = dialogPane('variables');
 const variablesPanel = new VariablesPanel({ state, commands: batch => commands(batch), notify: (message, error) => status(message, error) });
 variablesPane.append(variablesPanel.element);
+const figPane = dialogPane('fig');
+const figImport = new FigImport({ notify: (message, error) => status(message, error), opened: pages => { if (pages[0]) openPage(pages[0]); } });
+figPane.append(figImport.element);
 const boardPane = dialogPane('board');
 const boardKind = select([{ id: 'frame', name: 'Frame' }, { id: 'rectangle', name: 'Rectangle' }, { id: 'ellipse', name: 'Ellipse' }, { id: 'image', name: 'Image' }]);
 const boardPreset = select([...BOARD_PRESETS.map(([id, name, w, h]) => ({ id, name: `${name} ${w} × ${h}` })), { id: 'custom', name: 'Custom size' }]);
@@ -1937,10 +1941,10 @@ function openDialog(id: string): void {
   if (!lastState && !['settings', 'help'].includes(id)) return;
   if (scrim.hidden) lastFocus = document.activeElement as HTMLElement;
   dialogMode = id;
-  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
+  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', fig: 'Import .fig file', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
   text(dialogTitle, titles[id] || id);
   panes.forEach((pane, key) => { pane.hidden = key !== id; });
-  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
+  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', fig: 'Import', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
   dialogPrimary.hidden = !primaryLabels[id];
   dialogPrimary.disabled = false;
   text(dialogPrimary.querySelector('span')!, primaryLabels[id] || 'Apply');
@@ -1961,6 +1965,7 @@ function openDialog(id: string): void {
   if (id === 'brand') brandKit.update(state());
   if (id === 'variables') variablesPanel.update(state());
   if (id === 'board') { boardName.value = ''; boardFile.value = ''; syncBoardForm(); }
+  if (id === 'fig') figImport.reset();
   if (id === 'team') void teamLibraries.refresh().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'stock') void stockLibrary.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
   if (id === 'generate-site') void siteGenerator.open().catch(error => status(error instanceof Error ? error.message : String(error), true));
@@ -1999,6 +2004,9 @@ async function performDialogAction(): Promise<void> {
     if (!(await mayReplace())) return;
     await createSite(name, starter);
     status('New site created.');
+  } else if (dialogMode === 'fig') {
+    await figImport.submit();
+    closeDialog();
   } else if (dialogMode === 'board') {
     const site = state().site, page = currentPage(), kind = boardKind.value as BoardKind;
     const width = Number(boardWidth.value), height = Number(boardHeight.value);
@@ -2408,6 +2416,7 @@ registerCommands([
   { id: 'file.projects', label: 'Open project...', menu: 'File', run: () => openDialog('projects'), enabled: ready },
   { id: 'file.import', label: 'Import .fweb or .fpub file...', menu: 'File', run: () => importer.click() },
   { id: 'file.import-html', label: 'Import HTML files...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); if (layout.state.left !== 'open' || activeSidebar !== 'library') toggleLeft('library'); libraryPanel.importHtml(); }, enabled: ready },
+  { id: 'file.import-fig', label: 'Import .fig file...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); openDialog('fig'); }, enabled: ready },
   { id: 'file.import-site', label: 'Import site from zip...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); if (layout.state.left !== 'open' || activeSidebar !== 'library') toggleLeft('library'); libraryPanel.importSite(); }, enabled: ready },
   { id: 'file.save', label: 'Save', menu: 'File', keys: ['Mod+S'], global: true, group: 1, run: saveProject, enabled: ready },
   { id: 'file.download', label: 'Download .fweb project', menu: 'File', group: 1, run: downloadProject, enabled: ready },

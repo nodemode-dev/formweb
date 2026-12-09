@@ -15,7 +15,7 @@ import '../../styles/convert.css';
 export const CONVERT_ID = 'library.convert-section';
 /** The most elements one section's conversion makes, which keeps its measuring short. */
 export const LIMIT = 480;
-/** The engine's batch takes up to 4000 commands; sections that would pass it in one conversion wait for their own. */
+/** `/api/batch` takes up to 4000 commands; sections that would pass it in one conversion wait for their own. */
 const BATCH = 4000;
 const DEPTH = 60;
 const SECONDS = 20;

@@ -398,7 +398,8 @@ fn prune_boards(site:&mut Site){
     let Some(group)=site.extensions.get("boards").cloned() else{return};
     let is_board=|id:&str|formweb_model::advanced::board_of(site,&group,id);
     let mut flows=group.get("flows").and_then(Value::as_object).cloned().unwrap_or_default();
-    for list in flows.values_mut(){if let Some(list)=list.as_array_mut(){list.retain(|f|f.get("target").and_then(Value::as_str).map(|t|is_board(t).is_some()).unwrap_or(true));}}
+    let members=if flows.is_empty(){Default::default()}else{formweb_model::advanced::board_members(site,&group)};
+    for list in flows.values_mut(){if let Some(list)=list.as_array_mut(){list.retain(|f|f.get("target").and_then(Value::as_str).map(|t|if f.get("action").and_then(Value::as_str)==Some("swap"){members.contains(t)}else{is_board(t).is_some()}).unwrap_or(true));}}
     flows.retain(|_,l|l.as_array().map(|l|!l.is_empty()).unwrap_or(false));
     let mut starts=group.get("starts").and_then(Value::as_object).cloned().unwrap_or_default();
     starts.retain(|page,start|start.as_str().and_then(is_board).as_deref()==Some(page.as_str()));
