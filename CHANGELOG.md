@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.0 · 2026-12-11
+
+- Issue #59. A design board's name now moves with the board while you drag it; it used to travel twice as far and jump back on release.
+- Value lists in the Design inspector. A field that showed only Auto / inherit and has known values (width, height, max width, gap, padding, margin, grid tracks, flex, radius, border, opacity, font size, line height, letter spacing, family and more) has a caret at its end, and Alt+Down opens the same menu: the CSS keywords and common values for that property, with the current one ticked. Family lists the site's own fonts first.
+- Add buttons for effects. Filter, Backdrop filter and Shadow, and the new Transform, Transition and Text shadow fields in Effects, have a + in their label: pick a filter function, a transform, a shadow preset or the property to transition, and each layer gets its own row under the field to edit or remove. The field still holds the one CSS value, so typing it by hand works as before.
+- Bottom toolbar: a floating bar at the bottom of the canvas, like Figma's, with Select several, Frame, Quick insert, Vector panel, Edit text, Stock icons and photos and Search commands, then the Design, Motion, Play prototype and Inspect buttons. View > Bottom toolbar turns it off or on; the choice is kept on this computer.
+- Fixed: the selection, marked, text editing and hover outlines on the canvas follow the editor's accent instead of staying orange.
+- Fixed: at large interface sizes the Home side panel's header no longer cuts "by nodemode.ai" short (it moves under FormWeb when the row is short), and the canvas width field shows four-digit widths in full.
+- Not run here: the desktop app, Windows and macOS, and a screen reader.
+
 ## 0.43.0 · 2026-12-11
 
 - Grok is the fifth agent program. Grok (xAI's `grok` program, Grok Build) opens in a dock tab with FormWeb's tools like Claude Code, Codex, Cursor and Antigravity; its tab gets FormWeb's entry in a `.mcp.json` of its own folder, readable only by you, taken out when the tab closes. The shared agent finder is 1.2.0 and the shared dock is module 2.3.0.
