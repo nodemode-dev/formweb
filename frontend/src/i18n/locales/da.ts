@@ -3216,4 +3216,7 @@ export default [
   "Installer Cursor",
   "Installer Antigravity",
   "Installer Grok",
+  "Føj til programmenuen (AppImage)",
+  "FormWeb er føjet til din programmenu. Du kan fjerne det nu eller slå dette fra når som helst under Indstillinger.",
+  "Punktet i programmenuen kunne ikke ændres.",
 ] as readonly string[];

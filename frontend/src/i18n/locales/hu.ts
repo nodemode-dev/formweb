@@ -3216,4 +3216,7 @@ export default [
   "Cursor telepítése",
   "Antigravity telepítése",
   "Grok telepítése",
+  "Hozzáadás az alkalmazások menüjéhez (AppImage)",
+  "A FormWeb bekerült az alkalmazások menüjébe. Most eltávolíthatja, vagy ezt bármikor kikapcsolhatja a Beállításokban.",
+  "Az alkalmazások menüjének bejegyzését nem sikerült módosítani.",
 ] as readonly string[];

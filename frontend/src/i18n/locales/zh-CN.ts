@@ -3216,4 +3216,7 @@ export default [
   "安装 Cursor",
   "安装 Antigravity",
   "安装 Grok",
+  "添加到应用程序菜单（AppImage）",
+  "FormWeb 已添加到你的应用程序菜单。你可以现在移除它，也可以随时在首选项中关闭此功能。",
+  "无法更改应用程序菜单中的条目。",
 ] as readonly string[];

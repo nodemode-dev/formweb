@@ -3216,4 +3216,7 @@ export default [
   "Cursor installeren",
   "Antigravity installeren",
   "Grok installeren",
+  "Toevoegen aan het toepassingenmenu (AppImage)",
+  "FormWeb is toegevoegd aan je toepassingenmenu. Je kunt het nu verwijderen of dit op elk moment uitzetten in Voorkeuren.",
+  "Het item in het toepassingenmenu kon niet worden gewijzigd.",
 ] as readonly string[];

@@ -3216,4 +3216,7 @@ export default [
   "Cursor yükle",
   "Antigravity yükle",
   "Grok yükle",
+  "Uygulamalar menüsüne ekle (AppImage)",
+  "FormWeb uygulamalar menünüze eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler'den kapatabilirsiniz.",
+  "Uygulamalar menüsündeki giriş değiştirilemedi.",
 ] as readonly string[];

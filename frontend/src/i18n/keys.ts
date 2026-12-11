@@ -3216,4 +3216,7 @@ export const KEYS: readonly string[] = [
   "Install Cursor",
   "Install Antigravity",
   "Install Grok",
+  "Add to the applications menu (AppImage)",
+  "FormWeb was added to your applications menu. You can remove it now or turn this off at any time in Preferences.",
+  "The applications menu entry could not be changed.",
 ];

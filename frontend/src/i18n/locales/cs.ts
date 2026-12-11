@@ -3216,4 +3216,7 @@ export default [
   "Nainstalovat Cursor",
   "Nainstalovat Antigravity",
   "Nainstalovat Grok",
+  "Přidat do nabídky aplikací (AppImage)",
+  "FormWeb byl přidán do nabídky aplikací. Můžete ho teď odebrat nebo to kdykoli vypnout v Předvolbách.",
+  "Položku v nabídce aplikací se nepodařilo změnit.",
 ] as readonly string[];

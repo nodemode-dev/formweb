@@ -3216,4 +3216,7 @@ export default [
   "Asenna Cursor",
   "Asenna Antigravity",
   "Asenna Grok",
+  "Lisää sovellusvalikkoon (AppImage)",
+  "FormWeb lisättiin sovellusvalikkoosi. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa Asetuksissa.",
+  "Sovellusvalikon kohtaa ei voitu muuttaa.",
 ] as readonly string[];

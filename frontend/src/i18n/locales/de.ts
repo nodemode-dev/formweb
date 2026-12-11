@@ -3216,4 +3216,7 @@ export default [
   "Cursor installieren",
   "Antigravity installieren",
   "Grok installieren",
+  "Zum Anwendungsmenü hinzufügen (AppImage)",
+  "FormWeb wurde zu Ihrem Anwendungsmenü hinzugefügt. Sie können es jetzt entfernen oder dies jederzeit in den Voreinstellungen ausschalten.",
+  "Der Eintrag im Anwendungsmenü konnte nicht geändert werden.",
 ] as readonly string[];

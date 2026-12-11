@@ -3216,4 +3216,7 @@ export default [
   "Installa Cursor",
   "Installa Antigravity",
   "Installa Grok",
+  "Aggiungi al menu delle applicazioni (AppImage)",
+  "FormWeb è stato aggiunto al menu delle applicazioni. Puoi rimuoverlo ora o disattivare questa opzione in qualsiasi momento nelle Preferenze.",
+  "Non è stato possibile modificare la voce del menu delle applicazioni.",
 ] as readonly string[];

@@ -3216,4 +3216,7 @@ export default [
   "Cursor 설치",
   "Antigravity 설치",
   "Grok 설치",
+  "애플리케이션 메뉴에 추가 (AppImage)",
+  "FormWeb이 애플리케이션 메뉴에 추가되었습니다. 지금 제거하거나 환경 설정에서 언제든지 끌 수 있습니다.",
+  "애플리케이션 메뉴 항목을 변경할 수 없습니다.",
 ] as readonly string[];
