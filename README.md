@@ -16,7 +16,7 @@
   <img alt="Rust engine" src="https://img.shields.io/badge/Rust-engine-b7410e?style=flat-square">
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.43.0" src="https://img.shields.io/badge/status-Live%20--%20v0.43.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -126,7 +126,7 @@ One MCP server and one command line reach the same running document as the edito
 
 Agents can also start a blank site, set native motion and variables, build and place page components, insert, re-cast and import library sections, import a whole static site from a zip, and send the site to FormPublisher, and copy and paste an element between pages, with 17 authoring tools, `copy_element` and `paste_element` among them (104 MCP tools in all), described in [docs/ADVANCED_SCHEMA.md](docs/ADVANCED_SCHEMA.md).
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. Start with the [agent quick start](docs/AGENT_QUICKSTART.md) and [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo; Grok reads `.mcp.json` like Claude Code. In the editor's dock, Claude Code, Codex, Cursor, Antigravity and Grok each open in a tab with FormWeb's tools, and a program that is not on the computer yet has an Install button that runs its maker's installer in a tab, with the command shown. Start with the [agent quick start](docs/AGENT_QUICKSTART.md) and [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -176,7 +176,7 @@ The [manual](docs/MANUAL.md#desktop-shell-on-linux) has the run steps and two We
 Settings live in `backend/.env` (see `backend/.env.example`): `FORMWEB_DATA_DIR`, `FORMWEB_CORE_BIN`, `FORMWEB_AGENTS`, `FORMWEB_AUTH_TOKEN`, `FORMWEB_PORT` and `FORMWEB_ORIGINS`. `FORMWEB_CLIP_SECONDS` (10 to 3600, default 900) sets how long a copy's clip link lives.
 
 > [!IMPORTANT]
-> **Status:** released. FormWeb is built and bundled for macOS, Windows and Linux and has been tested on all three. Provider adapters need server credentials. See the [Studio guide](docs/ADVANCED_GUIDE.md).
+> **Status:** live. FormWeb is built and released for macOS, Windows and Linux. Provider adapters need server credentials. See the [Studio guide](docs/ADVANCED_GUIDE.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`AGENTS.md`](AGENTS.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 
