@@ -1549,7 +1549,7 @@ export default [
   "Taille de l'icône en pixels",
   "Nom de la nouvelle page (facultatif)",
   "Agent Connect",
-  "Les clients MCP externes sont bloqués. Le chat et les onglets Claude Code, Codex, Cursor et Antigravity ouverts depuis cet éditeur fonctionnent toujours. Activez pour laisser un programme que vous lancez vous-même se connecter.",
+  "Les clients MCP externes sont bloqués. Le chat et les onglets Claude Code, Codex, Cursor, Antigravity et Grok ouverts depuis cet éditeur fonctionnent toujours. Activez pour laisser un programme que vous lancez vous-même se connecter.",
   "Ouvrir lance le programme dans un onglet du dock ci-dessous, avec les outils de FormWeb et sans le commutateur Agents : Claude Code et Codex les reçoivent à leur lancement, Cursor lit un fichier du dossier d'agents de FormWeb et Antigravity lit un fichier que FormWeb écrit dans le dossier propre à l'onglet. Un programme que vous lancez vous-même lit son fichier de projet (Antigravity : le fichier de son compte), qui lance ./formweb mcp et nécessite que les agents soient activés.",
   "Me demander avant qu'un agent supprime, remplace le projet ouvert ou modifie la rétention",
   "Un relecteur doit approuver une version avant sa mise en ligne",

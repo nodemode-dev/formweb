@@ -1549,7 +1549,7 @@ export default [
   "圖示大小（像素）",
   "新頁面名稱（選填）",
   "Agent Connect",
-  "外部 MCP 用戶端已被封鎖。從此編輯器開啟的聊天以及 Claude Code、Codex、Cursor 與 Antigravity 分頁仍可使用。開啟後，您自行啟動的程式即可連線。",
+  "外部 MCP 用戶端已被封鎖。從此編輯器開啟的聊天以及 Claude Code、Codex、Cursor、Antigravity 與 Grok 分頁仍可使用。開啟後，您自行啟動的程式即可連線。",
   "「開啟」會在下方停駐區的分頁中啟動程式，帶有 FormWeb 的工具，不需代理開關：Claude Code 與 Codex 在啟動時取得這些工具，Cursor 讀取 FormWeb 代理資料夾中的一個檔案，Antigravity 讀取 FormWeb 寫入該分頁專屬資料夾的一個檔案。您自行啟動的程式會讀取其專案檔（Antigravity：其帳戶檔），該檔會啟動 ./formweb mcp，並需要開啟代理。",
   "在代理刪除、取代已開啟的專案或變更保留設定之前先詢問我",
   "發布版本上線前必須由審核者核准",

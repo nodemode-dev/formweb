@@ -79,7 +79,7 @@ export class AgentConnect {
     text(this.mcpButton, enabled ? 'Turn off' : 'Turn on');
     this.mcpButton.setAttribute('aria-checked', String(enabled));
     this.mcpButton.classList.toggle('is-on', enabled);
-    text(this.mcpNote, enabled ? 'Outside MCP clients can change this site. Every change shows in Activity with who made it.' : 'Outside MCP clients are blocked. Chat and the Claude Code, Codex, Cursor and Antigravity tabs opened from this editor still work. Turn on to let a program you start yourself connect.');
+    text(this.mcpNote, enabled ? 'Outside MCP clients can change this site. Every change shows in Activity with who made it.' : 'Outside MCP clients are blocked. Chat and the Claude Code, Codex, Cursor, Antigravity and Grok tabs opened from this editor still work. Turn on to let a program you start yourself connect.');
   }
 
   /** Start or stop live polling; only polls while the panel is visible. */

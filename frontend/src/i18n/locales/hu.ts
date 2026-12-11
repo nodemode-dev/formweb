@@ -1549,7 +1549,7 @@ export default [
   "Ikonméret képpontban",
   "Az új oldal neve (nem kötelező)",
   "Agent Connect",
-  "A külső MCP-kliensek le vannak tiltva. A szerkesztőből megnyitott Chat, valamint a Claude Code, Codex, Cursor és Antigravity lapok továbbra is működnek. Kapcsold be, hogy egy általad indított program csatlakozhasson.",
+  "A külső MCP-kliensek le vannak tiltva. A szerkesztőből megnyitott Chat, valamint a Claude Code, Codex, Cursor, Antigravity és Grok lapok továbbra is működnek. Kapcsold be, hogy egy általad indított program csatlakozhasson.",
   "A Megnyitás az alábbi dokk egy lapján indítja el a programot, a FormWeb eszközeivel és az Ügynökök kapcsoló nélkül: a Claude Code és a Codex induláskor kapja meg őket, a Cursor a FormWeb ügynökmappájában lévő fájlt olvassa, az Antigravity pedig egy fájlt, amelyet a FormWeb a lap saját mappájába ír. Egy általad indított program a projektfájlját olvassa (Antigravity: a fiókja fájlját), amely elindítja a ./formweb mcp-t, és bekapcsolt ügynököket igényel.",
   "Kérdezzen meg, mielőtt egy ügynök töröl, lecseréli a megnyitott projektet vagy módosítja a megőrzést",
   "Egy ellenőrnek jóvá kell hagynia a kiadást, mielőtt élesbe kerül",

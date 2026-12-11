@@ -432,7 +432,7 @@ const insertFlyout = installInsertFlyout({
   openAll: () => setSidebar('insert'),
   run
 });
-let agentDock: Dock<'antigravity'> | null = null;
+let agentDock: Dock<'antigravity' | 'grok'> | null = null;
 const dockHost = formwebDock({
   dock: () => agentDock,
   context: () => `Open page: ${pageId}. Selected element id: ${selectedId}.`,

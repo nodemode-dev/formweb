@@ -1549,7 +1549,7 @@ export default [
   "Ikonstorlek i pixlar",
   "Namn på ny sida (valfritt)",
   "Agent Connect",
-  "Externa MCP-klienter är blockerade. Chat och flikarna för Claude Code, Codex, Cursor och Antigravity som öppnas från den här redigeraren fungerar fortfarande. Slå på för att låta ett program som du startar själv ansluta.",
+  "Externa MCP-klienter är blockerade. Chat och flikarna för Claude Code, Codex, Cursor, Antigravity och Grok som öppnas från den här redigeraren fungerar fortfarande. Slå på för att låta ett program som du startar själv ansluta.",
   "Öppna startar programmet i en flik i dockan nedan, med FormWebs verktyg och utan Agenter-reglaget: Claude Code och Codex får dem när de startar, Cursor läser en fil i FormWebs agentmapp och Antigravity läser en fil som FormWeb skriver i flikens egen mapp. Ett program som du startar själv läser sin projektfil (Antigravity: sin kontofil), som startar ./formweb mcp och kräver att Agenter är på.",
   "Fråga mig innan en agent raderar, ersätter det öppna projektet eller ändrar lagringstid",
   "En granskare måste godkänna en version innan den går live",

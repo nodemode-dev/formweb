@@ -174,8 +174,8 @@ def sync_all(check: bool) -> int:
 
 
 def install() -> int:
-    print("FormWeb works with four agent programs: Claude Code, Codex, Cursor and Antigravity.")
-    print("Project MCP configurations are included for Claude Code, Codex and Cursor:")
+    print("FormWeb works with five agent programs: Claude Code, Codex, Cursor, Antigravity and Grok.")
+    print("Project MCP configurations are included for Claude Code, Codex and Cursor (Grok reads .mcp.json too):")
     for name in (".mcp.json", ".codex/config.toml", ".cursor/mcp.json"):
         print(f"  {ROOT / name}")
     print("Antigravity reads ~/.gemini/config/mcp_config.json; its card in Agent Connect adds FormWeb's entry there when you ask.")

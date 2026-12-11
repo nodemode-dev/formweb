@@ -1549,7 +1549,7 @@ export const KEYS: readonly string[] = [
   "Icon size in pixels",
   "New page name (optional)",
   "Agent Connect",
-  "Outside MCP clients are blocked. Chat and the Claude Code, Codex, Cursor and Antigravity tabs opened from this editor still work. Turn on to let a program you start yourself connect.",
+  "Outside MCP clients are blocked. Chat and the Claude Code, Codex, Cursor, Antigravity and Grok tabs opened from this editor still work. Turn on to let a program you start yourself connect.",
   "Open starts the program in a tab of the dock below, with FormWeb's tools and no Agents switch: Claude Code and Codex get them when they start, Cursor reads a file in FormWeb's agent folder, and Antigravity reads a file FormWeb writes in the tab's own folder. A program you start yourself reads its project file (Antigravity: its account file), which starts ./formweb mcp and needs Agents on.",
   "Ask me before an agent deletes, replaces the open project or changes retention",
   "A reviewer must approve a release before it goes live",

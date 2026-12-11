@@ -1549,7 +1549,7 @@ export default [
   "Kuvakkeen koko pikseleinä",
   "Uuden sivun nimi (valinnainen)",
   "Agent Connect",
-  "Ulkopuoliset MCP-asiakkaat on estetty. Tästä editorista avatut Chat sekä Claude Coden, Codexin, Cursorin ja Antigravityn välilehdet toimivat edelleen. Ota käyttöön, jotta itse käynnistämäsi ohjelma voi yhdistää.",
+  "Ulkopuoliset MCP-asiakkaat on estetty. Tästä editorista avatut Chat sekä Claude Coden, Codexin, Cursorin, Antigravityn ja Grokin välilehdet toimivat edelleen. Ota käyttöön, jotta itse käynnistämäsi ohjelma voi yhdistää.",
   "Avaa käynnistää ohjelman alla olevan telakan välilehteen FormWebin työkalujen kanssa ilman Agentit-kytkintä: Claude Code ja Codex saavat ne käynnistyessään, Cursor lukee tiedoston FormWebin agenttikansiosta ja Antigravity lukee tiedoston, jonka FormWeb kirjoittaa välilehden omaan kansioon. Itse käynnistämäsi ohjelma lukee projektitiedostonsa (Antigravity: tilinsä tiedoston), joka käynnistää ./formweb mcp ja vaatii Agentit käyttöön.",
   "Kysy ensin, ennen kuin agentti poistaa, korvaa avoimen projektin tai muuttaa säilytystä",
   "Tarkastajan on hyväksyttävä julkaisu ennen kuin se menee livenä",

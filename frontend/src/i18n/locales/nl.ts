@@ -1549,7 +1549,7 @@ export default [
   "Pictogramgrootte in pixels",
   "Naam van nieuwe pagina (optioneel)",
   "Agent Connect",
-  "Externe MCP-clients worden geblokkeerd. Chat en de tabbladen van Claude Code, Codex, Cursor en Antigravity die vanuit deze editor zijn geopend, werken nog steeds. Zet aan zodat een programma dat je zelf start verbinding kan maken.",
+  "Externe MCP-clients worden geblokkeerd. Chat en de tabbladen van Claude Code, Codex, Cursor, Antigravity en Grok die vanuit deze editor zijn geopend, werken nog steeds. Zet aan zodat een programma dat je zelf start verbinding kan maken.",
   "Openen start het programma in een tabblad van het dock hieronder, met de FormWeb-tools en zonder de Agents-schakelaar: Claude Code en Codex krijgen ze bij het starten, Cursor leest een bestand in de agentmap van FormWeb en Antigravity leest een bestand dat FormWeb in de eigen map van het tabblad schrijft. Een programma dat je zelf start leest zijn projectbestand (Antigravity: zijn accountbestand), dat ./formweb mcp start en Agents ingeschakeld vereist.",
   "Vraag me eerst voordat een agent verwijdert, het geopende project vervangt of bewaartermijnen wijzigt",
   "Een reviewer moet een release goedkeuren voordat die live gaat",

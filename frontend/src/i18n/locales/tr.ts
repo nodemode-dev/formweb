@@ -1549,7 +1549,7 @@ export default [
   "Piksel cinsinden simge boyutu",
   "Yeni sayfa adı (isteğe bağlı)",
   "Agent Connect",
-  "Dış MCP istemcileri engellendi. Bu düzenleyiciden açılan Sohbet ile Claude Code, Codex, Cursor ve Antigravity sekmeleri çalışmaya devam eder. Kendi başlattığınız bir programın bağlanmasına izin vermek için açın.",
+  "Dış MCP istemcileri engellendi. Bu düzenleyiciden açılan Sohbet ile Claude Code, Codex, Cursor, Antigravity ve Grok sekmeleri çalışmaya devam eder. Kendi başlattığınız bir programın bağlanmasına izin vermek için açın.",
   "Aç, programı aşağıdaki dokta bir sekmede, FormWeb araçlarıyla ve Ajanlar anahtarı olmadan başlatır: Claude Code ve Codex bunları başlarken alır, Cursor FormWeb'in ajan klasöründeki bir dosyayı okur, Antigravity ise FormWeb'in sekmenin kendi klasörüne yazdığı bir dosyayı okur. Kendi başlattığınız bir program, ./formweb mcp başlatan ve Ajanların açık olmasını gerektiren proje dosyasını okur (Antigravity: hesap dosyasını).",
   "Bir ajan silmeden, açık projeyi değiştirmeden veya saklamayı değiştirmeden önce bana sor",
   "Bir sürümün yayına girmeden önce bir gözden geçiren tarafından onaylanması gerekir",

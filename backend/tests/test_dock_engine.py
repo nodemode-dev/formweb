@@ -20,7 +20,7 @@ def standins(tmp_path, monkeypatch):
 
     folder = tmp_path / "bin"
     folder.mkdir()
-    for name in ("claude", "codex", "cursor-agent", "agy"):
+    for name in ("claude", "codex", "cursor-agent", "agy", "grok"):
         (folder / name).write_text(PROGRAM.replace("{name}", name))
         (folder / name).chmod(0o755)
     shell = tmp_path / "shell"
@@ -154,10 +154,10 @@ def test_a_blocked_record_changed_outside_stays_blocked_and_says_so(monkeypatch)
         seal.reset()
 
 
-def test_agent_status_answers_for_the_four_programs_in_one_call(client, standins):
+def test_agent_status_answers_for_the_five_programs_in_one_call(client, standins):
     answer = client.get("/api/agents/status").json()
-    assert answer["contract"] == "2.0.1" and answer["tabs"] == ["shell", "claude", "chat", "codex", "cursor", "antigravity"]
-    for kind, name in (("claude", "claude"), ("codex", "codex"), ("cursor", "cursor-agent"), ("antigravity", "agy")):
+    assert answer["contract"] == "2.0.1" and answer["tabs"] == ["shell", "claude", "chat", "codex", "cursor", "antigravity", "grok"]
+    for kind, name in (("claude", "claude"), ("codex", "codex"), ("cursor", "cursor-agent"), ("antigravity", "agy"), ("grok", "grok")):
         assert answer[kind]["installed"] is True and answer[kind]["finding"] == "runs" and answer[kind]["version"] == "9.9.9" and answer[kind]["install"] == ""
         assert answer[kind]["path"] == str(standins / name) and answer[kind]["how"] == "path"
         assert answer[kind]["signedIn"] in (True, None)
@@ -168,7 +168,7 @@ def test_agent_status_says_where_it_looked_for_a_missing_program(client, nothing
     from app import agent_lookup, agent_programs
 
     answer = client.get("/api/agents/status", params={"fresh": "true"}).json()
-    for kind in ("claude", "codex", "cursor", "antigravity"):
+    for kind in ("claude", "codex", "cursor", "antigravity", "grok"):
         said = answer[kind]
         assert said["installed"] is False and said["finding"] == "missing" and said["path"] is None and said["version"] is None and said["signedIn"] is None
         assert said["install"] == agent_lookup.install(kind) and said["title"] == agent_programs.PROGRAMS[kind]["title"]
@@ -258,7 +258,7 @@ def test_every_program_tab_reaches_the_tools_with_agents_off_and_a_caller_withou
 
     assert client.get("/api/system").json()["agentsEnabled"] is False
     assert client.post(MCP_PATH, json=SITE, headers=ACCEPT).status_code == 403
-    for kind in ("claude", "codex", "cursor", "antigravity"):
+    for kind in ("claude", "codex", "cursor", "antigravity", "grok"):
         tab = client.post("/api/terminal/open", json={"kind": kind}).json()
         token = next(item.inapp for item in terminal.SESSIONS.values() if item.id == tab["id"])
         assert client.post(MCP_PATH, json=SITE, headers={**ACCEPT, INAPP_HEADER: token}).status_code == 200

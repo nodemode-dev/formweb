@@ -1,5 +1,9 @@
 # Backend context
 
+## Grok is the fifth agent program · v0.43.0 (2026-12-11)
+
+`agent_programs.PROGRAMS` adds `grok` (`grok`, Grok Build), so `/api/agents/status` answers for five and lists `grok` in `tabs`; `terminal.Open` accepts the kind and `agent_programs.launch` starts it like Codex, Cursor and Antigravity, with `FORMWEB_GROK_BIN` as its override. Grok reads project `.mcp.json` files in Claude Code's format, so a Grok tab gets a folder of its own under `agent-tabs/grok/` (like Antigravity, `FOLDER_KINDS`) with `formweb_tab` (`type: http`, the MCP address and the tab's token header) in `.mcp.json`, mode 0600, other entries kept; `ended` takes the entry out and removes the folder when the tab closes. `_tab_file`, `write_tab_entry`, `remove_tab_entry` and `leave_tab_folder` take the kind for that; Antigravity's `.agents/mcp_config.json` and its `serverUrl` entry are unchanged. Agent Connect has no Grok card: Grok reads the same project `.mcp.json` Write config already writes for Claude Code.
+
 ## The shared finder is 1.2.0 · v0.43.0 (2026-12-11)
 
 `app/agent_lookup.py` is the family's finder 1.2.0, copied byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`); `setup/agents.py` adds it to `LOOKUP_HASHES` and keeps 1.0.0 to 1.1.0. What 1.2.0 adds: a `grok` entry (Grok Build, `~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`, its maker's install lines), Cursor's Windows install line, `install_argv(kind)` (PowerShell on Windows, the login shell elsewhere, so no command interpreter reads the line) and, in `start_argv`, a retry with short (8.3) names when the program path and another word both have a space before a start is refused.

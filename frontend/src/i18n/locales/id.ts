@@ -1549,7 +1549,7 @@ export default [
   "Ukuran ikon dalam piksel",
   "Nama halaman baru (opsional)",
   "Agent Connect",
-  "Klien MCP eksternal diblokir. Chat serta tab Claude Code, Codex, Cursor, dan Antigravity yang dibuka dari editor ini tetap berfungsi. Aktifkan agar program yang Anda jalankan sendiri dapat terhubung.",
+  "Klien MCP eksternal diblokir. Chat serta tab Claude Code, Codex, Cursor, Antigravity, dan Grok yang dibuka dari editor ini tetap berfungsi. Aktifkan agar program yang Anda jalankan sendiri dapat terhubung.",
   "Buka menjalankan program di tab dock di bawah, dengan alat FormWeb dan tanpa sakelar Agen: Claude Code dan Codex mendapatkannya saat dimulai, Cursor membaca file di folder agen FormWeb, dan Antigravity membaca file yang ditulis FormWeb di folder milik tab itu sendiri. Program yang Anda jalankan sendiri membaca file proyeknya (Antigravity: file akunnya), yang menjalankan ./formweb mcp dan memerlukan Agen aktif.",
   "Tanya saya sebelum agen menghapus, mengganti proyek yang terbuka, atau mengubah retensi",
   "Peninjau harus menyetujui rilis sebelum tayang",

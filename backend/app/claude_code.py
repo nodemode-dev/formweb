@@ -21,7 +21,7 @@ ENTRY = 'formweb_tab'
 NOT_INSTALLED = 'notInstalled'
 INSTALL_LINE = agent_lookup.install('claude')
 KEEP_ENV = agent_lookup.KEEP_ENV
-OVERRIDES = {'claude': ('FORMWEB_CLAUDE_BIN', 'FORMWEB_CLAUDE'), 'codex': ('FORMWEB_CODEX_BIN',), 'cursor': ('FORMWEB_CURSOR_BIN',), 'antigravity': ('FORMWEB_ANTIGRAVITY_BIN',)}
+OVERRIDES = {'claude': ('FORMWEB_CLAUDE_BIN', 'FORMWEB_CLAUDE'), 'codex': ('FORMWEB_CODEX_BIN',), 'cursor': ('FORMWEB_CURSOR_BIN',), 'antigravity': ('FORMWEB_ANTIGRAVITY_BIN',), 'grok': ('FORMWEB_GROK_BIN',)}
 OTHERWISE = 'set {var} to its full path'
 NOTE = ('You are running inside FormWeb, a visual website builder. The editor is open next to you and shows every change live. '
         'Use the formweb MCP tools: call get_site first to see the current site, change it with apply_commands or edit_nodes, '
