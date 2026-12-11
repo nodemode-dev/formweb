@@ -1,6 +1,6 @@
 """Live terminal: a loopback WebSocket bridged to a pseudo-terminal in the FormWeb folder.
 
-Only the editor window can use it: the routes and the socket need the window key (the socket may present a one-time ticket obtained with it), and the caller needs the manage role. Sessions the editor opens itself (POST /api/terminal/open: a shell, Claude Code, Codex or Cursor) work without the Agents
+Only the editor window can use it: the routes and the socket need the window key (the socket may present a one-time ticket obtained with it), and the caller needs the manage role. Sessions the editor opens itself (POST /api/terminal/open: a shell, Claude Code, Codex, Cursor, Antigravity or Grok) work without the Agents
 switch; a socket that creates its own session still needs Agents on. Uses the standard library `pty` on macOS and Linux and
 `pywinpty` on Windows. A session outlives its socket so the editor can collapse the dock or reconnect and
 get the same shell back, with the last 64 KiB of output replayed.
@@ -18,7 +18,7 @@ from collections import deque
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import agent_programs, claude_code, window_key
+from . import agent_lookup, agent_programs, claude_code, window_key
 from .access import actor, channel
 from .config import ORIGINS, PORT, ROOT
 from .engine import EngineError
@@ -26,6 +26,7 @@ from .engine import EngineError
 router = APIRouter()
 SCROLLBACK = 64 * 1024
 MAX_SESSIONS = 4
+PASTE = ('\x1b[200~', '\x1b[201~')
 PRESETS = [
     {'id': 'shell', 'label': 'Shell', 'command': ''},
     {'id': 'claude', 'label': 'Claude Code', 'command': 'claude'},
@@ -34,6 +35,21 @@ PRESETS = [
     {'id': 'doctor', 'label': 'formweb doctor', 'command': './formweb doctor' if os.name != 'nt' else 'formweb.bat doctor'},
     {'id': 'run', 'label': 'formweb run (list commands)', 'command': './formweb run --list' if os.name != 'nt' else 'formweb.bat run --list'},
 ]
+
+
+def windows_shell(env=None):
+    """The person's shell on Windows as a list of words, so its path is one word however many spaces it has: COMSPEC when it
+    names a file (quotes taken off), else Windows PowerShell, else the system's cmd.exe."""
+    env = os.environ if env is None else env
+    named = (env.get('COMSPEC') or '').strip().strip('"')
+    if named and os.path.isfile(named):
+        return [named]
+    root = env.get('SystemRoot') or env.get('SYSTEMROOT') or 'C:\\Windows'
+    powershell = os.path.join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    if os.path.isfile(powershell):
+        return [powershell, '-NoLogo']
+    command = os.path.join(root, 'System32', 'cmd.exe')
+    return [command] if os.path.isfile(command) else ['powershell.exe', '-NoLogo']
 
 
 class Session:
@@ -45,14 +61,14 @@ class Session:
         self.sockets: set[WebSocket] = set()
         self.exit_code = None
         self.closed = False
+        self.on_end = []
         env = {key: value for key, value in (os.environ if env is None else env).items() if key not in ('FORMWEB_AUTH_TOKEN', 'FORMWEB_TOKEN')}
         env = {**env, 'TERM': 'xterm-256color', 'FORMWEB_API': f'http://127.0.0.1:{PORT}', 'FORMWEB_TERMINAL': '1', 'FORMWEB_CHANNEL': 'terminal'}
         folder = str(cwd or ROOT)
         self.loop = asyncio.get_running_loop()
         if os.name == 'nt':
             from winpty import PtyProcess  # pywinpty, Windows only
-            shell = os.environ.get('COMSPEC', 'cmd.exe')
-            self.process = PtyProcess.spawn(argv or shell, cwd=folder, env=env, dimensions=(rows, cols))
+            self.process = PtyProcess.spawn(argv or windows_shell(), cwd=folder, env=env, dimensions=(rows, cols))
             self.reader = asyncio.ensure_future(self._read_windows())
         else:
             import fcntl
@@ -116,6 +132,8 @@ class Session:
             return
         self.closed = True
         agent_programs.ended(self.kind, getattr(self, 'inapp', None))
+        for done in self.on_end:
+            done()
         if os.name != 'nt':
             self.loop.remove_reader(self.fd)
             try:
@@ -167,6 +185,22 @@ class Session:
 SESSIONS: dict[str, Session] = {}
 
 
+def type_when_ready(session, text, limit=45.0):
+    """Type a first prompt into a tab as one bracketed paste once its output has been still for 1.5 s."""
+    async def wait():
+        waited, seen, still = 0.0, '', 0.0
+        while not session.closed and waited < limit:
+            await asyncio.sleep(0.3)
+            waited += 0.3
+            now = ''.join(session.buffer)[-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                session.write(PASTE[0] + text + PASTE[1] + '\r')
+                return
+    session.typing = asyncio.ensure_future(wait())
+
+
 def close_all(external_only=False):
     for session in tuple(SESSIONS.values()):
         if not (external_only and session.app):
@@ -191,7 +225,7 @@ def _winpty_available():
 
 class Open(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    kind: str = Field(default='shell', pattern='^(shell|claude|codex|cursor|antigravity)$')
+    kind: str = Field(default='shell', pattern='^(shell|claude|codex|cursor|antigravity|grok)$')
     prompt: str | None = Field(default=None, max_length=20000)
     resume: str | None = Field(default=None, max_length=200)
     preset: str | None = Field(default=None, max_length=16)
@@ -210,22 +244,27 @@ async def sessions():
 async def open_session(body: Open):
     from .service import studio
     studio.access.authorize('manage')
-    types = {'shell': 'Shell', 'claude': 'Claude Code', 'codex': 'Codex', 'cursor': 'Cursor', 'antigravity': 'Antigravity'}
+    types = {'shell': 'Shell', 'claude': 'Claude Code', 'codex': 'Codex', 'cursor': 'Cursor', 'antigravity': 'Antigravity', 'grok': 'Grok'}
     prompt = (body.prompt or '').strip()
     if body.kind == 'claude' and not body.resume:
         live = next((item for item in SESSIONS.values() if item.kind == 'claude' and item.app), None)
         if live:
             if prompt:
-                live.write(prompt + ('\r\n' if os.name == 'nt' else '\r'))
+                live.write(PASTE[0] + prompt + PASTE[1] + '\r')
             return {'id': live.id, 'title': live.title, 'kind': live.kind, 'reused': True}
     if len(SESSIONS) >= MAX_SESSIONS:
         raise EngineError(f'At most {MAX_SESSIONS} terminal sessions can run at once. Close one first.', 429)
-    argv = env = cwd = token = None
+    argv = env = cwd = token = later = None
     if body.kind == 'claude':
         program = await asyncio.to_thread(claude_code.require_cli)
         token, config = claude_code.issue()
-        argv, env, cwd = claude_code.argv(prompt, body.resume or '', config), claude_code.child_env(path=program), claude_code.workdir()
-    elif body.kind in ('codex', 'cursor', 'antigravity'):
+        try:
+            argv, later = await asyncio.to_thread(claude_code.launch, prompt, body.resume or '', config, token)
+        except BaseException:
+            claude_code.revoke(token)
+            raise
+        env, cwd = claude_code.child_env(path=program), claude_code.workdir()
+    elif body.kind in ('codex', 'cursor', 'antigravity', 'grok'):
         argv, env, cwd, token = await asyncio.to_thread(agent_programs.launch, body.kind)
     try:
         session = Session(body.cols, body.rows, body.kind, types[body.kind], argv, env, cwd, True)
@@ -234,11 +273,47 @@ async def open_session(body: Open):
         raise EngineError(f'Could not start {types[body.kind]}: {error}', 500) from error
     session.inapp = token
     SESSIONS[session.id] = session
+    if later:
+        type_when_ready(session, later)
     studio.access.record('terminal.open', {'session': session.id, 'kind': body.kind})
     command = next((item['command'] for item in PRESETS if item['id'] == body.preset), '') if body.kind == 'shell' else ''
     if command:
         session.write(command + ('\r\n' if os.name == 'nt' else '\n'))
     return {'id': session.id, 'title': session.title, 'kind': session.kind, 'reused': False}
+
+
+class Install(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    kind: str = Field(pattern='^(claude|codex|cursor|antigravity|grok)$')
+    cols: int = Field(default=100, ge=20, le=500)
+    rows: int = Field(default=24, ge=5, le=200)
+
+
+@router.post('/api/agents/install')
+async def install(body: Install):
+    """A shell tab titled Install <Program> running the maker's install line for this system (PowerShell on Windows, the
+    login shell elsewhere), the line shown first. When it ends, the finder forgets what it found so the next status call
+    looks again. A running install tab for the same program is returned instead of a second one."""
+    from .service import studio
+    studio.access.authorize('manage')
+    title = f"Install {agent_programs.PROGRAMS[body.kind]['title']}"
+    running = next((item for item in SESSIONS.values() if item.kind == 'shell' and item.app and item.title == title and not item.closed), None)
+    if running is not None:
+        return {'id': running.id, 'title': running.title, 'kind': running.kind, 'reused': True, 'install': agent_lookup.install(body.kind)}
+    words = agent_lookup.install_argv(body.kind)
+    if not words:
+        raise EngineError(f'FormWeb has no install command for {agent_programs.PROGRAMS[body.kind]["title"]} on this system.', 404)
+    if len(SESSIONS) >= MAX_SESSIONS:
+        raise EngineError(f'At most {MAX_SESSIONS} terminal sessions can run at once. Close one first.', 429)
+    try:
+        session = Session(body.cols, body.rows, 'shell', title, words, None, os.path.expanduser('~'), True)
+    except Exception as error:
+        raise EngineError(f'Could not start {title}: {error}', 500) from error
+    session.on_end.append(agent_programs.reset)
+    SESSIONS[session.id] = session
+    session._emit(f'$ {agent_lookup.install(body.kind)}\r\n')
+    studio.access.record('terminal.open', {'session': session.id, 'kind': 'shell', 'install': body.kind})
+    return {'id': session.id, 'title': session.title, 'kind': session.kind, 'reused': False, 'install': agent_lookup.install(body.kind)}
 
 
 class Close(BaseModel):

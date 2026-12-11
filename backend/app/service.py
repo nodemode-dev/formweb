@@ -77,7 +77,7 @@ def local_forms(site: dict, exported: dict) -> list[dict]:
 
 inapp = ContextVar('formweb_inapp', default=False)
 ACCESS_META = 'agentAccess'
-DOCK_CONTRACT = '2.0.1'
+DOCK_CONTRACT = '2.3.0'
 BLOCKED = 'Agents are blocked in FormWeb. Only a person in the FormWeb window can change that.'
 Notice = namedtuple('Notice', 'name data')
 

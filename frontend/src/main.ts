@@ -3,7 +3,7 @@ import type { AuditIssue, Collection, EditorState, Page, SiteNode } from './type
 import { Canvas } from './ui/canvas';
 import { element, keyed, options, pieces, revealApp, text, value } from './ui/dom';
 import { icon, type Icon } from './ui/icons';
-import { THEMES, applyTheme, readChoice, setTheme } from './ui/themes';
+import { DEFAULT_THEME, THEMES, applyTheme, pickerThemes, readChoice, setTheme } from './ui/themes';
 import { BRAND_MARK, CommandSearch, Menubar, exposeToAgents, registerCommands, runCommand, setRunner } from './ui/shell';
 import { commands as commandRegistry } from './commands/registry';
 import { NativeMenus, desktopMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './ui/native-menu';
@@ -21,6 +21,7 @@ import { Notice } from './ui/notice';
 import { deliver, isBusy, useNotice } from './ui/downloads';
 import { exportFolderRow, resetExportFolder } from './features/export-folder';
 import { aboutRows } from './features/third-party-notices';
+import { desktopEntryRow } from './ui/desktop-entry';
 import { flash, issueField, rowOf, scrollNearest } from './ui/reveal';
 import { FeatureStudio } from './features/studio';
 import { RuntimePreview } from './features/runtime-preview';
@@ -72,7 +73,10 @@ import { isLang, label, labelAttr, labelText, language, languages, onLanguage, s
 import './styles/features.css';
 import './styles/stage-head.css';
 import './styles/lang-stable.css';
+import { bootScale, zoomIn, zoomOut, zoomReset } from './ui/ui-scale';
+import { interfaceSizeRows } from './ui/interface-size';
 
+bootScale();
 await startLanguage();
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -432,7 +436,7 @@ const insertFlyout = installInsertFlyout({
   openAll: () => setSidebar('insert'),
   run
 });
-let agentDock: Dock<'antigravity'> | null = null;
+let agentDock: Dock<'antigravity' | 'grok'> | null = null;
 const dockHost = formwebDock({
   dock: () => agentDock,
   context: () => `Open page: ${pageId}. Selected element id: ${selectedId}.`,
@@ -1354,7 +1358,7 @@ const controlKit = installControls({
 });
 const settingsPane = dialogPane('settings');
 applyTheme();
-const themeSelect = select(Object.entries(THEMES).map(([id, profile]) => ({ id, name: profile.label })));
+const themeSelect = select(pickerThemes().map(id => ({ id, name: THEMES[id]?.label ?? id })));
 themeSelect.value = readChoice().theme;
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 const authToken = input('Optional server token');
@@ -1543,7 +1547,7 @@ const resetNote = element('p', 'micro', 'Every FormWeb preference on this device
 const resetConfirm = button('Reset', undefined, () => {
   try { for (const key of Object.keys(localStorage)) if (key.startsWith('formweb.') || ['nodemode_ui_settings', 'formweb_theme', 'formweb_language', 'formweb_shortcuts', 'formweb_workspace', 'formweb_terminal', 'fw.vector.pathfinder'].includes(key)) localStorage.removeItem(key); } catch { }
   resetExportFolder();
-  location.reload();
+  void zoomReset().finally(() => location.reload());
 }, 'fw-prefs-danger');
 const resetCancel = button('Cancel', undefined, () => { resetRow.hidden = true; resetPrefs.hidden = false; });
 const resetRow = element('div', 'fw-prefs-confirm');
@@ -1552,11 +1556,12 @@ resetRow.append(resetNote, resetConfirm, resetCancel);
 resetPrefs.addEventListener('click', () => { resetPrefs.hidden = true; resetRow.hidden = false; });
 const tokenNote = element('p', 'micro', 'For a server launched with FORMWEB_AUTH_TOKEN, enter its token below. It is stored only for this browser tab.');
 const endpointNote = element('p', 'micro', `API endpoint: ${apiBase || 'same origin'} /api. The API and MCP use the same authoritative Rust document.`);
-prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
+prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(notice)), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
 useNotice(notice);
-prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
+prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
 prefsAdd('Plugins', prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
-prefsAdd('About', prefsGroup('Licences and notices', aboutRows()));
+const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
+prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
 prefsMark('General');
 const helpPane = dialogPane('help');
@@ -2469,7 +2474,7 @@ registerCommands([
   { id: 'view.preview', label: 'Live responsive preview', menu: 'View', group: 1, run: () => { preview = !preview; update(state()); }, checked: () => preview, enabled: ready },
   { id: 'view.refresh', label: 'Refresh live responsive preview', menu: 'View', group: 1, run: () => { runtimePreview.refresh(); if (!preview) { preview = true; update(state()); } }, enabled: ready },
   { id: 'view.preview-full', label: 'Preview as published', menu: 'View', keys: ['Mod+Shift+P'], group: 1, run: () => fullPreview.toggle(), enabled: ready },
-  { id: 'view.theme', label: 'Light theme', menu: 'View', group: 2, run: () => setTheme(readChoice().theme === 'light' ? 'studio' : 'light'), checked: () => readChoice().theme === 'light' },
+  { id: 'view.theme', label: 'Light theme', menu: 'View', group: 2, run: () => setTheme(readChoice().theme === 'light' ? DEFAULT_THEME : 'light'), checked: () => readChoice().theme === 'light' },
   { id: 'view.design-controls', label: 'Show controls in Design fields', menu: 'View', group: 2, run: () => { controlKit.setDefaultRaw(!controlKit.defaultRaw()); status(controlKit.defaultRaw() ? 'Design fields show the CSS text only.' : 'Design fields show their controls.'); }, checked: () => !controlKit.defaultRaw() },
   { id: 'view.try-choices', label: 'Try choices before keeping them', menu: 'View', group: 2, run: () => { tryKit.setEnabled(!tryKit.enabled()); tryChoices.checked = tryKit.enabled(); status(tryKit.enabled() ? 'A clicked choice now shows on the page until you press Keep.' : 'Clicked choices are now written at once.'); }, checked: () => tryKit.enabled() },
   { id: 'view.audit-markers', label: 'Show audit markers', menu: 'View', group: 2, run: () => auditMarkers.set(!auditMarkers.enabled()), checked: () => auditMarkers.enabled(), enabled: ready },
@@ -2497,9 +2502,13 @@ registerCommands([
   { id: 'window.agents', label: 'Agent Connect', menu: 'Window', group: 3, run: () => toggleLeft('agents'), checked: () => activeSidebar === 'agents' && layout.state.left === 'open' },
   { id: 'agents.toggle', label: 'Allow agents (MCP and terminal)', menu: 'Window', group: 3, run: () => agentsButton.click(), checked: () => agentsEnabled },
   { id: 'view.terminal', label: 'Terminal', menu: 'View', keys: ['Mod+`'], global: true, group: 3, run: () => agentDock?.toggle(), checked: () => agentDock?.isOpen() === true },
+  { id: 'view.zoom-in', label: 'Zoom In', menu: 'View', keys: ['Mod+=', 'Shift+Mod+='], global: true, group: 4, run: () => void zoomIn() },
+  { id: 'view.zoom-out', label: 'Zoom Out', menu: 'View', keys: ['Mod+-'], global: true, group: 4, run: () => void zoomOut() },
+  { id: 'view.zoom-reset', label: 'Actual Size', menu: 'View', keys: ['Mod+0'], global: true, group: 4, run: () => void zoomReset() },
   { id: 'terminal.new', label: 'New terminal session', menu: 'View', group: 3, run: () => dockHost.launch('shell') },
   { id: 'terminal.codex', label: 'Codex', menu: 'View', group: 3, run: () => dockHost.launch('codex') },
   { id: 'terminal.cursor', label: 'Cursor agent', menu: 'View', group: 3, run: () => dockHost.launch('cursor') },
+  ...([['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const).map(([kind, label]) => ({ id: `agents.install.${kind}`, label, menu: 'View', group: 3, run: () => void agentDock?.install(kind) })),
   { id: 'terminal.doctor', label: 'formweb doctor', menu: 'View', group: 3, run: () => dockHost.launch('doctor') },
   { id: 'terminal.run-list', label: 'formweb run --list', menu: 'View', group: 3, run: () => dockHost.launch('run') },
   { id: 'terminal.toggle', label: 'Toggle agent dock', menu: 'View', keys: ['Mod+J'], global: true, group: 3, run: () => agentDock?.toggle(), checked: () => agentDock?.isOpen() === true },
@@ -2606,6 +2615,7 @@ void run(async () => {
     text(connectionLabel, connected ? 'Rust engine connected' : 'Live connection interrupted');
   });
   const system = await request<{ version: string; engine: string; agentsEnabled: boolean }>('/api/system');
+  text(aboutVersion, t('Version {0}', [system.version]));
   agentsEnabled = system.agentsEnabled;
   updateAgents();
   void agentConnect.refresh().catch(() => undefined);

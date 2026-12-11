@@ -1,0 +1,3 @@
+.fw-scale-presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fw-scale-presets .fw-seg-btn { padding: 0 var(--space-1); font-variant-numeric: tabular-nums; }
+.fw-scale-row .fw-scale-custom { width: 96px; font-variant-numeric: tabular-nums; }

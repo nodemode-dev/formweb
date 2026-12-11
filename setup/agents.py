@@ -14,11 +14,11 @@ MANIFEST = ROOT / "agents" / "manifest.json"
 APP = "formweb"
 WINDOW_GATED = ("run_ui_command",)
 REMOVE_GATED = ("apply_commands",)
-DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "chat"]}
+DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "grok", "chat"]}
 DOCK_DIR = ROOT / "frontend" / "src" / "dock"
-DOCK_VERSION = "2.2.1"
+DOCK_VERSION = "2.3.0"
 LOOKUP = ROOT / "backend" / "app" / "agent_lookup.py"
-LOOKUP_HASHES = {"1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3", "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e"}
+LOOKUP_HASHES = {"1.0.0": "252ea9bb9419d4990f174f91914f09800497bc69e98f849f5643bbf4217cc3f3", "1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e", "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
 EXTENSIONS = None
 
 
@@ -174,8 +174,8 @@ def sync_all(check: bool) -> int:
 
 
 def install() -> int:
-    print("FormWeb works with four agent programs: Claude Code, Codex, Cursor and Antigravity.")
-    print("Project MCP configurations are included for Claude Code, Codex and Cursor:")
+    print("FormWeb works with five agent programs: Claude Code, Codex, Cursor, Antigravity and Grok.")
+    print("Project MCP configurations are included for Claude Code, Codex and Cursor (Grok reads .mcp.json too):")
     for name in (".mcp.json", ".codex/config.toml", ".cursor/mcp.json"):
         print(f"  {ROOT / name}")
     print("Antigravity reads ~/.gemini/config/mcp_config.json; its card in Agent Connect adds FormWeb's entry there when you ask.")

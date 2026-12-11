@@ -1,7 +1,7 @@
-"""Agent programs FormWeb can start in a dock tab: Claude Code, Codex, Cursor's agent and Antigravity.
+"""Agent programs FormWeb can start in a dock tab: Claude Code, Codex, Cursor's agent, Antigravity and Grok.
 
-One status answer for all four (runs, found but does not start, or not found, with the version, the install line and where
-FormWeb looked; signed in when a file says so), and the launch of Codex, Cursor and Antigravity in a terminal tab. Every
+One status answer for all five (runs, found but does not start, or not found, with the version, the install line and where
+FormWeb looked; signed in when a file says so), and the launch of Codex, Cursor, Antigravity and Grok in a terminal tab. Every
 lookup and every start goes through the family's finder (agent_lookup). Each tab gets an in-app token of its own in the
 child's environment (FORMWEB_INAPP_TOKEN), never on a command line, and the token ends with the tab. The MCP entry is
 named formweb_tab so it never shadows the `formweb` entry of a project file.
@@ -20,7 +20,9 @@ PROGRAMS = {
     'codex': {'title': 'Codex', 'bin': 'codex', 'install': agent_lookup.install('codex')},
     'cursor': {'title': 'Cursor', 'bin': 'cursor-agent', 'install': agent_lookup.install('cursor')},
     'antigravity': {'title': 'Antigravity', 'bin': 'agy', 'install': agent_lookup.install('antigravity')},
+    'grok': {'title': 'Grok', 'bin': 'grok', 'install': agent_lookup.install('grok')},
 }
+FOLDER_KINDS = ('antigravity', 'grok')
 TOKEN_ENV = 'FORMWEB_INAPP_TOKEN'
 TAB_FOLDERS: dict[str, Path] = {}
 
@@ -52,8 +54,14 @@ def status(fresh=False):
     return answers
 
 
-def _tab_file(folder):
-    return Path(folder) / '.agents' / 'mcp_config.json'
+def _tab_file(folder, kind='antigravity'):
+    return Path(folder) / '.mcp.json' if kind == 'grok' else Path(folder) / '.agents' / 'mcp_config.json'
+
+
+def _tab_entry(path, token):
+    if path.name == '.mcp.json':
+        return {'type': 'http', 'url': claude_code.mcp_url(), 'headers': {claude_code.INAPP_HEADER: token}}
+    return {'serverUrl': claude_code.mcp_url(), 'headers': {claude_code.INAPP_HEADER: token}}
 
 
 def tab_folder(kind):
@@ -80,16 +88,16 @@ def _replace(path, data):
     os.replace(part, path)
 
 
-def write_tab_entry(folder, token):
-    path = _tab_file(folder)
+def write_tab_entry(folder, token, kind='antigravity'):
+    path = _tab_file(folder, kind)
     data = _servers(path)
-    data.setdefault('mcpServers', {})[claude_code.ENTRY] = {'serverUrl': claude_code.mcp_url(), 'headers': {claude_code.INAPP_HEADER: token}}
+    data.setdefault('mcpServers', {})[claude_code.ENTRY] = _tab_entry(path, token)
     _replace(path, data)
     return path
 
 
-def remove_tab_entry(folder, token):
-    path = _tab_file(folder)
+def remove_tab_entry(folder, token, kind='antigravity'):
+    path = _tab_file(folder, kind)
     try:
         data = _servers(path)
         entry = data.get('mcpServers', {}).get(claude_code.ENTRY)
@@ -101,13 +109,14 @@ def remove_tab_entry(folder, token):
         return
 
 
-def leave_tab_folder(folder, token):
-    remove_tab_entry(folder, token)
-    path = _tab_file(folder)
+def leave_tab_folder(folder, token, kind='antigravity'):
+    remove_tab_entry(folder, token, kind)
+    path = _tab_file(folder, kind)
     try:
         if path.exists() and _servers(path) == {'mcpServers': {}}:
             path.unlink()
-        path.parent.rmdir()
+        if path.parent != Path(folder):
+            path.parent.rmdir()
         Path(folder).rmdir()
     except OSError:
         return
@@ -117,7 +126,7 @@ def ended(kind, token):
     claude_code.revoke(token)
     folder = TAB_FOLDERS.pop(token, None)
     if folder is not None:
-        leave_tab_folder(folder, token)
+        leave_tab_folder(folder, token, kind)
 
 
 def cursor_config(folder):
@@ -140,6 +149,15 @@ def cursor_config(folder):
     return path
 
 
+def codex_args(bare=False):
+    """Codex's two settings for the tab's MCP entry. The bare form has no quotes for the Windows command interpreter to
+    refuse; Codex reads a value that is not TOML as a plain string, so it means the same."""
+    entry, header = f'mcp_servers.{claude_code.ENTRY}', claude_code.INAPP_HEADER
+    if bare:
+        return ['-c', f'{entry}.url={claude_code.mcp_url()}', '-c', f'{entry}.env_http_headers.{header}={TOKEN_ENV}']
+    return ['-c', f'{entry}.url="{claude_code.mcp_url()}"', '-c', f'{entry}.env_http_headers={{"{header}"="{TOKEN_ENV}"}}']
+
+
 def launch(kind):
     spec = PROGRAMS[kind]
     found = claude_code.usable(kind)
@@ -149,21 +167,26 @@ def launch(kind):
     folder = claude_code.workdir()
     argv = [path]
     if kind == 'codex':
-        argv += ['-c', f'mcp_servers.{claude_code.ENTRY}.url="{claude_code.mcp_url()}"', '-c', f'mcp_servers.{claude_code.ENTRY}.env_http_headers={{"{claude_code.INAPP_HEADER}"="{TOKEN_ENV}"}}']
+        argv += codex_args()
     elif kind == 'cursor':
         cursor_config(folder)
     token = claude_code.issue_env(spec['title'])
-    if kind == 'antigravity':
+    if kind in FOLDER_KINDS:
         try:
             folder = tab_folder(kind)
-            write_tab_entry(folder, token)
+            write_tab_entry(folder, token, kind)
         except (OSError, ValueError) as error:
             claude_code.revoke(token)
-            raise EngineError(f'Antigravity was not started: {error}.', 409) from error
+            raise EngineError(f'{spec["title"]} was not started: {error}.', 409) from error
         TAB_FOLDERS[token] = folder
     try:
-        words = claude_code._wrap(argv)
-    except EngineError:
+        try:
+            words = claude_code.start(argv)
+        except agent_lookup.CommandLineRefused:
+            if kind != 'codex' or not agent_lookup.windows():
+                raise
+            words = claude_code.start([path, *codex_args(bare=True)])
+    except agent_lookup.CommandLineRefused as error:
         ended(kind, token)
-        raise
+        raise EngineError(str(error), 400) from error
     return words, claude_code.child_env({TOKEN_ENV: token}, path), folder, token

@@ -34,7 +34,7 @@ def test_a_changed_missing_or_extra_dock_file_is_named(tmp_path):
 
 def test_the_agent_manifest_describes_the_dock():
     dock = json.loads((REPO / "agents" / "manifest.json").read_text(encoding="utf-8"))["dock"]
-    assert dock == {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "chat"]}
+    assert dock == {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "grok", "chat"]}
 
 
 def test_the_old_layout_word_is_moved_once_and_reserved_before_paint():
@@ -92,7 +92,7 @@ def test_the_shared_finder_imports_nothing_from_the_app():
     import re
 
     imports = set(re.findall(r"^\s*(?:from|import)\s+([\w.]+)", (REPO / LOOKUP).read_text(encoding="utf-8"), re.M))
-    assert imports == {"__future__", "dataclasses", "os", "pathlib", "re", "shutil", "signal", "subprocess", "sys", "threading", "time", "winreg"}
+    assert imports == {"__future__", "ctypes", "dataclasses", "os", "pathlib", "re", "shutil", "signal", "subprocess", "sys", "threading", "time", "winreg"}
 
 
 def test_the_old_terminal_panel_is_gone():

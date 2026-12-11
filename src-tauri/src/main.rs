@@ -24,13 +24,18 @@ use std::time::Instant;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod downloads;
 mod engine_start;
 mod render;
 mod reveal;
 mod start_times;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod text_edit;
 mod traffic_lights;
+mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 
@@ -38,6 +43,40 @@ const DEFAULT_PORT: u16 = 8240;
 const LAST_PORT: u16 = 8279;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formweb",
+    name: "FormWeb",
+    comment: "FormWeb is a visual website builder with a Rust engine, a CMS, design systems, a vector editor and static export, driven from an editor or from agents over MCP.",
+    categories: "Development;WebDevelopment;Graphics;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>, on: bool) -> Result<desktop_entry::Status, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    desktop_entry_status()
+}
 const MIN_LOGICAL: (f64, f64) = (1024.0, 680.0);
 const SCREEN_FRACTION: f64 = 0.9;
 
@@ -342,6 +381,9 @@ fn open_editor(handle: &tauri::AppHandle) {
         tauri::webview::NewWindowResponse::Deny
     });
     let builder = builder.on_page_load(|window, payload| {
+        if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+            ui_scale::apply(window.as_ref());
+        }
         if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
             traffic_lights::place(&window.as_ref().window());
         }
@@ -361,10 +403,15 @@ fn open_editor(handle: &tauri::AppHandle) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     #[cfg(unix)]
     watch_signals();
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(desktop_entry::DesktopEntry::default());
+    let app = builder
         // First, as the plugin asks: a second launch is detected before the rest of the set-up runs.
         .plugin(single_instance())
         .plugin(tauri_plugin_dialog::init())
@@ -383,8 +430,10 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place])
+        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            desktop_entry::sync(app.handle(), &DESKTOP);
             reveal::round_splash(app.handle());
             let handle = app.handle().clone();
             std::thread::spawn(move || {

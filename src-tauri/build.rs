@@ -12,6 +12,10 @@ const APP_COMMANDS: &[&str] = &[
     "set_export_place",
     "choose_export_folder",
     "ask_export_place",
+    "desktop_entry_status",
+    "desktop_entry_set",
+    "ui_scale_get",
+    "ui_scale_set",
 ];
 
 fn main() {
