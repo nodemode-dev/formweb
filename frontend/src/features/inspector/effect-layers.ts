@@ -134,7 +134,10 @@ export function installEffectLayers(host: EffectLayersHost): { sync(): void } {
         labelAttr(remove, 'title', 'Remove');
         labelAttr(remove, 'aria-label', 'Remove');
         const at = (): number => Number(row.dataset.index);
-        value.addEventListener('change', () => commit(layers.map((layer, index) => index === at() ? { ...layer, value: value.value.trim() } : layer)));
+        value.addEventListener('change', () => {
+          const next = value.value.trim();
+          commit(next ? layers.map((layer, index) => index === at() ? { ...layer, value: next } : layer) : layers.filter((_, index) => index !== at()));
+        });
         value.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); value.blur(); } });
         remove.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); commit(layers.filter((_, index) => index !== at())); });
         row.append(name, value, remove);
