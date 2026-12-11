@@ -3223,4 +3223,7 @@ export default [
   "Nebbia (chiaro)",
   "Salvia (chiaro)",
   "Fiore (chiaro)",
+  "Dimensione dell’interfaccia",
+  "Dimensione personalizzata (da 50 a 200%)",
+  "Dimensioni reali",
 ] as readonly string[];

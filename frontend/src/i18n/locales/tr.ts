@@ -3223,4 +3223,7 @@ export default [
   "Sis (açık)",
   "Adaçayı (açık)",
   "Çiçek (açık)",
+  "Arayüz boyutu",
+  "Özel boyut (%50 ile %200 arası)",
+  "Gerçek boyut",
 ] as readonly string[];

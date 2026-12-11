@@ -73,7 +73,10 @@ import { isLang, label, labelAttr, labelText, language, languages, onLanguage, s
 import './styles/features.css';
 import './styles/stage-head.css';
 import './styles/lang-stable.css';
+import { bootScale, zoomIn, zoomOut, zoomReset } from './ui/ui-scale';
+import { interfaceSizeRows } from './ui/interface-size';
 
+bootScale();
 await startLanguage();
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -1544,7 +1547,7 @@ const resetNote = element('p', 'micro', 'Every FormWeb preference on this device
 const resetConfirm = button('Reset', undefined, () => {
   try { for (const key of Object.keys(localStorage)) if (key.startsWith('formweb.') || ['nodemode_ui_settings', 'formweb_theme', 'formweb_language', 'formweb_shortcuts', 'formweb_workspace', 'formweb_terminal', 'fw.vector.pathfinder'].includes(key)) localStorage.removeItem(key); } catch { }
   resetExportFolder();
-  location.reload();
+  void zoomReset().finally(() => location.reload());
 }, 'fw-prefs-danger');
 const resetCancel = button('Cancel', undefined, () => { resetRow.hidden = true; resetPrefs.hidden = false; });
 const resetRow = element('div', 'fw-prefs-confirm');
@@ -1555,7 +1558,7 @@ const tokenNote = element('p', 'micro', 'For a server launched with FORMWEB_AUTH
 const endpointNote = element('p', 'micro', `API endpoint: ${apiBase || 'same origin'} /api. The API and MCP use the same authoritative Rust document.`);
 prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(notice)), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
 useNotice(notice);
-prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
+prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
 prefsAdd('Plugins', prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
 prefsAdd('About', prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
@@ -2498,6 +2501,9 @@ registerCommands([
   { id: 'window.agents', label: 'Agent Connect', menu: 'Window', group: 3, run: () => toggleLeft('agents'), checked: () => activeSidebar === 'agents' && layout.state.left === 'open' },
   { id: 'agents.toggle', label: 'Allow agents (MCP and terminal)', menu: 'Window', group: 3, run: () => agentsButton.click(), checked: () => agentsEnabled },
   { id: 'view.terminal', label: 'Terminal', menu: 'View', keys: ['Mod+`'], global: true, group: 3, run: () => agentDock?.toggle(), checked: () => agentDock?.isOpen() === true },
+  { id: 'view.zoom-in', label: 'Zoom In', menu: 'View', keys: ['Mod+=', 'Shift+Mod+='], global: true, group: 4, run: () => void zoomIn() },
+  { id: 'view.zoom-out', label: 'Zoom Out', menu: 'View', keys: ['Mod+-'], global: true, group: 4, run: () => void zoomOut() },
+  { id: 'view.zoom-reset', label: 'Actual Size', menu: 'View', keys: ['Mod+0'], global: true, group: 4, run: () => void zoomReset() },
   { id: 'terminal.new', label: 'New terminal session', menu: 'View', group: 3, run: () => dockHost.launch('shell') },
   { id: 'terminal.codex', label: 'Codex', menu: 'View', group: 3, run: () => dockHost.launch('codex') },
   { id: 'terminal.cursor', label: 'Cursor agent', menu: 'View', group: 3, run: () => dockHost.launch('cursor') },

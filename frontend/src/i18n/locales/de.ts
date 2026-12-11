@@ -3223,4 +3223,7 @@ export default [
   "Nebel (hell)",
   "Salbei (hell)",
   "Blüte (hell)",
+  "Oberflächengröße",
+  "Eigene Größe (50 bis 200 %)",
+  "Originalgröße",
 ] as readonly string[];

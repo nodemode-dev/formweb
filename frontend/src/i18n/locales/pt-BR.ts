@@ -3223,4 +3223,7 @@ export default [
   "Névoa (clara)",
   "Sálvia (clara)",
   "Flor (clara)",
+  "Tamanho da interface",
+  "Tamanho personalizado (50 a 200%)",
+  "Tamanho real",
 ] as readonly string[];

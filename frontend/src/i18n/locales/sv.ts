@@ -3223,4 +3223,7 @@ export default [
   "Dimma (ljus)",
   "Salvia (ljus)",
   "Blomning (ljus)",
+  "Gränssnittets storlek",
+  "Egen storlek (50 till 200 %)",
+  "Verklig storlek",
 ] as readonly string[];

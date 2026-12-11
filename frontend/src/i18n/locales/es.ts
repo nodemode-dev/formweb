@@ -3223,4 +3223,7 @@ export default [
   "Niebla (clara)",
   "Salvia (clara)",
   "Flor (clara)",
+  "Tamaño de la interfaz",
+  "Tamaño personalizado (50 a 200 %)",
+  "Tamaño real",
 ] as readonly string[];

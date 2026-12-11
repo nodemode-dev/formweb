@@ -3223,4 +3223,7 @@ export default [
   "Usva (vaalea)",
   "Salvia (vaalea)",
   "Kukka (vaalea)",
+  "Käyttöliittymän koko",
+  "Oma koko (50–200 %)",
+  "Todellinen koko",
 ] as readonly string[];

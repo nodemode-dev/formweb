@@ -3223,4 +3223,7 @@ export default [
   "Pára (világos)",
   "Zsálya (világos)",
   "Virág (világos)",
+  "Felület mérete",
+  "Egyéni méret (50–200%)",
+  "Tényleges méret",
 ] as readonly string[];

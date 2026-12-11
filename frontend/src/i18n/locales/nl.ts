@@ -3223,4 +3223,7 @@ export default [
   "Nevel (licht)",
   "Salie (licht)",
   "Bloesem (licht)",
+  "Interfacegrootte",
+  "Eigen grootte (50 tot 200%)",
+  "Werkelijke grootte",
 ] as readonly string[];

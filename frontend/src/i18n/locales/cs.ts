@@ -3223,4 +3223,7 @@ export default [
   "Mlha (světlý)",
   "Šalvěj (světlý)",
   "Květ (světlý)",
+  "Velikost rozhraní",
+  "Vlastní velikost (50 až 200 %)",
+  "Skutečná velikost",
 ] as readonly string[];

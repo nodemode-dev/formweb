@@ -3223,4 +3223,7 @@ export default [
   "Sương (nhạt)",
   "Xô thơm (nhạt)",
   "Hoa (nhạt)",
+  "Kích thước giao diện",
+  "Kích thước tùy chỉnh (50 đến 200%)",
+  "Kích thước thật",
 ] as readonly string[];

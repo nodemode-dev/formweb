@@ -3223,4 +3223,7 @@ export const KEYS: readonly string[] = [
   "Mist (light)",
   "Sage (light)",
   "Blossom (light)",
+  "Interface size",
+  "Custom size (50 to 200%)",
+  "Actual Size",
 ];

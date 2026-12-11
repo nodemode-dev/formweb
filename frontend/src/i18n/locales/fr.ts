@@ -3223,4 +3223,7 @@ export default [
   "Brume (clair)",
   "Sauge (clair)",
   "Fleur (clair)",
+  "Taille de l’interface",
+  "Taille personnalisée (50 à 200 %)",
+  "Taille réelle",
 ] as readonly string[];

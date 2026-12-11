@@ -3223,4 +3223,7 @@ export default [
   "Kabut (terang)",
   "Sage (terang)",
   "Bunga (terang)",
+  "Ukuran antarmuka",
+  "Ukuran khusus (50 sampai 200%)",
+  "Ukuran sebenarnya",
 ] as readonly string[];

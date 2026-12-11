@@ -3223,4 +3223,7 @@ export default [
   "Dis (lys)",
   "Salvie (lys)",
   "Blomst (lys)",
+  "Grensesnittstørrelse",
+  "Egendefinert størrelse (50 til 200 %)",
+  "Faktisk størrelse",
 ] as readonly string[];

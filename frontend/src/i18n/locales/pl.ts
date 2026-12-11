@@ -3223,4 +3223,7 @@ export default [
   "Mgła (jasny)",
   "Szałwia (jasny)",
   "Kwiat (jasny)",
+  "Rozmiar interfejsu",
+  "Własny rozmiar (od 50 do 200%)",
+  "Rzeczywisty rozmiar",
 ] as readonly string[];
