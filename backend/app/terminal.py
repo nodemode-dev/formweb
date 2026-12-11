@@ -26,6 +26,7 @@ from .engine import EngineError
 router = APIRouter()
 SCROLLBACK = 64 * 1024
 MAX_SESSIONS = 4
+PASTE = ('\x1b[200~', '\x1b[201~')
 PRESETS = [
     {'id': 'shell', 'label': 'Shell', 'command': ''},
     {'id': 'claude', 'label': 'Claude Code', 'command': 'claude'},
@@ -167,6 +168,22 @@ class Session:
 SESSIONS: dict[str, Session] = {}
 
 
+def type_when_ready(session, text, limit=45.0):
+    """Type a first prompt into a tab as one bracketed paste once its output has been still for 1.5 s."""
+    async def wait():
+        waited, seen, still = 0.0, '', 0.0
+        while not session.closed and waited < limit:
+            await asyncio.sleep(0.3)
+            waited += 0.3
+            now = ''.join(session.buffer)[-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                session.write(PASTE[0] + text + PASTE[1] + '\r')
+                return
+    session.typing = asyncio.ensure_future(wait())
+
+
 def close_all(external_only=False):
     for session in tuple(SESSIONS.values()):
         if not (external_only and session.app):
@@ -220,11 +237,16 @@ async def open_session(body: Open):
             return {'id': live.id, 'title': live.title, 'kind': live.kind, 'reused': True}
     if len(SESSIONS) >= MAX_SESSIONS:
         raise EngineError(f'At most {MAX_SESSIONS} terminal sessions can run at once. Close one first.', 429)
-    argv = env = cwd = token = None
+    argv = env = cwd = token = later = None
     if body.kind == 'claude':
         program = await asyncio.to_thread(claude_code.require_cli)
         token, config = claude_code.issue()
-        argv, env, cwd = claude_code.argv(prompt, body.resume or '', config), claude_code.child_env(path=program), claude_code.workdir()
+        try:
+            argv, later = await asyncio.to_thread(claude_code.launch, prompt, body.resume or '', config, token)
+        except BaseException:
+            claude_code.revoke(token)
+            raise
+        env, cwd = claude_code.child_env(path=program), claude_code.workdir()
     elif body.kind in ('codex', 'cursor', 'antigravity', 'grok'):
         argv, env, cwd, token = await asyncio.to_thread(agent_programs.launch, body.kind)
     try:
@@ -234,6 +256,8 @@ async def open_session(body: Open):
         raise EngineError(f'Could not start {types[body.kind]}: {error}', 500) from error
     session.inapp = token
     SESSIONS[session.id] = session
+    if later:
+        type_when_ready(session, later)
     studio.access.record('terminal.open', {'session': session.id, 'kind': body.kind})
     command = next((item['command'] for item in PRESETS if item['id'] == body.preset), '') if body.kind == 'shell' else ''
     if command:

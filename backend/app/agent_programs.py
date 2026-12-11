@@ -149,6 +149,15 @@ def cursor_config(folder):
     return path
 
 
+def codex_args(bare=False):
+    """Codex's two settings for the tab's MCP entry. The bare form has no quotes for the Windows command interpreter to
+    refuse; Codex reads a value that is not TOML as a plain string, so it means the same."""
+    entry, header = f'mcp_servers.{claude_code.ENTRY}', claude_code.INAPP_HEADER
+    if bare:
+        return ['-c', f'{entry}.url={claude_code.mcp_url()}', '-c', f'{entry}.env_http_headers.{header}={TOKEN_ENV}']
+    return ['-c', f'{entry}.url="{claude_code.mcp_url()}"', '-c', f'{entry}.env_http_headers={{"{header}"="{TOKEN_ENV}"}}']
+
+
 def launch(kind):
     spec = PROGRAMS[kind]
     found = claude_code.usable(kind)
@@ -158,7 +167,7 @@ def launch(kind):
     folder = claude_code.workdir()
     argv = [path]
     if kind == 'codex':
-        argv += ['-c', f'mcp_servers.{claude_code.ENTRY}.url="{claude_code.mcp_url()}"', '-c', f'mcp_servers.{claude_code.ENTRY}.env_http_headers={{"{claude_code.INAPP_HEADER}"="{TOKEN_ENV}"}}']
+        argv += codex_args()
     elif kind == 'cursor':
         cursor_config(folder)
     token = claude_code.issue_env(spec['title'])
@@ -171,8 +180,13 @@ def launch(kind):
             raise EngineError(f'{spec["title"]} was not started: {error}.', 409) from error
         TAB_FOLDERS[token] = folder
     try:
-        words = claude_code._wrap(argv)
-    except EngineError:
+        try:
+            words = claude_code.start(argv)
+        except agent_lookup.CommandLineRefused:
+            if kind != 'codex' or not agent_lookup.windows():
+                raise
+            words = claude_code.start([path, *codex_args(bare=True)])
+    except agent_lookup.CommandLineRefused as error:
         ended(kind, token)
-        raise
+        raise EngineError(str(error), 400) from error
     return words, claude_code.child_env({TOKEN_ENV: token}, path), folder, token
