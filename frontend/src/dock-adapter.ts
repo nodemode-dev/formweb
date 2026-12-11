@@ -265,6 +265,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
       channel,
       scrollback: 5000,
     },
+    install: async (kind, o) => record(await request<Row>('/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async (): Promise<DockAgentStatus<Fourth> | null> => {
       const status = await request<{ claude?: Program; codex?: Program; cursor?: Program; antigravity?: Program; grok?: Program; tabs?: string[] }>('/api/agents/status');
       if (Array.isArray(status.tabs)) {

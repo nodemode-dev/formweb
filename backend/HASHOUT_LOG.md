@@ -1,5 +1,9 @@
 # Backend context
 
+## Install buttons · v0.43.0 (2026-12-11)
+
+`POST /api/agents/install {kind, cols, rows}` (window key and the manage role, like every `/api/agents` route) opens a shell tab titled `Install <Program>` in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the maker's line on Windows, the login shell elsewhere, so no command interpreter reads app-made words. The line is written into the tab's scrollback first (`$ <line>`), so the person sees what runs. A running install tab for the same program is returned instead of a second; a kind outside the five is a 422, a program with no line for this system a 404. `Session.on_end` holds callbacks run when a tab ends; the install tab's is `agent_programs.reset`, so the next status call looks for the program again and the dock can open it.
+
 ## Chat sends the message on standard input · v0.43.0 (2026-12-11)
 
 `chat._run` passed the person's message (with the editor context) as the last word of `claude -p ... -- <message>`, so on Windows a message with `%`, `&`, `"` or a line break was refused or changed whenever Claude Code started through `cmd.exe`, and on every system it was visible in the process list. Now `claude_code.chat_argv(resume, config, token)` has no message word: the run starts with `stdin=PIPE`, writes the message as UTF-8 and closes the pipe, and `claude -p` reads it from there. When Windows would refuse the note, `chat_argv` takes the same `windows_words` route as a tab (note file, short names, copies beside the folder); the files go with the run's token.

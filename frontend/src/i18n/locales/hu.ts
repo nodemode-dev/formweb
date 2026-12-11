@@ -3211,4 +3211,9 @@ export default [
   "1 oldal importálva innen: {0}.",
   "{0} oldal importálva innen: {1}.",
   "Csere erre",
+  "Claude Code telepítése",
+  "Codex telepítése",
+  "Cursor telepítése",
+  "Antigravity telepítése",
+  "Grok telepítése",
 ] as readonly string[];

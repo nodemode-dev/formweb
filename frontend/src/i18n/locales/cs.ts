@@ -3211,4 +3211,9 @@ export default [
   "Importována 1 stránka z {0}.",
   "Importované stránky z {1}: {0}.",
   "Změnit na",
+  "Nainstalovat Claude Code",
+  "Nainstalovat Codex",
+  "Nainstalovat Cursor",
+  "Nainstalovat Antigravity",
+  "Nainstalovat Grok",
 ] as readonly string[];

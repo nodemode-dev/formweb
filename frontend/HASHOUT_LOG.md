@@ -1,5 +1,9 @@
 # Frontend context map
 
+## Install buttons and commands · v0.43.0 (2026-12-11)
+
+`dock-adapter.ts` gives the module's optional `install(kind, {cols, rows})`, which posts to `/api/agents/install` and returns the tab's record, so the dock shows Install buttons in More agents and in Claude Code's not-installed note, and opens the program when the install tab ends and the program is found. `main.ts` adds five View commands, `agents.install.<kind>` (Install Claude Code, Codex, Cursor, Antigravity, Grok), which call `Dock.install`; their labels are new keys at the end of `keys.ts` with all 23 language arrays.
+
 ## The shared dock is module 2.3.0 · v0.43.0 (2026-12-11)
 
 `dock/` is the family's module 2.3.0, copied whole with its MANIFEST.json; `setup/agents.py` checks it at `DOCK_VERSION = "2.3.0"` and lists `grok` in the manifest's dock tabs. 2.3.0 brings the Grok kind, Install buttons in the More agents menu and Claude Code's not-installed note (shown only when the adapter gives `install`), and Claude Code as the tab an empty dock opens on. The adapter's own `tourReadyBody` names Grok and the install route like the module's. The dock's sentences stay English here as before: `t()` returns the English and the page translator finds no key for them.

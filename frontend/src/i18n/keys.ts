@@ -3211,4 +3211,9 @@ export const KEYS: readonly string[] = [
   "1 page imported from {0}.",
   "{0} pages imported from {1}.",
   "Change to",
+  "Install Claude Code",
+  "Install Codex",
+  "Install Cursor",
+  "Install Antigravity",
+  "Install Grok",
 ];

@@ -3211,4 +3211,9 @@ export default [
   "{0} dosyasından 1 sayfa içe aktarıldı.",
   "{1} dosyasından {0} sayfa içe aktarıldı.",
   "Şuna değiştir",
+  "Claude Code yükle",
+  "Codex yükle",
+  "Cursor yükle",
+  "Antigravity yükle",
+  "Grok yükle",
 ] as readonly string[];

@@ -3211,4 +3211,9 @@ export default [
   "{0}에서 1개 페이지를 가져왔습니다.",
   "{1}에서 {0}개 페이지를 가져왔습니다.",
   "다음으로 변경",
+  "Claude Code 설치",
+  "Codex 설치",
+  "Cursor 설치",
+  "Antigravity 설치",
+  "Grok 설치",
 ] as readonly string[];

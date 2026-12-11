@@ -3211,4 +3211,9 @@ export default [
   "{0} から 1 ページを読み込みました。",
   "{1} から {0} ページを読み込みました。",
   "切り替え先",
+  "Claude Code をインストール",
+  "Codex をインストール",
+  "Cursor をインストール",
+  "Antigravity をインストール",
+  "Grok をインストール",
 ] as readonly string[];

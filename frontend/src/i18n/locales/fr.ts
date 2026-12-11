@@ -3211,4 +3211,9 @@ export default [
   "1 page importée depuis {0}.",
   "{0} pages importées depuis {1}.",
   "Changer en",
+  "Installer Claude Code",
+  "Installer Codex",
+  "Installer Cursor",
+  "Installer Antigravity",
+  "Installer Grok",
 ] as readonly string[];

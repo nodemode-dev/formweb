@@ -18,7 +18,7 @@ from collections import deque
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import agent_programs, claude_code, window_key
+from . import agent_lookup, agent_programs, claude_code, window_key
 from .access import actor, channel
 from .config import ORIGINS, PORT, ROOT
 from .engine import EngineError
@@ -61,6 +61,7 @@ class Session:
         self.sockets: set[WebSocket] = set()
         self.exit_code = None
         self.closed = False
+        self.on_end = []
         env = {key: value for key, value in (os.environ if env is None else env).items() if key not in ('FORMWEB_AUTH_TOKEN', 'FORMWEB_TOKEN')}
         env = {**env, 'TERM': 'xterm-256color', 'FORMWEB_API': f'http://127.0.0.1:{PORT}', 'FORMWEB_TERMINAL': '1', 'FORMWEB_CHANNEL': 'terminal'}
         folder = str(cwd or ROOT)
@@ -131,6 +132,8 @@ class Session:
             return
         self.closed = True
         agent_programs.ended(self.kind, getattr(self, 'inapp', None))
+        for done in self.on_end:
+            done()
         if os.name != 'nt':
             self.loop.remove_reader(self.fd)
             try:
@@ -277,6 +280,40 @@ async def open_session(body: Open):
     if command:
         session.write(command + ('\r\n' if os.name == 'nt' else '\n'))
     return {'id': session.id, 'title': session.title, 'kind': session.kind, 'reused': False}
+
+
+class Install(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    kind: str = Field(pattern='^(claude|codex|cursor|antigravity|grok)$')
+    cols: int = Field(default=100, ge=20, le=500)
+    rows: int = Field(default=24, ge=5, le=200)
+
+
+@router.post('/api/agents/install')
+async def install(body: Install):
+    """A shell tab titled Install <Program> running the maker's install line for this system (PowerShell on Windows, the
+    login shell elsewhere), the line shown first. When it ends, the finder forgets what it found so the next status call
+    looks again. A running install tab for the same program is returned instead of a second one."""
+    from .service import studio
+    studio.access.authorize('manage')
+    title = f"Install {agent_programs.PROGRAMS[body.kind]['title']}"
+    running = next((item for item in SESSIONS.values() if item.kind == 'shell' and item.app and item.title == title and not item.closed), None)
+    if running is not None:
+        return {'id': running.id, 'title': running.title, 'kind': running.kind, 'reused': True, 'install': agent_lookup.install(body.kind)}
+    words = agent_lookup.install_argv(body.kind)
+    if not words:
+        raise EngineError(f'FormWeb has no install command for {agent_programs.PROGRAMS[body.kind]["title"]} on this system.', 404)
+    if len(SESSIONS) >= MAX_SESSIONS:
+        raise EngineError(f'At most {MAX_SESSIONS} terminal sessions can run at once. Close one first.', 429)
+    try:
+        session = Session(body.cols, body.rows, 'shell', title, words, None, os.path.expanduser('~'), True)
+    except Exception as error:
+        raise EngineError(f'Could not start {title}: {error}', 500) from error
+    session.on_end.append(agent_programs.reset)
+    SESSIONS[session.id] = session
+    session._emit(f'$ {agent_lookup.install(body.kind)}\r\n')
+    studio.access.record('terminal.open', {'session': session.id, 'kind': 'shell', 'install': body.kind})
+    return {'id': session.id, 'title': session.title, 'kind': session.kind, 'reused': False, 'install': agent_lookup.install(body.kind)}
 
 
 class Close(BaseModel):

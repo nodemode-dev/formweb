@@ -3211,4 +3211,9 @@ export default [
   "已從 {0} 匯入 1 個頁面。",
   "已從 {1} 匯入 {0} 個頁面。",
   "切換為",
+  "安裝 Claude Code",
+  "安裝 Codex",
+  "安裝 Cursor",
+  "安裝 Antigravity",
+  "安裝 Grok",
 ] as readonly string[];

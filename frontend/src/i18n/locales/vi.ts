@@ -3211,4 +3211,9 @@ export default [
   "Đã nhập 1 trang từ {0}.",
   "Đã nhập {0} trang từ {1}.",
   "Đổi thành",
+  "Cài đặt Claude Code",
+  "Cài đặt Codex",
+  "Cài đặt Cursor",
+  "Cài đặt Antigravity",
+  "Cài đặt Grok",
 ] as readonly string[];

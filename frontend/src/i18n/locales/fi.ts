@@ -3211,4 +3211,9 @@ export default [
   "1 sivu tuotu tiedostosta {0}.",
   "{0} sivua tuotu tiedostosta {1}.",
   "Vaihda kohteeseen",
+  "Asenna Claude Code",
+  "Asenna Codex",
+  "Asenna Cursor",
+  "Asenna Antigravity",
+  "Asenna Grok",
 ] as readonly string[];

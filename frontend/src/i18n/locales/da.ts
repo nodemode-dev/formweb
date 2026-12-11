@@ -3211,4 +3211,9 @@ export default [
   "1 side importeret fra {0}.",
   "{0} sider importeret fra {1}.",
   "Skift til",
+  "Installer Claude Code",
+  "Installer Codex",
+  "Installer Cursor",
+  "Installer Antigravity",
+  "Installer Grok",
 ] as readonly string[];

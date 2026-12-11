@@ -3211,4 +3211,9 @@ export default [
   "นำเข้า 1 หน้าจาก {0} แล้ว",
   "นำเข้า {0} หน้าจาก {1} แล้ว",
   "เปลี่ยนเป็น",
+  "ติดตั้ง Claude Code",
+  "ติดตั้ง Codex",
+  "ติดตั้ง Cursor",
+  "ติดตั้ง Antigravity",
+  "ติดตั้ง Grok",
 ] as readonly string[];

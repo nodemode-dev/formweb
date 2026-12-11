@@ -3211,4 +3211,9 @@ export default [
   "1 halaman diimpor dari {0}.",
   "{0} halaman diimpor dari {1}.",
   "Ubah ke",
+  "Instal Claude Code",
+  "Instal Codex",
+  "Instal Cursor",
+  "Instal Antigravity",
+  "Instal Grok",
 ] as readonly string[];
