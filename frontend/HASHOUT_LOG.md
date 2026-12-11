@@ -1,5 +1,9 @@
 # Frontend context map
 
+## The Windows installer stops the engine first · v0.43.0 (2026-12-11)
+
+The shell (`src-tauri/`). The desktop build adds the frozen engine as the sidecar `formweb-engine` (`build_app`, `build_app.bat`: `bundle.externalBin`). When FormWeb was still running, or its engine outlived the window, the NSIS installer met a locked `formweb-engine.exe` and stopped with an error. `src-tauri/windows/hooks.nsh` (formpdf's hooks with this engine's name) runs `"$SYSDIR\taskkill.exe" /F /T /IM formweb-engine.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, pops the exit code (no engine running is not an error) and waits 800 ms for Windows to let go of the file; `/T` also ends the `formweb-core.exe` the engine started. `tauri.conf.json` names the file in `bundle.windows.nsis.installerHooks`. Not run: an install on Windows.
+
 ## Install buttons and commands · v0.43.0 (2026-12-11)
 
 `dock-adapter.ts` gives the module's optional `install(kind, {cols, rows})`, which posts to `/api/agents/install` and returns the tab's record, so the dock shows Install buttons in More agents and in Claude Code's not-installed note, and opens the program when the install tab ends and the program is found. `main.ts` adds five View commands, `agents.install.<kind>` (Install Claude Code, Codex, Cursor, Antigravity, Grok), which call `Dock.install`; their labels are new keys at the end of `keys.ts` with all 23 language arrays.
