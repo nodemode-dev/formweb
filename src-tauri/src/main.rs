@@ -29,6 +29,8 @@ mod engine_start;
 mod render;
 mod reveal;
 mod start_times;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod text_edit;
 mod traffic_lights;
 #[cfg(windows)]
@@ -361,6 +363,8 @@ fn open_editor(handle: &tauri::AppHandle) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     #[cfg(unix)]
     watch_signals();

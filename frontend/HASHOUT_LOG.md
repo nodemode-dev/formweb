@@ -1,5 +1,9 @@
 # Frontend context map
 
+## The AppImage on Wayland desktops · v0.43.0 (2026-12-11)
+
+The shell (`src-tauri/src/system_wayland.rs`, `main.rs`). The AppImage carries the Wayland client libraries of the machine it was built on; on a newer system the Mesa EGL driver needs the newer libwayland-client, and with the bundled copy found first WebKitGTK stopped with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is FormVis's fix (its issue #47) with this app's names: in an AppImage (`APPIMAGE` set) it finds the system's four libwayland libraries, puts them in `LD_PRELOAD` and starts itself once more, which the loader needs because it reads `LD_PRELOAD` only at start; the web view's processes inherit it. `FORMWEB_BUNDLED_WAYLAND=1` keeps the AppImage's own copies; deb, rpm and Flatpak are not affected. `main()` calls `system_wayland::use_system_wayland()` first, Linux only, before `reveal::mark_launch()`, so the start-up times are measured in the process that stays. Not run: a real Wayland desktop.
+
 ## The Windows installer stops the engine first · v0.43.0 (2026-12-11)
 
 The shell (`src-tauri/`). The desktop build adds the frozen engine as the sidecar `formweb-engine` (`build_app`, `build_app.bat`: `bundle.externalBin`). When FormWeb was still running, or its engine outlived the window, the NSIS installer met a locked `formweb-engine.exe` and stopped with an error. `src-tauri/windows/hooks.nsh` (formpdf's hooks with this engine's name) runs `"$SYSDIR\taskkill.exe" /F /T /IM formweb-engine.exe` in `NSIS_HOOK_PREINSTALL` and `NSIS_HOOK_PREUNINSTALL`, pops the exit code (no engine running is not an error) and waits 800 ms for Windows to let go of the file; `/T` also ends the `formweb-core.exe` the engine started. `tauri.conf.json` names the file in `bundle.windows.nsis.installerHooks`. Not run: an install on Windows.
