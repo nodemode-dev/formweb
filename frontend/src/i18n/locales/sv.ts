@@ -3227,4 +3227,8 @@ export default [
   "Egen storlek (50 till 200 %)",
   "Verklig storlek",
   "Version {0}",
+  "Transformering",
+  "Textskugga",
+  "Nedre verktygsfält",
+  "Välj ett värde för {0} (Alt+Ned)",
 ] as readonly string[];

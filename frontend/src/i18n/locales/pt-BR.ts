@@ -3227,4 +3227,8 @@ export default [
   "Tamanho personalizado (50 a 200%)",
   "Tamanho real",
   "Versão {0}",
+  "Transformação",
+  "Sombra do texto",
+  "Barra de ferramentas inferior",
+  "Escolher um valor para {0} (Alt+Seta para baixo)",
 ] as readonly string[];

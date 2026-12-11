@@ -3227,4 +3227,8 @@ export default [
   "Eigen grootte (50 tot 200%)",
   "Werkelijke grootte",
   "Versie {0}",
+  "Transformatie",
+  "Tekstschaduw",
+  "Onderste werkbalk",
+  "Kies een waarde voor {0} (Alt+Omlaag)",
 ] as readonly string[];

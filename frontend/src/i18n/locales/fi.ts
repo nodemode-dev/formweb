@@ -3227,4 +3227,8 @@ export default [
   "Oma koko (50–200 %)",
   "Todellinen koko",
   "Versio {0}",
+  "Muunnos",
+  "Tekstin varjo",
+  "Alatyökalurivi",
+  "Valitse arvo kohteelle {0} (Alt+Alas)",
 ] as readonly string[];

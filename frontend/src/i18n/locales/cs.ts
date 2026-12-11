@@ -3227,4 +3227,8 @@ export default [
   "Vlastní velikost (50 až 200 %)",
   "Skutečná velikost",
   "Verze {0}",
+  "Transformace",
+  "Stín textu",
+  "Spodní panel nástrojů",
+  "Vybrat hodnotu pro {0} (Alt+Dolů)",
 ] as readonly string[];
