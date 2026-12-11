@@ -1,5 +1,9 @@
 # Frontend context map
 
+## The shared dock is module 2.3.0 · v0.43.0 (2026-12-11)
+
+`dock/` is the family's module 2.3.0, copied whole with its MANIFEST.json; `setup/agents.py` checks it at `DOCK_VERSION = "2.3.0"` and lists `grok` in the manifest's dock tabs. 2.3.0 brings the Grok kind, Install buttons in the More agents menu and Claude Code's not-installed note (shown only when the adapter gives `install`), and Claude Code as the tab an empty dock opens on. The adapter's own `tourReadyBody` names Grok and the install route like the module's. The dock's sentences stay English here as before: `t()` returns the English and the page translator finds no key for them.
+
 ## Change to, the swap flow · v0.42.0 (2026-12-08)
 
 `features/prototype.ts`: `Action` adds `swap` ("Change to"). `trigger()` and the delay timers pass the element into `run(flow, from)`, and `swap(from, flow)` hides `from` and shows the target with `from`'s computed display (an optional dissolve). The inline `display` of both is saved and put back, because the player renders styles inline: clearing to `''` left the hidden variant showing and the source without its flex. On hover the swap ends on the first `pointermove` outside the target's box or a `pointerleave` of the frame's document: the target appears under a still pointer, so it never gets `pointerenter` and a `pointerleave` on it never comes when the pointer jumps away. `features/inspector/prototype.ts`: the target field is relabelled Element for swap and lists the element's siblings (`siblingsOf`, read from the current site at change time, since rows are reused across selections); switching between swap and board actions picks a fresh target of the right kind. `fig-import.ts` warns past 60,000 layers. Seen in Chromium with the Simple Design System's Buttons page: six hover swaps showed the hover variant in place and put the default back on leave, both with a gradual and a direct pointer exit.
