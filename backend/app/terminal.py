@@ -37,6 +37,21 @@ PRESETS = [
 ]
 
 
+def windows_shell(env=None):
+    """The person's shell on Windows as a list of words, so its path is one word however many spaces it has: COMSPEC when it
+    names a file (quotes taken off), else Windows PowerShell, else the system's cmd.exe."""
+    env = os.environ if env is None else env
+    named = (env.get('COMSPEC') or '').strip().strip('"')
+    if named and os.path.isfile(named):
+        return [named]
+    root = env.get('SystemRoot') or env.get('SYSTEMROOT') or 'C:\\Windows'
+    powershell = os.path.join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    if os.path.isfile(powershell):
+        return [powershell, '-NoLogo']
+    command = os.path.join(root, 'System32', 'cmd.exe')
+    return [command] if os.path.isfile(command) else ['powershell.exe', '-NoLogo']
+
+
 class Session:
     def __init__(self, cols, rows, kind='shell', title='Terminal', argv=None, env=None, cwd=None, app=False):
         self.id = secrets.token_urlsafe(12)
@@ -52,8 +67,7 @@ class Session:
         self.loop = asyncio.get_running_loop()
         if os.name == 'nt':
             from winpty import PtyProcess  # pywinpty, Windows only
-            shell = os.environ.get('COMSPEC', 'cmd.exe')
-            self.process = PtyProcess.spawn(argv or shell, cwd=folder, env=env, dimensions=(rows, cols))
+            self.process = PtyProcess.spawn(argv or windows_shell(), cwd=folder, env=env, dimensions=(rows, cols))
             self.reader = asyncio.ensure_future(self._read_windows())
         else:
             import fcntl
