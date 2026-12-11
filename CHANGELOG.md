@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.43.0 · 2026-12-11
+
+- Grok is the fifth agent program. Grok (xAI's `grok` program, Grok Build) opens in a dock tab with FormWeb's tools like Claude Code, Codex, Cursor and Antigravity; its tab gets FormWeb's entry in a `.mcp.json` of its own folder, readable only by you, taken out when the tab closes. The shared agent finder is 1.2.0 and the shared dock is module 2.3.0.
+- Install buttons. A program that is not on the computer has an Install button in the dock's More agents menu (and Claude Code in its note); one click runs its maker's official installer in a new terminal tab, with the command shown, and the program opens when the install is done. View > Install Claude Code, Codex, Cursor, Antigravity and Grok do the same. Grok needs a SuperGrok or X Premium+ plan to sign in.
+- The dock opens on Claude Code when it has no tab and Claude Code is installed.
+- Windows: Claude Code starts in a tab even when the command interpreter would refuse its words: its note goes in a private file, paths with spaces use their short names, and a first prompt that cannot pass is typed into the tab once it is ready. Codex's settings take a form without quotes when needed. The shell tab starts your shell (COMSPEC, else PowerShell) when COMSPEC is quoted, in a spaced folder or missing.
+- Chat sends your message to Claude Code on standard input instead of its command line, on every system.
+- The Windows installer ends a running `formweb-engine.exe` before it replaces or removes its files, so an update no longer stops with a locked-file error.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMWEB_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- The Linux AppImage adds itself to your applications menu, with its icon, the first time it starts. A notice says so once with a Remove button, and Preferences > General has "Add to the applications menu (AppImage)" to turn it off or on at any time.
+- Interface size: Preferences > Interface has presets of 75, 90, 100, 110, 125 and 150% and a custom size from 50 to 200%, and View has Zoom In, Zoom Out and Actual Size (Ctrl or Cmd with =, - and 0). The desktop app uses the window's own page zoom, so text stays sharp, and the size is applied before the window paints.
+- Themes: 26 themes, with FORM-DARK, Paper, Mist, Sage and Blossom new and AMOLED Black now true black on every surface. New people start on FORM-DARK with FormWeb's cyan accent; if you already chose a theme, your theme and accent stay as they were, and the new themes are in Preferences > Interface. Themes that left the menu still apply if you had picked one. Text on accent-coloured buttons and tabs is black or white, whichever reads better.
+- The Home side panel names FormWeb by nodemode.ai, and Preferences > About shows the version.
+- Fixed: a prompt sent to a running Claude Code tab arrives as one message even when it has line breaks; the engine reports dock contract 2.3.0.
+- Not run here: Windows and macOS, a real Wayland desktop, real installs of the five agent programs, and signed builds.
+
 ## 0.42.1 · 2026-12-09
 
 - The Intel Mac desktop app builds again. The 0.42.0 build stopped on Intel Macs because the bundled engine could not load its `cryptography` library, which the MCP server needs: cryptography stopped publishing Intel Mac wheels after 48.0.1, so it was compiled against Homebrew's OpenSSL, and the frozen engine picked up an older OpenSSL that lacks a function it calls. The Intel Mac app now uses cryptography 48.0.1, whose wheel carries its own OpenSSL; Apple silicon, Linux and Windows are unchanged.
