@@ -211,8 +211,17 @@ def launch(prompt, resume, config, token):
     return _wrap(_base(binary, None, resume, False, config, note)), prompt
 
 
-def chat_argv(prompt, resume, config):
-    return _wrap(_base(require_cli(), prompt, resume, True, config))
+def chat_argv(resume, config, token):
+    """The words of a Chat run. The message itself goes on standard input (`claude -p` reads it there), never on the line;
+    when Windows would refuse the note, it goes in a file the way a tab's does."""
+    binary = require_cli()
+    try:
+        return start(_base(binary, '', resume, True, config))
+    except agent_lookup.CommandLineRefused as error:
+        if not agent_lookup.windows():
+            raise EngineError(str(error), 400) from error
+    binary, config, note = windows_words(binary, config, token, workdir())
+    return _wrap(_base(binary, '', resume, True, config, note))
 
 
 def status(fresh=False):

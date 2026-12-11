@@ -1,4 +1,5 @@
-"""Chat pane backend: headless Claude Code (`claude -p`, stream-json) streamed to the browser as Server-Sent Events.
+"""Chat pane backend: headless Claude Code (`claude -p`, stream-json) streamed to the browser as Server-Sent Events. The
+person's message reaches Claude Code on standard input, never as a word of its command line.
 
 One conversation at a time. The Claude session id from each run is kept so the next message continues it
 (`--resume`), and the same id can be opened in the live terminal. The run uses the user's own Claude Code login.
@@ -95,11 +96,18 @@ def _events(line, turn, seen):
 async def _run(prompt, resume, turn):
     token, config = claude_code.issue('Chat')
     try:
-        process = await asyncio.create_subprocess_exec(*claude_code.chat_argv(prompt, resume, config), cwd=str(claude_code.workdir()), env=claude_code.child_env(path=claude_code.cli()), stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
+        process = await asyncio.create_subprocess_exec(*claude_code.chat_argv(resume, config, token), cwd=str(claude_code.workdir()), env=claude_code.child_env(path=claude_code.cli()), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
     except BaseException:
         claude_code.revoke(token)
         raise
     STATE['process'] = process
+    try:
+        process.stdin.write(prompt.encode('utf-8'))
+        await process.stdin.drain()
+    except (BrokenPipeError, ConnectionResetError):
+        pass
+    finally:
+        process.stdin.close()
     errors = []
 
     async def collect():

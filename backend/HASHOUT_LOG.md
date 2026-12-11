@@ -1,5 +1,9 @@
 # Backend context
 
+## Chat sends the message on standard input · v0.43.0 (2026-12-11)
+
+`chat._run` passed the person's message (with the editor context) as the last word of `claude -p ... -- <message>`, so on Windows a message with `%`, `&`, `"` or a line break was refused or changed whenever Claude Code started through `cmd.exe`, and on every system it was visible in the process list. Now `claude_code.chat_argv(resume, config, token)` has no message word: the run starts with `stdin=PIPE`, writes the message as UTF-8 and closes the pipe, and `claude -p` reads it from there. When Windows would refuse the note, `chat_argv` takes the same `windows_words` route as a tab (note file, short names, copies beside the folder); the files go with the run's token.
+
 ## The shell tab on Windows · v0.43.0 (2026-12-11)
 
 `terminal.Session` on Windows spawned `os.environ.get('COMSPEC', 'cmd.exe')` as one string, which pywinpty splits at spaces (`shlex.split(..., posix=False)`), so a COMSPEC in a spaced folder or written with quotes started nothing. `windows_shell()` now gives a list of words: COMSPEC with its quotes taken off when it names a file, else Windows PowerShell under `SystemRoot`, else the system's `cmd.exe`. pywinpty passes the list's later words through `list2cmdline` and the working folder as its own argument, so a folder with spaces needs nothing, and the app adds no words of its own for `cmd.exe` to read; the presets (`formweb.bat doctor`) are typed into the shell as before.
