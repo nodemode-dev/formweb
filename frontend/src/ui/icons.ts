@@ -5,7 +5,6 @@ const paths = {
   cursor: '<path d="M5 3l14 7-6.2 1.8L10 18 5 3Z"/>',
   frame: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>',
   pen: '<path d="M12 20l7-7-3-3-7 7 3 3ZM16 10l-2-7-11 3 3 11 7-2M3 6l6.5 6.5"/><circle cx="11" cy="11" r="1.5"/>',
-  comment: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
   play: '<path d="M7 4l13 8-13 8V4Z"/>',
   motion: '<path d="M3 12h4M5 8h6M5 16h6"/><circle cx="16" cy="12" r="5"/>',
   undo: '<path d="M8 5 3 10l5 5M3 10h10a7 7 0 0 1 7 7"/>',
