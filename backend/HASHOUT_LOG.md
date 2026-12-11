@@ -1,5 +1,9 @@
 # Backend context
 
+## The shared finder is 1.2.0 · v0.43.0 (2026-12-11)
+
+`app/agent_lookup.py` is the family's finder 1.2.0, copied byte for byte (SHA-256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`); `setup/agents.py` adds it to `LOOKUP_HASHES` and keeps 1.0.0 to 1.1.0. What 1.2.0 adds: a `grok` entry (Grok Build, `~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`, its maker's install lines), Cursor's Windows install line, `install_argv(kind)` (PowerShell on Windows, the login shell elsewhere, so no command interpreter reads the line) and, in `start_argv`, a retry with short (8.3) names when the program path and another word both have a space before a start is refused.
+
 ## The Intel Mac engine pins cryptography 48.0.1 · v0.42.1 (2026-12-09)
 
 The 0.42.0 release build failed on `desktop / macos-x64` at the frozen engine's selfcheck: `cryptography/hazmat/bindings/_rust.abi3.so` could not find `_SSL_get0_group_name` in the bundled `libssl.3.dylib`. `mcp` needs `pyjwt[crypto]`, which needs `cryptography`. From 49.0.0 cryptography publishes no Intel macOS wheel (51.0.1 has only `macosx_11_0_arm64`; 48.0.1 is the last `macosx_10_9_universal2`), so pip built 51.0.1 from source against Homebrew's OpenSSL 3, linked dynamically. PyInstaller then bundled one `libssl.3.dylib` for both that build and Python's own `_ssl`, and the copy that won is older than OpenSSL 3.2, which added the symbol. The universal2 wheel links OpenSSL statically, so it never looks for a shared libssl.
