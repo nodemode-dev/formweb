@@ -3226,4 +3226,5 @@ export default [
   "Interfacegrootte",
   "Eigen grootte (50 tot 200%)",
   "Werkelijke grootte",
+  "Versie {0}",
 ] as readonly string[];

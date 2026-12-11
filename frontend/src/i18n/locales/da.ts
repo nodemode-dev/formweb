@@ -3226,4 +3226,5 @@ export default [
   "Brugerfladens størrelse",
   "Egen størrelse (50 til 200 %)",
   "Faktisk størrelse",
+  "Version {0}",
 ] as readonly string[];

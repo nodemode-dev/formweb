@@ -3226,4 +3226,5 @@ export default [
   "Arayüz boyutu",
   "Özel boyut (%50 ile %200 arası)",
   "Gerçek boyut",
+  "Sürüm {0}",
 ] as readonly string[];

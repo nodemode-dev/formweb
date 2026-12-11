@@ -3226,4 +3226,5 @@ export default [
   "Gränssnittets storlek",
   "Egen storlek (50 till 200 %)",
   "Verklig storlek",
+  "Version {0}",
 ] as readonly string[];

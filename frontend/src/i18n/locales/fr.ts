@@ -3226,4 +3226,5 @@ export default [
   "Taille de l’interface",
   "Taille personnalisée (50 à 200 %)",
   "Taille réelle",
+  "Version {0}",
 ] as readonly string[];

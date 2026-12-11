@@ -3226,4 +3226,5 @@ export default [
   "Felület mérete",
   "Egyéni méret (50–200%)",
   "Tényleges méret",
+  "Verzió: {0}",
 ] as readonly string[];

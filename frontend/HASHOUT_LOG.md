@@ -1,5 +1,9 @@
 # Frontend context map
 
+## The Home side panel names FormWeb, and About shows the version · v0.43.0 (2026-12-11)
+
+The Home side panel already had FormDeck's header (mark, name, "by nodemode.ai", the same measures in `styles/shell.css`); the name now reads FormWeb, as the family writes it, not "formweb". Preferences > About gets a FormWeb group with "Version {0}", filled from `/api/system`'s `version` (the engine's `config.VERSION`, the one version the release bump sets for the whole app); the line holds a no-break space until then, so nothing below it moves. "Version {0}" is a new key in every language (German, French, Danish and Swedish write it the English way).
+
 ## Interface size in Preferences and the View menu · v0.43.0 (2026-12-11)
 
 Preferences > Interface > Interface size (`ui/interface-size.ts`, `styles/interface-size.css`): six preset buttons (75, 90, 100, 110, 125, 150%) in the app's `fw-seg` group, one row of six equal columns so no button wraps or moves at any size, and a number field "Custom size (50 to 200%)". Both call `setScale`; the buttons' `is-on` and `aria-pressed` and the field's value are written only when they change, on `formai:ui-scale`, and the field is not overwritten while it has focus. `syncScale()` reads the shell's saved value once. View gets Zoom In (Ctrl or Cmd with = or +), Zoom Out (Ctrl or Cmd with -) and Actual Size (Ctrl or Cmd with 0) as `view.zoom-in`, `view.zoom-out` and `view.zoom-reset` commands, so the menus, the command search, the native menus and agents' command list all have them; FormWeb's canvas has no zoom keys, so nothing was taken. Reset All Preferences sets the size back to 100% before it reloads. "Interface size", "Custom size (50 to 200%)" and "Actual Size" are new keys in every language; Zoom In and Zoom Out were already in the family tables.

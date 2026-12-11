@@ -3226,4 +3226,5 @@ export default [
   "Dimensione dell’interfaccia",
   "Dimensione personalizzata (da 50 a 200%)",
   "Dimensioni reali",
+  "Versione {0}",
 ] as readonly string[];

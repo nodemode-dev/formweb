@@ -3226,4 +3226,5 @@ export default [
   "Kích thước giao diện",
   "Kích thước tùy chỉnh (50 đến 200%)",
   "Kích thước thật",
+  "Phiên bản {0}",
 ] as readonly string[];

@@ -3226,4 +3226,5 @@ export const KEYS: readonly string[] = [
   "Interface size",
   "Custom size (50 to 200%)",
   "Actual Size",
+  "Version {0}",
 ];

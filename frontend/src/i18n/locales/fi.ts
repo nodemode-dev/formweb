@@ -3226,4 +3226,5 @@ export default [
   "Käyttöliittymän koko",
   "Oma koko (50–200 %)",
   "Todellinen koko",
+  "Versio {0}",
 ] as readonly string[];

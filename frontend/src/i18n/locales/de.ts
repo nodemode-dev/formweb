@@ -3226,4 +3226,5 @@ export default [
   "Oberflächengröße",
   "Eigene Größe (50 bis 200 %)",
   "Originalgröße",
+  "Version {0}",
 ] as readonly string[];

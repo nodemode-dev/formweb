@@ -3226,4 +3226,5 @@ export default [
   "界面大小",
   "自定义大小（50% 到 200%）",
   "实际大小",
+  "版本 {0}",
 ] as readonly string[];

@@ -3226,4 +3226,5 @@ export default [
   "Ukuran antarmuka",
   "Ukuran khusus (50 sampai 200%)",
   "Ukuran sebenarnya",
+  "Versi {0}",
 ] as readonly string[];

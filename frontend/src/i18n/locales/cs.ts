@@ -3226,4 +3226,5 @@ export default [
   "Velikost rozhraní",
   "Vlastní velikost (50 až 200 %)",
   "Skutečná velikost",
+  "Verze {0}",
 ] as readonly string[];

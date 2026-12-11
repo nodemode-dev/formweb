@@ -1560,7 +1560,8 @@ prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(not
 useNotice(notice);
 prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
 prefsAdd('Plugins', prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
-prefsAdd('About', prefsGroup('Licences and notices', aboutRows()));
+const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
+prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
 prefsMark('General');
 const helpPane = dialogPane('help');
@@ -2614,6 +2615,7 @@ void run(async () => {
     text(connectionLabel, connected ? 'Rust engine connected' : 'Live connection interrupted');
   });
   const system = await request<{ version: string; engine: string; agentsEnabled: boolean }>('/api/system');
+  text(aboutVersion, t('Version {0}', [system.version]));
   agentsEnabled = system.agentsEnabled;
   updateAgents();
   void agentConnect.refresh().catch(() => undefined);
