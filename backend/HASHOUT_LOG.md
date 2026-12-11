@@ -1,5 +1,9 @@
 # Backend context
 
+## Small fixes met on the way · v0.43.0 (2026-12-11)
+
+A prompt sent to a Claude Code tab that is already running (`POST /api/terminal/open` with `kind: claude`, reused) was typed as `prompt + '\r'`, so a prompt with line breaks was sent as several messages, the first line alone; it now goes in as one bracketed paste followed by Enter, the way `type_when_ready` types a first prompt. `service.DOCK_CONTRACT`, the contract version the engine reports in `/api/agents/status` and `/api/agents/access` (clause 16), still said 2.0.1 though the window has carried later modules; it says 2.3.0, the module in `frontend/src/dock/`.
+
 ## Install buttons · v0.43.0 (2026-12-11)
 
 `POST /api/agents/install {kind, cols, rows}` (window key and the manage role, like every `/api/agents` route) opens a shell tab titled `Install <Program>` in the home folder running `agent_lookup.install_argv(kind)`: PowerShell with the maker's line on Windows, the login shell elsewhere, so no command interpreter reads app-made words. The line is written into the tab's scrollback first (`$ <line>`), so the person sees what runs. A running install tab for the same program is returned instead of a second; a kind outside the five is a 422, a program with no line for this system a 404. `Session.on_end` holds callbacks run when a tab ends; the install tab's is `agent_programs.reset`, so the next status call looks for the program again and the dock can open it.

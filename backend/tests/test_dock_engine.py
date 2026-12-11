@@ -156,7 +156,7 @@ def test_a_blocked_record_changed_outside_stays_blocked_and_says_so(monkeypatch)
 
 def test_agent_status_answers_for_the_five_programs_in_one_call(client, standins):
     answer = client.get("/api/agents/status").json()
-    assert answer["contract"] == "2.0.1" and answer["tabs"] == ["shell", "claude", "chat", "codex", "cursor", "antigravity", "grok"]
+    assert answer["contract"] == "2.3.0" and answer["tabs"] == ["shell", "claude", "chat", "codex", "cursor", "antigravity", "grok"]
     for kind, name in (("claude", "claude"), ("codex", "codex"), ("cursor", "cursor-agent"), ("antigravity", "agy"), ("grok", "grok")):
         assert answer[kind]["installed"] is True and answer[kind]["finding"] == "runs" and answer[kind]["version"] == "9.9.9" and answer[kind]["install"] == ""
         assert answer[kind]["path"] == str(standins / name) and answer[kind]["how"] == "path"

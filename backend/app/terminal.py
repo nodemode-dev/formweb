@@ -250,7 +250,7 @@ async def open_session(body: Open):
         live = next((item for item in SESSIONS.values() if item.kind == 'claude' and item.app), None)
         if live:
             if prompt:
-                live.write(prompt + ('\r\n' if os.name == 'nt' else '\r'))
+                live.write(PASTE[0] + prompt + PASTE[1] + '\r')
             return {'id': live.id, 'title': live.title, 'kind': live.kind, 'reused': True}
     if len(SESSIONS) >= MAX_SESSIONS:
         raise EngineError(f'At most {MAX_SESSIONS} terminal sessions can run at once. Close one first.', 429)
