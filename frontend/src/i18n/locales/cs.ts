@@ -3219,4 +3219,8 @@ export default [
   "Přidat do nabídky aplikací (AppImage)",
   "FormWeb byl přidán do nabídky aplikací. Můžete ho teď odebrat nebo to kdykoli vypnout v Předvolbách.",
   "Položku v nabídce aplikací se nepodařilo změnit.",
+  "Papír (světlý)",
+  "Mlha (světlý)",
+  "Šalvěj (světlý)",
+  "Květ (světlý)",
 ] as readonly string[];

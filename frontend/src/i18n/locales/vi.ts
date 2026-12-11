@@ -3219,4 +3219,8 @@ export default [
   "Thêm vào menu ứng dụng (AppImage)",
   "FormWeb đã được thêm vào menu ứng dụng của bạn. Bạn có thể gỡ nó ngay bây giờ hoặc tắt tính năng này bất cứ lúc nào trong Tùy chọn.",
   "Không thể thay đổi mục trong menu ứng dụng.",
+  "Giấy (nhạt)",
+  "Sương (nhạt)",
+  "Xô thơm (nhạt)",
+  "Hoa (nhạt)",
 ] as readonly string[];

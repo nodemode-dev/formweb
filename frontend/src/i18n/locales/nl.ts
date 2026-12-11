@@ -3219,4 +3219,8 @@ export default [
   "Toevoegen aan het toepassingenmenu (AppImage)",
   "FormWeb is toegevoegd aan je toepassingenmenu. Je kunt het nu verwijderen of dit op elk moment uitzetten in Voorkeuren.",
   "Het item in het toepassingenmenu kon niet worden gewijzigd.",
+  "Papier (licht)",
+  "Nevel (licht)",
+  "Salie (licht)",
+  "Bloesem (licht)",
 ] as readonly string[];

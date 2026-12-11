@@ -3219,4 +3219,8 @@ export default [
   "Zum Anwendungsmenü hinzufügen (AppImage)",
   "FormWeb wurde zu Ihrem Anwendungsmenü hinzugefügt. Sie können es jetzt entfernen oder dies jederzeit in den Voreinstellungen ausschalten.",
   "Der Eintrag im Anwendungsmenü konnte nicht geändert werden.",
+  "Papier (hell)",
+  "Nebel (hell)",
+  "Salbei (hell)",
+  "Blüte (hell)",
 ] as readonly string[];

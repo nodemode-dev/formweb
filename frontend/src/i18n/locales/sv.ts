@@ -3219,4 +3219,8 @@ export default [
   "Lägg till i programmenyn (AppImage)",
   "FormWeb har lagts till i din programmeny. Du kan ta bort det nu eller stänga av det här när som helst i Inställningar.",
   "Posten i programmenyn kunde inte ändras.",
+  "Papper (ljus)",
+  "Dimma (ljus)",
+  "Salvia (ljus)",
+  "Blomning (ljus)",
 ] as readonly string[];

@@ -3219,4 +3219,8 @@ export default [
   "Tambahkan ke menu aplikasi (AppImage)",
   "FormWeb telah ditambahkan ke menu aplikasi Anda. Anda dapat menghapusnya sekarang atau mematikan ini kapan saja di Preferensi.",
   "Entri menu aplikasi tidak dapat diubah.",
+  "Kertas (terang)",
+  "Kabut (terang)",
+  "Sage (terang)",
+  "Bunga (terang)",
 ] as readonly string[];

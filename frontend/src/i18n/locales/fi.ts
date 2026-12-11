@@ -3219,4 +3219,8 @@ export default [
   "Lisää sovellusvalikkoon (AppImage)",
   "FormWeb lisättiin sovellusvalikkoosi. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa Asetuksissa.",
   "Sovellusvalikon kohtaa ei voitu muuttaa.",
+  "Paperi (vaalea)",
+  "Usva (vaalea)",
+  "Salvia (vaalea)",
+  "Kukka (vaalea)",
 ] as readonly string[];

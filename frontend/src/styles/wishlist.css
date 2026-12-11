@@ -35,7 +35,7 @@
 .wl-btn { min-height: 30px; padding: 0 var(--space-3); border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-tertiary); color: var(--text-primary); font-size: var(--fs-11); }
 .wl-btn:hover:not(:disabled) { border-color: var(--accent-line); background: var(--bg-hover); }
 .wl-btn:disabled { opacity: 0.45; }
-.wl-primary { border-color: var(--accent-color); background: var(--accent-color); color: var(--text-on-accent); }
+.wl-primary { border-color: var(--accent-color); background: var(--accent-color); color: var(--accent-contrast); }
 .wl-primary:hover:not(:disabled) { background: var(--accent-color-hover); }
 .wl-danger { color: var(--danger-color); }
 .wl-quiet { min-height: 26px; padding: 0 var(--space-2); border-color: transparent; background: transparent; color: var(--text-secondary); }

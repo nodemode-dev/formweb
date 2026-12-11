@@ -3219,4 +3219,8 @@ export default [
   "Uygulamalar menüsüne ekle (AppImage)",
   "FormWeb uygulamalar menünüze eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler'den kapatabilirsiniz.",
   "Uygulamalar menüsündeki giriş değiştirilemedi.",
+  "Kâğıt (açık)",
+  "Sis (açık)",
+  "Adaçayı (açık)",
+  "Çiçek (açık)",
 ] as readonly string[];

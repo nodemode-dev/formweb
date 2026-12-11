@@ -3219,4 +3219,8 @@ export default [
   "Adicionar ao menu de aplicativos (AppImage)",
   "O FormWeb foi adicionado ao seu menu de aplicativos. Você pode removê-lo agora ou desativar isso a qualquer momento em Preferências.",
   "Não foi possível alterar a entrada do menu de aplicativos.",
+  "Papel (clara)",
+  "Névoa (clara)",
+  "Sálvia (clara)",
+  "Flor (clara)",
 ] as readonly string[];

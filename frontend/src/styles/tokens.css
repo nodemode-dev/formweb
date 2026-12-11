@@ -1,7 +1,8 @@
 :root {
   color-scheme: dark;
-  --accent-color: #f97316;
-  --accent-color-dim: #f9731633;
+  --accent-color: #36d3f5;
+  --accent-contrast: #000000;
+  --accent-color-dim: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
   --accent-intensity: 1;
   --bg-primary: #111111;
@@ -96,7 +97,7 @@
   --range-track-bg: var(--line-3);
   --check-size: 16px;
   --check-edge: var(--line-3);
-  --check-ink: #16100c;
+  --check-ink: var(--accent-contrast);
   --cv-titlebar-h: 40px;
   --titlebar-h: var(--cv-titlebar-h);
   --node-shadow: 0 6px 18px rgba(0,0,0,0.45);
@@ -185,7 +186,7 @@
   --bg-hover: rgba(255, 255, 255, 0.1);
   --border-soft: rgba(255, 255, 255, 0.12);
   --surface-1: var(--bg-primary);
-  --surface-raised: var(--bg-tertiary);
+  --surface-raised: var(--bg-primary);
   --line-0: var(--border-color);
   --line-3: var(--border-light);
 }
