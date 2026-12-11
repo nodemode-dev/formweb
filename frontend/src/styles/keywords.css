@@ -1,0 +1,7 @@
+.fw-kw-row { display: flex; align-items: center; min-width: 0; }
+.fw-kw-row > input { flex: 1 1 auto; min-width: 0; width: auto; text-overflow: ellipsis; }
+.field.has-kw input[data-style] { padding-right: 26px; }
+.fw-kw { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 22px; height: 22px; min-height: 0; margin-left: -24px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.fw-kw .icon, .fw-kw svg { width: 14px; height: 14px; }
+.fw-kw:hover { background: var(--bg-hover); color: var(--text-primary); }
+.fw-kw-menu .fw-menu-label { font-family: var(--font-mono); font-size: var(--fs-11); }

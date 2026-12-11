@@ -204,15 +204,26 @@ export class Canvas {
       this.frame.addEventListener('load', () => {
         this.doc = this.frame.contentDocument || undefined;
         if (this.doc) this.bindEvents(this.doc);
+        this.paintAccent();
+        document.addEventListener('nm:ui-settings-changed', () => this.paintAccent());
         if (this.last) this.render(this.last.site, this.last.page, this.last.selected, this.last.width, this.last.locale, this.last.scope);
         resolve();
       }, { once: true });
     });
-    this.frame.srcdoc = '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: http: data: blob:; media-src https: http: blob:; style-src \'unsafe-inline\'; font-src data: http: https:; form-action \'none\'"><style>*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}html,body{margin:0;min-height:100%}html{color-scheme:light}body{color:CanvasText;background:Canvas}button,input,select,textarea{font:inherit}img,video{max-width:100%}[data-fw-selected],[data-fw-marked]{outline:2px solid #f97316!important;outline-offset:2px}[data-fw-marked]{outline-style:dashed!important}div[data-fw-poster]{outline:1px dashed color-mix(in srgb, currentColor 40%, transparent);outline-offset:-1px}[data-fw-poster=script]{pointer-events:auto!important}html[data-fw-dragging] [data-fw-poster]{pointer-events:none!important}[data-fw-selected]>[data-fw-poster=script],[data-fw-marked]>[data-fw-poster=script]{outline:2px solid #f97316;outline-offset:2px}[data-fw-marked]>[data-fw-poster=script]{outline-style:dashed}[data-fw-reveal]{animation:fwReveal .5s ease-in-out 4 alternate}@keyframes fwReveal{from{outline-offset:2px}to{outline-offset:10px}}@media (prefers-reduced-motion:reduce){[data-fw-reveal]{animation:none;outline-offset:6px}}[data-fw-id]:hover{cursor:default}[data-fw-text][contenteditable=true]{outline:1px dashed #f97316;min-width:1em;display:inline-block}a{color:inherit}a[data-fw-href]{text-decoration:underline}a,button{cursor:default}input,textarea,select{max-width:100%}html[data-theme=dark] [data-fw-theme-only=light],html[data-theme=light] [data-fw-theme-only=dark],html:not([data-theme]) [data-fw-theme-only=light],body>[hidden]{display:none!important}</style></head><body></body></html>';
+    this.frame.srcdoc = '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: http: data: blob:; media-src https: http: blob:; style-src \'unsafe-inline\'; font-src data: http: https:; form-action \'none\'"><style>*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}html,body{margin:0;min-height:100%}html{color-scheme:light}body{color:CanvasText;background:Canvas}button,input,select,textarea{font:inherit}img,video{max-width:100%}[data-fw-selected],[data-fw-marked]{outline:2px solid var(--fw-editor-accent,#36d3f5)!important;outline-offset:2px}[data-fw-marked]{outline-style:dashed!important}div[data-fw-poster]{outline:1px dashed color-mix(in srgb, currentColor 40%, transparent);outline-offset:-1px}[data-fw-poster=script]{pointer-events:auto!important}html[data-fw-dragging] [data-fw-poster]{pointer-events:none!important}[data-fw-selected]>[data-fw-poster=script],[data-fw-marked]>[data-fw-poster=script]{outline:2px solid var(--fw-editor-accent,#36d3f5);outline-offset:2px}[data-fw-marked]>[data-fw-poster=script]{outline-style:dashed}[data-fw-reveal]{animation:fwReveal .5s ease-in-out 4 alternate}@keyframes fwReveal{from{outline-offset:2px}to{outline-offset:10px}}@media (prefers-reduced-motion:reduce){[data-fw-reveal]{animation:none;outline-offset:6px}}[data-fw-id]:hover{cursor:default}[data-fw-text][contenteditable=true]{outline:1px dashed var(--fw-editor-accent,#36d3f5);min-width:1em;display:inline-block}a{color:inherit}a[data-fw-href]{text-decoration:underline}a,button{cursor:default}input,textarea,select{max-width:100%}html[data-theme=dark] [data-fw-theme-only=light],html[data-theme=light] [data-fw-theme-only=dark],html:not([data-theme]) [data-fw-theme-only=light],body>[hidden]{display:none!important}</style></head><body></body></html>';
     new ResizeObserver(() => this.fit()).observe(stage);
   }
 
   async loaded(): Promise<void> { return this.ready; }
+
+  /* The frame cannot read the editor's custom properties, so its outlines take the editor's accent through one property set on its root. */
+  private paintAccent(): void {
+    if (!this.doc) return;
+    const root = document.documentElement;
+    const accent = root.style.getPropertyValue('--accent-color').trim() || getComputedStyle(root).getPropertyValue('--accent-color').trim();
+    const style = this.doc.documentElement.style;
+    if (accent && style.getPropertyValue('--fw-editor-accent') !== accent) style.setProperty('--fw-editor-accent', accent);
+  }
 
   reveal(id: string): void {
     const target = this.find(id);
@@ -252,6 +263,7 @@ export class Canvas {
     this.last = { site, page, selected, width, locale, scope };
     this.width = width;
     if (!this.doc) return;
+    this.paintAccent();
     if (this.doc.documentElement.lang !== locale) this.doc.documentElement.lang = locale;
     if (this.themeMode) { if (this.doc.documentElement.dataset.theme !== this.themeMode) this.doc.documentElement.dataset.theme = this.themeMode; }
     else if (this.doc.documentElement.hasAttribute('data-theme')) this.doc.documentElement.removeAttribute('data-theme');

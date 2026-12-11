@@ -1,5 +1,29 @@
 # Frontend context map
 
+## Board names follow a dragged board · v0.44.0 (2026-12-11)
+
+`features/boards.ts` `place()`: during a drag the board node itself carries `translate`, and its `getBoundingClientRect` already includes it, so the label's extra `drag.dx * k` offset is added only when the drag has no node (`!drag.node`). Before, the label moved twice as far as the board and snapped back on release (issue #59, item 1).
+
+## The canvas outlines take the editor's accent · v0.44.0 (2026-12-11)
+
+The frame's stylesheet (`ui/canvas.ts` srcdoc) and `features/hover-outline.ts` read `var(--fw-editor-accent,#36d3f5)` where they wrote `#f97316`. `Canvas.paintAccent()` copies the editor root's inline `--accent-color` (computed style only as a fallback, so no style recalculation on each render) onto the frame root as `--fw-editor-accent`: at frame load, at the start of every `render`, and on `nm:ui-settings-changed`. A site token of that exact name would be overwritten on the next token pass; none of the family's tokens use the `fw-` prefix.
+
+## Home header and the canvas width field at large sizes · v0.44.0 (2026-12-11)
+
+`ui/home.ts`: the brand's words are one `span.fw-home-brand-words` beside the mark, and `styles/shell.css` lets that box wrap (`min-height: 36px` instead of `height`, no `nowrap` or `overflow: hidden` on the row); "by nodemode.ai" itself stays `nowrap`, so it moves under FormWeb as one piece. `styles/app.css`: `.viewport-size` is `appearance: textfield` with its WebKit spin buttons `display: none` (they were `opacity: 0` but still took width) and `width: max(62px, calc(5ch + 2 * var(--space-2)))`.
+
+## Value lists for free Design fields · v0.44.0 (2026-12-11)
+
+`features/inspector/keywords.ts`: `KEYWORDS` maps a style key to its CSS keywords and common values; `installKeywords` runs once after `installControls`, for each text field in `styleFields` with a list. A field already upgraded by the controls kit has its input in `.fw-ctl-row`; any other gets the same kind of row (`.fw-kw-row`) at install, before first paint. The caret button (`.fw-kw`, `tabIndex -1`, the new `caret` icon) sits after the input with a negative margin over the input's right padding; Alt+Down on the input opens the same menu. The menu is `showContextMenu` with raw labels and `checked` on the current value; a pick sets `field.value` and dispatches `change`, so it goes through the field's own listener, `setStyle`, the brand restriction and `controlKit.track` like a typed value. `extra('font-family')` in `main.ts` puts the site's fonts (`readFonts`) first. `styles/keywords.css`.
+
+## Effect layers with Add buttons · v0.44.0 (2026-12-11)
+
+`features/inspector/effect-layers.ts`: `LAYERED` names three kinds, `functions` (filter, backdrop-filter, transform: `name(args)` in a row), `shadows` (box-shadow, text-shadow: comma layers, commas inside parentheses kept) and `transitions` (comma layers of property then the rest). `parseLayers` returns `[]` for empty or `none` and `null` for anything it cannot read (any `var()`, stray text), which shows no rows; + then appends to the text as it is. The + button goes at the end of the field label (after Reset, `styles/effect-layers.css`) and opens a raw-label menu. Rows are `keyed` by index under the field and patched (name text, value only when the row's input is not focused); a row's change or remove rebuilds the string with `joinLayers` and dispatches `change` on the field. `main.ts` calls `effectLayers.sync()` in `update` right after the style fields get their values. `features/inspector/effects.ts` adds Transform, Transition and Text shadow (all three were already in the engine's `safe_style` list).
+
+## The bottom toolbar · v0.44.0 (2026-12-11)
+
+`features/bottom-bar.ts`, `styles/bottom-bar.css`. One `div.fw-bottombar[role=toolbar]` appended to the stage panel, in its third grid row (`auto`, empty before), centred with `justify-self`. It is in flow, not an overlay: the first version sat absolutely over the stage and covered the bottom of the canvas, so clicks there hit the bar (window test `test_canvas.py::test_copy_styles_then_paste_styles...` failed on it). In flow, the stage ends above the bar and `Canvas.fit` (a ResizeObserver on the stage) refits the frame when the bar is shown or hidden. Effect layer rows: an emptied value removes its layer rather than writing `name()`. Buttons carry `data-cmd` only; the document's one delegated click handler runs them. `paint()` (one rAF after any click, keyup or pointerup, and on each state) writes `hidden`, `disabled` and `aria-pressed` only when they change; titles and aria-labels come from the command label and first key, again on a language change. `view.bottom-toolbar` (View menu, checked, `formweb.bottom-toolbar` in localStorage, on unless set to `0`) is in `META` and in `docs/AGENT_QUICKSTART.md`. New icons in `ui/icons.ts`: minus, caret, cursor, frame, pen, play, motion. "Transform", "Text shadow", "Bottom toolbar" and "Pick a value for {0} (Alt+Down)" are new keys with all 23 languages.
+
 ## The Home side panel names FormWeb, and About shows the version · v0.43.0 (2026-12-11)
 
 The Home side panel already had FormDeck's header (mark, name, "by nodemode.ai", the same measures in `styles/shell.css`); the name now reads FormWeb, as the family writes it, not "formweb". Preferences > About gets a FormWeb group with "Version {0}", filled from `/api/system`'s `version` (the engine's `config.VERSION`, the one version the release bump sets for the whole app); the line holds a no-break space until then, so nothing below it moves. "Version {0}" is a new key in every language (German, French, Danish and Swedish write it the English way).

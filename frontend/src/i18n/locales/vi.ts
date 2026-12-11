@@ -3227,4 +3227,8 @@ export default [
   "Kích thước tùy chỉnh (50 đến 200%)",
   "Kích thước thật",
   "Phiên bản {0}",
+  "Biến đổi",
+  "Bóng chữ",
+  "Thanh công cụ dưới cùng",
+  "Chọn một giá trị cho {0} (Alt+Xuống)",
 ] as readonly string[];

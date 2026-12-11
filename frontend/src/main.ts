@@ -50,6 +50,10 @@ import { installPageBackground, startChoices, startCommands } from './features/i
 import { installCanvasMenu } from './features/canvas-menu';
 import { installInspectorSearch, sectionId } from './features/inspector/search';
 import { installControls } from './features/inspector/controls';
+import { installKeywords } from './features/inspector/keywords';
+import { installEffectLayers } from './features/inspector/effect-layers';
+import { readFonts } from './features/inspector/context';
+import { installBottomBar } from './features/bottom-bar';
 import { installTry } from './features/try';
 import { installLibrary } from './features/library';
 import { convertSections, installConvert } from './features/convert';
@@ -1356,6 +1360,11 @@ const controlKit = installControls({
   changed: () => { value(designFieldsSelect, controlKit.defaultRaw() ? 'css' : 'controls'); designFieldsAll.disabled = !controlKit.own(); },
   trial: { live: (key, value) => tryKit.live(key, value), settled: key => tryKit.settled(key) }
 });
+installKeywords({
+  fields: styleFields, overlay,
+  extra: key => key === 'font-family' && lastState ? Object.values(readFonts(lastState)).map(font => /^[\w-]+$/.test(font.family) ? font.family : `'${font.family.replace(/'/g, '')}'`) : []
+});
+const effectLayers = installEffectLayers({ fields: styleFields, overlay });
 const settingsPane = dialogPane('settings');
 applyTheme();
 const themeSelect = select(pickerThemes().map(id => ({ id, name: THEMES[id]?.label ?? id })));
@@ -1713,6 +1722,7 @@ function update(next: EditorState): void {
     value(control, controlKit.shown(name, override[name] || ''));
     if (control instanceof HTMLInputElement) control.placeholder = node.styles[name] || 'Auto / inherit';
   });
+  effectLayers.sync();
   controlKit.sync();
   tryKit.sync();
   segmentFields.forEach((buttons, name) => {
@@ -2534,6 +2544,10 @@ registerCommands(wishlist.commands);
 registerCommands(pageBackground.commands);
 registerCommands(installCanvasMenu({ frame: canvas.frame, loaded: canvas.loaded(), overlay, ready, run, status, selected: () => selectedId, select: selectNode, selectionIds: selectedIds, topMost, selectNodes, pageRoot: () => currentPage().root, breakpoint: () => breakpoint, canDuplicate, copy: copySelection, cut: cutSelection, paste: pasteFromClipboard, duplicate: duplicateSelection, inspector: tab => { openDock('right'); setInspector(tab); }, field: (kind, key) => (kind === 'style' ? styleFields : attrsFields).get(key) }).commands);
 subscribe(() => wishlist.refresh());
+const bottomBar = installBottomBar({ panel: stagePanel, editing: () => !!lastState && !preview && !fullPreview.isOpen });
+registerCommands(bottomBar.commands);
+bottomBar.refresh();
+subscribe(() => bottomBar.refresh());
 const converter = installConvert({ overlay, selected: () => selectedId, select: selectNode, ready, notify: (message, undo) => notice.show(message, undo ? { action: { label: 'Undo', run: undo } } : {}), status, run, undo: () => command('history.undo') });
 registerCommands(converter.commands);
 const mayReplace = async (): Promise<boolean> => !(await unsavedWork()) || home.askReplace(state().site.name);

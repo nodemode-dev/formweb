@@ -3227,4 +3227,8 @@ export const KEYS: readonly string[] = [
   "Custom size (50 to 200%)",
   "Actual Size",
   "Version {0}",
+  "Transform",
+  "Text shadow",
+  "Bottom toolbar",
+  "Pick a value for {0} (Alt+Down)",
 ];

@@ -3227,4 +3227,8 @@ export default [
   "Özel boyut (%50 ile %200 arası)",
   "Gerçek boyut",
   "Sürüm {0}",
+  "Dönüşüm",
+  "Metin gölgesi",
+  "Alt araç çubuğu",
+  "{0} için bir değer seçin (Alt+Aşağı)",
 ] as readonly string[];

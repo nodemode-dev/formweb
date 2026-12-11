@@ -3227,4 +3227,8 @@ export default [
   "Egendefinert størrelse (50 til 200 %)",
   "Faktisk størrelse",
   "Versjon {0}",
+  "Transformasjon",
+  "Tekstskygge",
+  "Nederste verktøylinje",
+  "Velg en verdi for {0} (Alt+Ned)",
 ] as readonly string[];

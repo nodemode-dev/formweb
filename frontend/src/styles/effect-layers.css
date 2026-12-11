@@ -1,0 +1,12 @@
+.fw-fx-add { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 18px; min-height: 0; margin-left: auto; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.fw-reset:not([hidden]) + .fw-fx-add { margin-left: 0; }
+.fw-fx-add .icon, .fw-fx-add svg { width: 14px; height: 14px; }
+.fw-fx-add:hover { background: var(--bg-hover); color: var(--text-primary); }
+.fw-fx-list { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.fw-fx-list[hidden] { display: none; }
+.fw-fx-row { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 22px; align-items: center; gap: var(--space-2); min-width: 0; padding: 2px 2px 2px var(--space-2); border-radius: var(--radius-sm); background: var(--bg-hover); }
+.fw-fx-name { overflow: hidden; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
+.fw-fx-value { min-height: 24px; height: 24px; padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--fs-11); }
+.fw-fx-remove { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.fw-fx-remove .icon, .fw-fx-remove svg { width: 14px; height: 14px; }
+.fw-fx-remove:hover { background: var(--bg-hover); color: var(--text-primary); }

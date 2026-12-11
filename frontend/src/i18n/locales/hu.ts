@@ -3227,4 +3227,8 @@ export default [
   "Egyéni méret (50–200%)",
   "Tényleges méret",
   "Verzió: {0}",
+  "Átalakítás",
+  "Szövegárnyék",
+  "Alsó eszköztár",
+  "Érték választása ehhez: {0} (Alt+Le)",
 ] as readonly string[];

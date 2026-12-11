@@ -48,7 +48,8 @@ a { color: var(--accent-text); }
 .toolbar-spacer { flex: 1; }
 .toolbar-select { width: 104px; background: transparent; }
 .toolbar-label { color: var(--text-muted); }
-.viewport-size { width: 62px; text-align: center; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.viewport-size { width: max(62px, calc(5ch + 2 * var(--space-2))); -moz-appearance: textfield; appearance: textfield; text-align: center; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.viewport-size::-webkit-inner-spin-button, .viewport-size::-webkit-outer-spin-button { display: none; }
 .workspace { --rail-w: 48px; --left-w: 244px; --right-w: 290px; min-height: 0; display: grid; grid-template-columns: var(--rail-w) var(--left-w) minmax(0, 1fr) var(--right-w); }
 .sidebar { border-right: 1px solid var(--border-color); background: var(--bg-secondary); display: flex; flex-direction: column; min-height: 0; }
 .sidebar-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: var(--space-2); gap: var(--space); border-bottom: 1px solid var(--border-color); }

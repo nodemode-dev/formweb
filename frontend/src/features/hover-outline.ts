@@ -17,7 +17,7 @@ export interface HoverOutlineHost {
 const KEY = 'formweb.canvas.hover-outline';
 const ATTR = 'data-fw-hover';
 const IDLE = `html:not([data-fw-dragging]):not([data-fw-holding]) [${ATTR}]:not([data-fw-selected]):not([data-fw-marked]):not([data-fw-lifted]):not(body>*)`;
-const CANVAS_RULE = `${IDLE},${IDLE}>[data-fw-poster=script]{outline:1px solid #f97316b3!important;outline-offset:1px}`;
+const CANVAS_RULE = `${IDLE},${IDLE}>[data-fw-poster=script]{outline:1px solid color-mix(in srgb,var(--fw-editor-accent,#36d3f5) 70%,transparent)!important;outline-offset:1px}`;
 
 function remembered(): boolean {
   try { return localStorage.getItem(KEY) !== '0'; } catch { return true; }

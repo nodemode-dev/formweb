@@ -3227,4 +3227,8 @@ export default [
   "Ukuran khusus (50 sampai 200%)",
   "Ukuran sebenarnya",
   "Versi {0}",
+  "Transformasi",
+  "Bayangan teks",
+  "Bilah alat bawah",
+  "Pilih nilai untuk {0} (Alt+Bawah)",
 ] as readonly string[];
