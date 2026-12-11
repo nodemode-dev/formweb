@@ -181,7 +181,7 @@ export function installBoards(host: Host): { commands: CommandDef[]; refresh(): 
       return tag;
     }, (tag, item) => {
       text(tag.children[0] as HTMLElement, item.name);
-      const shift = drag && drag.id === item.id ? { x: drag.dx * k, y: drag.dy * k } : { x: 0, y: 0 };
+      const shift = drag && drag.id === item.id && !drag.node ? { x: drag.dx * k, y: drag.dy * k } : { x: 0, y: 0 };
       const translate = `${Math.round(item.x + shift.x)}px ${Math.round(item.y + shift.y - 20)}px`;
       if (tag.style.translate !== translate) tag.style.translate = translate;
     });
