@@ -119,14 +119,14 @@ One MCP server and one command line reach the same running document as the edito
 ./formweb run --list                              # list the engine commands
 ./formweb run node.update id=headline 'patch={"text":"Hello"}'   # edit the open site
 ./formweb agents sync --check                     # check the skill mirrors and agents/manifest.json for drift
-./formweb mcp                                     # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
+./formweb mcp                                     # MCP server on stdio for Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity
 ./formweb library list scroll                     # find library sections (also: insert, preset, starter)
 ./formweb library insert formcut-proxy-monitor tint=#ff9a3c   # insert one, re-cast, as one undo step
 ```
 
 Agents can also start a blank site, set native motion and variables, build and place page components, insert, re-cast and import library sections, import a whole static site from a zip, and send the site to FormPublisher, and copy and paste an element between pages, with 17 authoring tools, `copy_element` and `paste_element` among them (104 MCP tools in all), described in [docs/ADVANCED_SCHEMA.md](docs/ADVANCED_SCHEMA.md).
 
-`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo; Grok reads `.mcp.json` like Claude Code. In the editor's dock, Claude Code, Codex, Cursor, Antigravity and Grok each open in a tab with FormWeb's tools, and a program that is not on the computer yet has an Install button that runs its maker's installer in a tab, with the command shown. Start with the [agent quick start](docs/AGENT_QUICKSTART.md) and [`AGENTS.md`](AGENTS.md).
+`.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo; Grok Build reads `.mcp.json` like Claude Code. In the editor's dock, Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity each open in a tab with FormWeb's tools, Ollama opens on the model chosen in Preferences, the AI providers tab says which provider writes, and a program that is not on the computer yet has an Install button that runs its maker's installer in a tab, with the command shown. Start with the [agent quick start](docs/AGENT_QUICKSTART.md) and [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
@@ -136,6 +136,20 @@ Agents can also start a blank site, set native motion and variables, build and p
 - **Local data:** SQLite autosave and portable `.fweb` projects with history and assets; projects over 64 MiB save as a version 2 zip.
 - **Editing:** Edit > Copy, Cut and Paste element (`Mod+C`, `Mod+X`, `Mod+V`) move an element with its motion, code, variables, design tokens, CMS collections and pictures between pages and sites (and, through 15-minute clip links for large pictures and videos, between FormWeb installations on the same computer), Edit > Duplicate element (`Mod+D`, or `Shift+Mod+D` always) copies it in place, and agents do the same with `copy_element` and `paste_element`; code components can carry a light-theme poster.
 - **Tested:** backend tests in `backend/tests` and engine tests in `native/crates/*/tests`, run in CI.
+
+## AI providers, menus and the titlebar
+
+- **AI providers.** AI copy and Generate pages write with the provider chosen in Preferences > Plugins > AI providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own OpenAI-compatible service, or, as before, the family setting in FormVis. Keys stay in the system keychain (or FormWeb's encrypted key file where there is none) and go only to that provider.
+- **Menus and the titlebar.** On Linux and Windows FormWeb draws its own titlebar: icon, menus, the site's name, and minimise, maximise and close. On Linux, Preferences > Interface > Window can hand the titlebar back to the desktop. On macOS the menus live only in the system menu bar.
+
+## Android
+
+FormWeb for Android is the same window and the same engine: the engine's Python runs inside the app (Chaquopy), the Rust document engine and FormSlot run as their own programs, and the window lays itself out for the device (the desktop layout on a large screen with a mouse, touch-sized on tablets, one column on phones). It needs Android 14 or newer on a 64-bit ARM device.
+
+- `.fweb` projects and `.fpub` packages open in FormWeb from a file manager or another app's Share; downloads and exports are saved where you choose.
+- Claude Code, Codex, OpenCode and Grok Build run in [Termux](https://termux.dev): the dock's Termux agents tab lists the ones Termux has, or the two setup steps (the "Run commands in Termux environment" permission and `allow-external-apps=true`).
+- Desktop only, and the app says so: terminal tabs, building code components (Node.js and TypeScript), `.fig` files compressed with Zstandard.
+- Build it with `setup/build_android`; see [android/README.md](android/README.md). Releases come from FormCompiler like the desktop builds.
 
 ## Download
 
