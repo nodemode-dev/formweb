@@ -6,7 +6,7 @@ import { ChatPane, glyph, type Glyph } from './features/chat-pane';
 import { element, text } from './ui/dom';
 import { onAndroid } from './ui/android';
 import { termuxTab } from './dock-termux';
-import { providersTab } from './dock-providers';
+import { ollamaTab, providersTab } from './dock-providers';
 import './styles/dock-tokens.css';
 
 export const DOCK_KEY = 'formweb.dock';
@@ -158,6 +158,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
   };
 
   const providers = providersTab(deps.openSettings);
+  const ollama = ollamaTab(deps.openSettings);
   const termux = termuxTab();
   const sessionsTab: DockAppTab = {
     id: 'sessions',
@@ -243,7 +244,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     passKey: isChord,
     isDockChord: () => false,
     chordLabel: () => deps.chordLabel(),
-    tabs: () => (onAndroid() ? { builtin: [], own: [termux, providers] } : { builtin, own: builtin.length ? [sessionsTab, providers] : [providers] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [termux, providers, ollama] } : { builtin, own: builtin.length ? [sessionsTab, providers] : [providers] }),
     classes: { iconButton: 'fw-dock-ibtn', button: 'fw-dock-btn', primaryButton: 'primary', input: 'fw-dock-input', select: '', note: 'fw-dock-note' },
     t: (_key, english) => english,
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },

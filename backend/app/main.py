@@ -581,6 +581,22 @@ async def ai_provider_key(body: ProviderKeyBody):
     return providers.view(studio.store)
 
 
+@app.get('/api/ai/ollama')
+async def ai_ollama():
+    """The Ollama entry found by its address (any address on Android): whether a server answers there and its models."""
+    from .llm import providers
+    studio.access.authorize('read')
+    data = providers.stored(studio.store)
+    entry = providers.find(data, 'ollama') or {}
+    base = entry.get('base_url', '')
+    try:
+        listed = await asyncio.to_thread(providers.models, entry) if base else []
+        answers = True
+    except providers.ProviderError:
+        listed, answers = [], False
+    return {'address': base, 'answers': answers, 'models': [m['id'] for m in listed][:50], 'model': entry.get('model', ''), 'active': data['active'] == 'ollama'}
+
+
 @app.get('/api/ai/providers/models')
 async def ai_provider_models(id: str):
     from .llm import providers
