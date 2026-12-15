@@ -70,7 +70,7 @@ export function providerRows(): HTMLElement[] {
   const store = async (mutate: (list: Provider[]) => Provider[], nextActive = current): Promise<void> => {
     if (!view) return;
     try {
-      take(await request<View>('/api/ai/providers', { providers: { active: nextActive, list: mutate(view.providers.list.map(item => ({ ...item }))) } }, 'PUT'));
+      take(await request<View>('/api/ai/providers', { providers: { active: nextActive, list: mutate(view.providers.list.map(item => ({ ...item }))) } }));
       say('');
     } catch (error) { say(error instanceof Error ? error.message : String(error)); paint(); }
   };

@@ -551,7 +551,7 @@ async def ai_providers():
     return providers.view(studio.store)
 
 
-@app.put('/api/ai/providers')
+@app.post('/api/ai/providers')
 async def ai_providers_set(body: ProvidersBody):
     from .llm import providers
     _provider_window()
