@@ -41,23 +41,30 @@ def _send(proc: subprocess.Popen, message: dict) -> None:
     proc.stdin.flush()
 
 
+def _read(proc: subprocess.Popen, waiting: dict) -> None:
+    """The one reader of FormSlot's output: each answer goes to the call whose JSON-RPC id it carries, so a late answer
+    never lands on another call."""
+    for line in proc.stdout:
+        try:
+            got = json.loads(line)
+        except ValueError:
+            continue
+        slot = waiting.get(got.get('id')) if isinstance(got, dict) else None
+        if slot is not None:
+            slot['answer'] = got
+            slot['ready'].set()
+    for slot in list(waiting.values()):
+        slot['ready'].set()
+
+
 def _answer(proc: subprocess.Popen, mid: int) -> dict:
-    box: dict = {}
-
-    def read() -> None:
-        for line in proc.stdout:
-            try:
-                got = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(got, dict) and got.get('id') == mid:
-                box['answer'] = got
-                return
-
-    reader = threading.Thread(target=read, daemon=True)
-    reader.start()
-    reader.join(WAIT)
-    answer = box.get('answer')
+    waiting = _held['waiting']
+    slot = waiting[mid]
+    try:
+        slot['ready'].wait(WAIT)
+    finally:
+        waiting.pop(mid, None)
+    answer = slot.get('answer')
     if answer is None:
         raise FormSlotError('FormSlot gave no answer')
     if 'error' in answer:
@@ -73,7 +80,9 @@ def _process() -> subprocess.Popen:
     if not path:
         raise FormSlotError('FormSlot is not in this build')
     proc = subprocess.Popen([path, 'mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
-    _held.update(proc=proc, next=1)
+    waiting: dict = {0: {'ready': threading.Event()}}
+    _held.update(proc=proc, next=1, waiting=waiting)
+    threading.Thread(target=_read, args=(proc, waiting), daemon=True, name='formslot-reader').start()
     _send(proc, {'jsonrpc': '2.0', 'id': 0, 'method': 'initialize', 'params': {'protocolVersion': PROTOCOL, 'capabilities': {}, 'clientInfo': {'name': 'formweb', 'version': VERSION}}})
     _held['server'] = _answer(proc, 0).get('serverInfo')
     _send(proc, {'jsonrpc': '2.0', 'method': 'notifications/initialized'})
@@ -85,6 +94,7 @@ def _call(method: str, params: dict) -> dict:
         proc = _process()
         mid = _held['next']
         _held['next'] = mid + 1
+        _held['waiting'][mid] = {'ready': threading.Event()}
         _send(proc, {'jsonrpc': '2.0', 'id': mid, 'method': method, 'params': params})
         return _answer(proc, mid)
 
