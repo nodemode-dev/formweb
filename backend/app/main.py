@@ -23,6 +23,7 @@ from .clips import router as clips_router
 from .commands_mirror import router as commands_router
 from .config import AUTH_TOKEN, DATA_DIR, FRONTEND_DIST, MAX_DOCUMENT_BYTES, MAX_FORM_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_PROJECT_FILE_BYTES, MAX_SITE_ARCHIVE_BYTES, MAX_VIDEO_BYTES, ORIGINS, PORT, VERSION
 from .engine import EngineError
+from .android_files import router as android_router
 from .formslot import router as formslot_router
 from .fpub import is_fpub, read_fpub
 from .fragment_routes import MAX_PASTE_BYTES, router as fragment_router
@@ -170,6 +171,7 @@ app.include_router(fragment_router)
 app.include_router(clips_router)
 app.include_router(notices_router)
 app.include_router(formslot_router)
+app.include_router(android_router)
 
 
 @app.get('/api/terminal/status')

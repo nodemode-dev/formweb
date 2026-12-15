@@ -14,6 +14,7 @@ src-tauri/binaries/*
 backend/build/
 backend/dist-engine/
 backend/data/
+release-dist/
 .env
 .env.*
 !.env.example

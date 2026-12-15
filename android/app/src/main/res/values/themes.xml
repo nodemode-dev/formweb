@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formweb_background">#000000</color>
+
+    <style name="Theme.Formweb" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formweb_background</item>
+        <item name="android:statusBarColor">@color/formweb_background</item>
+        <item name="android:navigationBarColor">@color/formweb_background</item>
+        <item name="colorPrimary">@color/formweb_background</item>
+        <item name="colorAccent">#36D3F5</item>
+    </style>
+</resources>
