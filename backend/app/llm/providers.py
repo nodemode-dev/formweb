@@ -132,12 +132,20 @@ def _private_write(path, data: bytes) -> None:
     os.replace(part, path)
 
 
+_held_key: list[bytes] = []
+
+
+def hold_key(secret: bytes) -> None:
+    """The Android shell's secret, handed over in-process so it never reaches the environment of a child process."""
+    if len(secret) == 32:
+        _held_key[:] = [secret]
+
+
 def _vault_key() -> bytes:
     """The encrypted file's key: on Android the shell's secret, kept wrapped by an Android Keystore key; elsewhere a random
     key in a private file beside it, used only where the system has no keychain."""
-    given = os.environ.get('FORMWEB_SECRETS_KEY', '')
-    if given:
-        return bytes.fromhex(given)
+    if _held_key:
+        return _held_key[0]
     _, path = _vault_paths()
     try:
         held = path.read_bytes()

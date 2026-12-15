@@ -45,7 +45,8 @@ def start(home: str, native: str = '', secret: str = '') -> str:
     port = _free_port()
     data = _environment(home, native, port)
     if secret:
-        os.environ['FORMWEB_SECRETS_KEY'] = secret
+        from app.llm import providers
+        providers.hold_key(bytes.fromhex(secret))
 
     import uvicorn
 
