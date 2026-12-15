@@ -335,6 +335,19 @@ a.fw-home-action { text-decoration: none; }
 .fw-resize[data-dir="SouthWest"] { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
 .fw-resize[data-dir="NorthWest"] { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
 .fw-resize[data-dir="SouthEast"] { bottom: 0; right: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+:root.fw-form-tablet, :root.fw-form-phone { --ctl-sm: 28px; --ctl-md: 36px; --ctl: 40px; --ctl-lg: 44px; }
+:root.fw-form-tablet #app, :root.fw-form-phone #app { grid-template-rows: 48px 48px minmax(0, 1fr) 32px; }
+:root.fw-form-tablet #app.fw-top2, :root.fw-form-phone #app.fw-top2 { grid-template-rows: 96px 48px minmax(0, 1fr) 32px; }
+:root.fw-form-tablet .fw-top2 .topbar, :root.fw-form-phone .fw-top2 .topbar { grid-template-rows: 48px 48px; }
+:root.fw-form-tablet .fw-menu-btn, :root.fw-form-phone .fw-menu-btn { min-height: var(--ctl-md); padding: 0 var(--space-3); }
+:root.fw-android .fw-menubar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; }
+:root.fw-android .fw-menubar > .fw-menu-btn { flex: none; }
+:root.fw-form-phone #app { min-width: 0; }
+:root.fw-form-phone .workspace { position: relative; --left-w: 0px; --right-w: 48px; }
+:root.fw-form-phone .workspace[data-left="open"] > .sidebar { position: absolute; grid-area: 1 / 1 / -1 / -1; top: 0; bottom: 0; left: var(--rail-w); width: min(300px, calc(100% - var(--rail-w) - 48px)); z-index: var(--z-overlay); }
+:root.fw-form-phone .workspace[data-right="open"] > .inspector { position: absolute; grid-area: 1 / 1 / -1 / -1; top: 0; bottom: 0; right: 0; width: min(320px, calc(100% - var(--rail-w))); z-index: var(--z-overlay); }
+.fw-termux-steps { margin: 0; padding-left: var(--space-4); font-size: var(--fs-12); color: var(--text-secondary); }
+.fw-termux-steps[hidden] { display: none; }
 .fw-top2 .fw-menu-btn { padding: 0 6px; }
 .fw-top2 .fw-menu-btn.fw-menu-more { padding: 0; }
 @media (max-width: 1180px) {

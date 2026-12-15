@@ -72,7 +72,7 @@ export function watchFit(app: HTMLElement, topbar: HTMLElement, inspector: HTMLE
     const room = topbar.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
     const two = topbar.clientWidth < TWO_ROWS_BELOW;
     if (app.classList.contains('fw-top2') !== two) app.classList.toggle('fw-top2', two);
-    if (document.documentElement.classList.contains('has-native-menus')) { menus.fold(0); return; }
+    if (document.documentElement.classList.contains('has-native-menus') || document.documentElement.classList.contains('fw-android')) { menus.fold(0); return; }
     const gap = px(style.columnGap);
     const controls = topbar.querySelector<HTMLElement>('.fw-winctl')?.getBoundingClientRect().width ?? 0;
     const free = (two ? room - brand.getBoundingClientRect().width - gap : room - brand.getBoundingClientRect().width - natural(tools) - natural(actions) - gap * 4) - (controls ? controls + gap : 0);

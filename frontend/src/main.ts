@@ -7,7 +7,8 @@ import { DEFAULT_THEME, THEMES, applyTheme, pickerThemes, readChoice, setTheme }
 import { BRAND_MARK, CommandSearch, Menubar, exposeToAgents, registerCommands, runCommand, setRunner } from './ui/shell';
 import { commands as commandRegistry } from './commands/registry';
 import { NativeMenus, wantsNativeMenus } from './ui/native-menu';
-import { desktopTitlebarRow, linuxDesktop, setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
+import { startAndroid } from './ui/android';
+import { desktopTitlebarRow, linuxDesktop,setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
 import { startCatalogue } from './commands/catalogue';
@@ -2644,9 +2645,11 @@ void run(async () => {
   dock.mount(workspace);
   dockHost.syncButtons();
   status('Ready. Select an element, or open Insert to add content.');
-  watchOpenedFiles(file => run(async () => {
+  const openFile = (file: Blob): Promise<void> => run(async () => {
     if (!(await mayReplace())) return;
     await loadProjectFile(file);
     status('Project opened.');
-  }));
+  });
+  watchOpenedFiles(openFile);
+  startAndroid(openFile, (message, error) => status(message, error));
 }).finally(() => { dock.mount(workspace); revealApp(); });

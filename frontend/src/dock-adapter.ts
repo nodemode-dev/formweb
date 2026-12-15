@@ -4,6 +4,9 @@ import { dockIcon } from './dock/icons';
 import { ApiError, apiBase, onApproval, request, terminalTicket } from './api';
 import { ChatPane, glyph, type Glyph } from './features/chat-pane';
 import { element, text } from './ui/dom';
+import { onAndroid } from './ui/android';
+import { termuxTab } from './dock-termux';
+import { providersTab } from './dock-providers';
 import './styles/dock-tokens.css';
 
 export const DOCK_KEY = 'formweb.dock';
@@ -68,7 +71,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
   const sessions = new Map<string, Session>();
   const watchers = new Set<() => void>();
   const titleButtons = new Map<string, HTMLButtonElement>();
-  let builtin: Array<DockKind | Fourth> = ['chat','shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+  let builtin: Array<DockKind | Fourth> = onAndroid() ? [] : ['chat', 'shell','claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
   let preset = '';
 
   const told = (): void => { for (const watcher of watchers) watcher(); };
@@ -154,6 +157,8 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     preset = '';
   };
 
+  const providers = providersTab(deps.openSettings);
+  const termux = termuxTab();
   const sessionsTab: DockAppTab = {
     id: 'sessions',
     label: 'Sessions',
@@ -238,7 +243,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     passKey: isChord,
     isDockChord: () => false,
     chordLabel: () => deps.chordLabel(),
-    tabs: () => ({ builtin, own: builtin.length ? [sessionsTab] : [] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [termux, providers] } : { builtin, own: builtin.length ? [sessionsTab, providers] : [providers] }),
     classes: { iconButton: 'fw-dock-ibtn', button: 'fw-dock-btn', primaryButton: 'primary', input: 'fw-dock-input', select: '', note: 'fw-dock-note' },
     t: (_key, english) => english,
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
@@ -272,6 +277,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     },
     install: async (kind, o) => record(await request<Row>('/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async (): Promise<DockAgentStatus<Fourth> | null> => {
+      if (onAndroid()) return null;
       const status = await request<Partial<Record<Exclude<Kind, 'shell'>, Program>> & { tabs?: string[] }>('/api/agents/status');
       if (Array.isArray(status.tabs)) {
         const allowed = builtin.filter((kind) => status.tabs?.includes(kind));
