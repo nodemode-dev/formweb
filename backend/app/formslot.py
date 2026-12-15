@@ -22,6 +22,7 @@ PROTOCOL = '2025-11-25'
 WAIT = 60.0
 router = APIRouter()
 _lock = threading.Lock()
+_writing = threading.Lock()
 _held: dict = {}
 
 
@@ -37,8 +38,9 @@ def program() -> str | None:
 
 
 def _send(proc: subprocess.Popen, message: dict) -> None:
-    proc.stdin.write(json.dumps(message) + '\n')
-    proc.stdin.flush()
+    with _writing:
+        proc.stdin.write(json.dumps(message) + '\n')
+        proc.stdin.flush()
 
 
 def _read(proc: subprocess.Popen, waiting: dict) -> None:
@@ -49,7 +51,16 @@ def _read(proc: subprocess.Popen, waiting: dict) -> None:
             got = json.loads(line)
         except ValueError:
             continue
-        slot = waiting.get(got.get('id')) if isinstance(got, dict) else None
+        if not isinstance(got, dict):
+            continue
+        if 'method' in got:
+            if got.get('method') == 'ping' and 'id' in got:
+                try:
+                    _send(proc, {'jsonrpc': '2.0', 'id': got['id'], 'result': {}})
+                except (OSError, ValueError):
+                    pass
+            continue
+        slot = waiting.get(got.get('id'))
         if slot is not None:
             slot['answer'] = got
             slot['ready'].set()
@@ -83,9 +94,13 @@ def _process() -> subprocess.Popen:
     waiting: dict = {0: {'ready': threading.Event()}}
     _held.update(proc=proc, next=1, waiting=waiting)
     threading.Thread(target=_read, args=(proc, waiting), daemon=True, name='formslot-reader').start()
-    _send(proc, {'jsonrpc': '2.0', 'id': 0, 'method': 'initialize', 'params': {'protocolVersion': PROTOCOL, 'capabilities': {}, 'clientInfo': {'name': 'formweb', 'version': VERSION}}})
-    _held['server'] = _answer(proc, 0).get('serverInfo')
-    _send(proc, {'jsonrpc': '2.0', 'method': 'notifications/initialized'})
+    try:
+        _send(proc, {'jsonrpc': '2.0', 'id': 0, 'method': 'initialize', 'params': {'protocolVersion': PROTOCOL, 'capabilities': {}, 'clientInfo': {'name': 'formweb', 'version': VERSION}}})
+        _held['server'] = _answer(proc, 0).get('serverInfo')
+        _send(proc, {'jsonrpc': '2.0', 'method': 'notifications/initialized'})
+    except (FormSlotError, OSError, ValueError):
+        stop()
+        raise
     return proc
 
 
@@ -115,6 +130,7 @@ def call(name: str, args: dict) -> dict:
 
 def stop() -> None:
     proc = _held.pop('proc', None)
+    _held.clear()
     if proc is not None and proc.poll() is None:
         proc.terminate()
 
