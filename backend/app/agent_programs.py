@@ -52,28 +52,29 @@ def signed_in(kind):
     return None
 
 
-def _ollama():
+def ollama_setting():
+    """The Ollama provider entry; read on the event loop, where the settings store lives, and passed to the workers."""
     from .llm import providers
     from .service import studio
     return providers.find(providers.stored(studio.store), 'ollama') or {}
 
 
-def status(fresh=False):
+def status(fresh=False, ollama=None):
     from .llm import providers
     answers = {}
     for kind, spec in PROGRAMS.items():
         found = claude_code.located(kind, fresh)
         runs = found.state == 'runs'
         answers[kind] = {**agent_lookup.answer(found), 'said': claude_code.said(found), 'install': '' if runs else spec['install'], 'signedIn': signed_in(kind) if runs else None, 'title': spec['title'], 'label': spec['title']}
-    server = _ollama()
+    server = ollama or {}
     if not answers['ollama']['installed'] and server.get('base_url') and providers.answers(server):
         answers['ollama']['server'] = server['base_url']
         answers['ollama']['note'] = f"An Ollama server answers at {server['base_url']}; choose Ollama in Preferences, AI providers to write with its models."
     return answers
 
 
-def ollama_argv(path):
-    model = str(_ollama().get('model') or '')
+def ollama_argv(path, ollama=None):
+    model = str((ollama or {}).get('model') or '')
     if not model:
         try:
             listed = subprocess.run([path, 'list'], capture_output=True, text=True, timeout=15, stdin=subprocess.DEVNULL)
@@ -200,7 +201,7 @@ def codex_args(bare=False):
     return ['-c', f'{entry}.url="{claude_code.mcp_url()}"', '-c', f'{entry}.env_http_headers={{"{header}"="{TOKEN_ENV}"}}']
 
 
-def launch(kind):
+def launch(kind, ollama=None):
     spec = PROGRAMS[kind]
     found = claude_code.usable(kind)
     if found.state != 'runs':
@@ -213,7 +214,7 @@ def launch(kind):
     elif kind == 'cursor':
         cursor_config(folder)
     elif kind == 'ollama':
-        argv = ollama_argv(path)
+        argv = ollama_argv(path, ollama)
     token = claude_code.issue_env(spec['title'])
     if kind in FOLDER_KINDS:
         try:

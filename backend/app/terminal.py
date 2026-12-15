@@ -268,7 +268,7 @@ async def open_session(body: Open):
             raise
         env, cwd = claude_code.child_env(path=program), claude_code.workdir()
     elif body.kind in agent_programs.PROGRAMS:
-        argv, env, cwd, token = await asyncio.to_thread(agent_programs.launch, body.kind)
+        argv, env, cwd, token = await asyncio.to_thread(agent_programs.launch, body.kind, agent_programs.ollama_setting() if body.kind == 'ollama' else None)
     try:
         session = Session(body.cols, body.rows, body.kind, types[body.kind], argv, env, cwd, True)
     except Exception as error:

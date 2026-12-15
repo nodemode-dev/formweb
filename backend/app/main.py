@@ -314,7 +314,7 @@ async def agent_status(fresh: bool = False):
     from .terminal import status
     studio.access.authorize('read')
     offered = 'manage' in studio.access.status()['permissions'] and status()['supported']
-    programs = await asyncio.to_thread(agent_programs.status, fresh) if offered else {}
+    programs = await asyncio.to_thread(agent_programs.status, fresh, agent_programs.ollama_setting()) if offered else {}
     return {**programs, 'tabs': ['shell', 'claude', 'chat', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'] if offered else [], 'contract': DOCK_CONTRACT}
 
 
