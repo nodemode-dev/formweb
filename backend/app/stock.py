@@ -18,12 +18,13 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 
+from . import formportal_paths
 from .assets import ingest, ingest_svg, own_asset
 from .engine import EngineError
 
 ICONS = Path(__file__).resolve().parent / 'stock' / 'lucide.json'
 FORMLIT_URL = os.getenv('FORMWEB_FORMLIT_URL', 'http://127.0.0.1:8390').rstrip('/')
-FORMLIT_HINT = 'Start formlit on this computer (in the formlit folder: ./formlit backend), or set FORMWEB_FORMLIT_URL to where it runs.'
+FORMLIT_HINT = formportal_paths.start_hint('formlit', 'FORMWEB_FORMLIT_URL')
 
 
 @lru_cache(maxsize=1)

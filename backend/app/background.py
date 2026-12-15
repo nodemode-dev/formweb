@@ -16,13 +16,14 @@ import secrets
 import urllib.error
 import urllib.request
 
+from . import formportal_paths
 from .assets import ASSET_NAME, ASSET_REF, asset_path, ingest, own_asset, visible_assets
 from .engine import EngineError
 
 FORMVIS_URL = os.getenv('FORMWEB_FORMVIS_URL', 'http://127.0.0.1:8190').rstrip('/')
 METHODS = ('auto', 'ml', 'lite')
 MAX_MASK_BYTES = 12 * 1024 * 1024
-START_HINT = 'Start formvis on this computer (in the formvis folder: ./formvis backend), or set FORMWEB_FORMVIS_URL to where it runs.'
+START_HINT = formportal_paths.start_hint('formvis', 'FORMWEB_FORMVIS_URL')
 
 
 def _call(path: str, data: bytes | None = None, headers: dict | None = None, timeout: float = 4.0):
