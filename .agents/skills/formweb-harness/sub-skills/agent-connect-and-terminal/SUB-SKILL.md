@@ -22,6 +22,9 @@ Keep an agent and a person safe in one running editor: know what the person sele
 | Activity | `get_activity`, resource `formweb://activity` | `GET /api/substrate/activity` | Agent Connect "Activity" |
 | Selection | resource `formweb://selection` | none | canvas selection |
 | Terminal | none | none; only the window opens one | View > Terminal, `view.terminal` (Ctrl `); `terminal.new` |
+| Agent tabs | none | `GET /api/agents/status` (Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama) | the dock's buttons; `terminal.codex`, `terminal.opencode`, `terminal.grok`, `terminal.cursor`, `terminal.ollama`, `agents.install.[id]` |
+| AI providers | none | `GET /api/ai/status`; the setting itself is window only | the dock's AI providers tab, Preferences > Plugins > AI providers |
+| Android agents | none | none | the dock's Termux agents tab: Claude Code, Codex, OpenCode and Grok Build started in Termux |
 | Run one command | `apply_commands` | `./formweb run [command] key=value`, which calls the MCP endpoint as an outside agent | none |
 
 ## Preconditions
@@ -35,7 +38,7 @@ Agents is on; every MCP call fails with a 403 otherwise. An outside agent cannot
 3. If a call waits, it holds up to 100 seconds. Tell the person to watch Agent Connect and wait for the result. If it ends with "No one approved", the approval expired: ask them to be ready and retry once. If it ends with "The person denied", stop, do not rephrase the request to slip past the denial, and offer a non-destructive alternative.
 4. Never approve your own request. Decisions are the person's, or a reviewer's for releases (see sibling `branch-and-review`).
 5. For a client card, `GET /api/agents/clients` reports each file as missing, ready or changed. Writing that client's project file (`.mcp.json`, `.codex/config.toml` or `.cursor/mcp.json`) is done by the person from the card in Agent Connect; a request from outside the window is refused with "Only the FormWeb window can do this." Ask for the one card the person wants. In the installed desktop app the written entries name the running app's `http://127.0.0.1:PORT/mcp` instead of the `formweb` launcher; after the app changes port the card reads changed and the person writes it again.
-6. The terminal is a shell in the FormWeb folder that only the FormWeb window can open; an outside agent cannot, and should not look for another way in. It is for the person's own work; do not run commands that print tokens or provider secrets.
+6. The terminal is a shell in the FormWeb folder that only the FormWeb window can open; an outside agent cannot, and should not look for another way in. It is for the person's own work; do not run commands that print tokens or provider secrets. On Android there is no terminal tab: agents run in Termux, which needs the "Run commands in Termux environment" permission and `allow-external-apps=true` in `~/.termux/termux.properties`; the dock's Termux agents tab shows those two steps when either is missing.
 7. `./formweb run --list` lists engine commands. `./formweb run node.update id=headline 'patch={"text":"Hello"}'` applies one; values are parsed as JSON when possible. Add `--json` for machine output and `--revision N` to require a revision. The command line is an outside agent too: it calls the MCP endpoint, so Agents must be on and the approval settings apply. The change is one undo step, appears live and is attributed to the agent channel.
 8. After changes, read `formweb://activity` to confirm who did what and under which channel.
 
