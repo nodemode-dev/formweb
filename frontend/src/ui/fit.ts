@@ -74,7 +74,8 @@ export function watchFit(app: HTMLElement, topbar: HTMLElement, inspector: HTMLE
     if (app.classList.contains('fw-top2') !== two) app.classList.toggle('fw-top2', two);
     if (document.documentElement.classList.contains('has-native-menus')) { menus.fold(0); return; }
     const gap = px(style.columnGap);
-    const free = two ? room - brand.getBoundingClientRect().width - gap : room - brand.getBoundingClientRect().width - natural(tools) - natural(actions) - gap * 4;
+    const controls = topbar.querySelector<HTMLElement>('.fw-winctl')?.getBoundingClientRect().width ?? 0;
+    const free = (two ? room - brand.getBoundingClientRect().width - gap : room - brand.getBoundingClientRect().width - natural(tools) - natural(actions) - gap * 4) - (controls ? controls + gap : 0);
     menus.fold(foldCount(menubar, free));
   };
   const fitInspector = (): void => {

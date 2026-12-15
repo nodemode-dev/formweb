@@ -160,6 +160,7 @@
   --z-toast: 800;
   --z-tooltip: 900;
   --z-debug: 1000;
+  --z-window-edge: var(--z-tooltip);
   font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;

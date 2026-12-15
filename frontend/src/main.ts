@@ -6,7 +6,8 @@ import { icon, type Icon } from './ui/icons';
 import { DEFAULT_THEME, THEMES, applyTheme, pickerThemes, readChoice, setTheme } from './ui/themes';
 import { BRAND_MARK, CommandSearch, Menubar, exposeToAgents, registerCommands, runCommand, setRunner } from './ui/shell';
 import { commands as commandRegistry } from './commands/registry';
-import { NativeMenus, desktopMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './ui/native-menu';
+import { NativeMenus, wantsNativeMenus } from './ui/native-menu';
+import { desktopTitlebarRow, linuxDesktop, setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
 import { startCatalogue } from './commands/catalogue';
@@ -282,10 +283,13 @@ previewButton.setAttribute('aria-label', previewButton.title);
 const publishButton = button('Publish', 'arrow', undefined, 'primary');
 publishButton.dataset.cmd = 'file.publish';
 topActions.append(previewButton, refreshPreviewButton, publishButton);
-const topbarGap = element('div');
-topbar.append(brand, menubar.element, topbarGap, titleTools, topActions);
-if (document.documentElement.classList.contains('has-overlay-titlebar')) {
-  for (const part of [topbar, brand, topbarGap, titleTools, topActions]) part.setAttribute('data-tauri-drag-region', '');
+const topbarGap = element('div', 'fw-top-gap');
+topbarGap.append(windowTitle);
+const windowButtons = windowControls();
+topbar.append(brand, menubar.element, topbarGap, titleTools, topActions, windowButtons);
+if (document.documentElement.classList.contains('has-overlay-titlebar') || '__TAURI_INTERNALS__' in window) {
+  for (const part of [topbar, topbarGap, windowTitle, titleTools, topActions]) part.setAttribute('data-tauri-drag-region', '');
+  if (document.documentElement.classList.contains('has-overlay-titlebar')) brand.setAttribute('data-tauri-drag-region', '');
 }
 
 const toolbar = element('div', 'toolbar');
@@ -1568,7 +1572,7 @@ const tokenNote = element('p', 'micro', 'For a server launched with FORMWEB_AUTH
 const endpointNote = element('p', 'micro', `API endpoint: ${apiBase || 'same origin'} /api. The API and MCP use the same authoritative Rust document.`);
 prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(notice)), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
 useNotice(notice);
-prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
+prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), ...(linuxDesktop() ? [prefsGroup('Window', desktopTitlebarRow(), element('p', 'micro', "On: the desktop draws the window's titlebar and FormWeb's menus sit in the row under it."))] : []), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
 prefsAdd('Plugins', prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
 const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
 prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
@@ -2490,7 +2494,6 @@ registerCommands([
   { id: 'view.try-choices', label: 'Try choices before keeping them', menu: 'View', group: 2, run: () => { tryKit.setEnabled(!tryKit.enabled()); tryChoices.checked = tryKit.enabled(); status(tryKit.enabled() ? 'A clicked choice now shows on the page until you press Keep.' : 'Clicked choices are now written at once.'); }, checked: () => tryKit.enabled() },
   { id: 'view.audit-markers', label: 'Show audit markers', menu: 'View', group: 2, run: () => auditMarkers.set(!auditMarkers.enabled()), checked: () => auditMarkers.enabled(), enabled: ready },
   { id: 'view.search', label: 'Search commands', menu: 'View', keys: ['Mod+K'], global: true, group: 2, run: () => commandSearch.show() },
-  { id: 'view.menus-in-window', label: 'Menus in Window', menu: 'View', group: 2, enabled: desktopMac, checked: menusInWindow, run: () => { const on = !menusInWindow(); setMenusInWindow(on); status(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'); } },
   { id: 'window.layers', label: 'Pages and layers', menu: 'Window', run: () => toggleLeft('pages'), checked: () => activeSidebar === 'pages' && layout.state.left === 'open' },
   { id: 'window.insert', label: 'Insert', menu: 'Window', run: () => toggleLeft('insert'), checked: () => activeSidebar === 'insert' && layout.state.left === 'open' },
   { id: 'window.library', label: 'Library', menu: 'Window', run: () => toggleLeft('library'), checked: () => activeSidebar === 'library' && layout.state.left === 'open' },
@@ -2613,6 +2616,7 @@ const home = new HomeScreen(app, {
   preview: (id, opener) => demoPreview.show(id, opener)
 });
 subscribe(next => home.sync(next.site.id, next.site.name));
+subscribe(next => setWindowTitle(next.site.name));
 const brandButton = brand;
 brandButton.setAttribute('role', 'button');
 brandButton.tabIndex = 0;

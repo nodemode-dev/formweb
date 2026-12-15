@@ -34,6 +34,7 @@ mod start_times;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod text_edit;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -363,6 +364,8 @@ fn open_editor(handle: &tauri::AppHandle) {
         .inner_size(width, height)
         .min_inner_size(MIN_LOGICAL.0, MIN_LOGICAL.1)
         .center()
+        .decorations(titlebar::decorated(handle))
+        .initialization_script(format!("window.__FORMWEB_TITLEBAR = {:?};", if titlebar::decorated(handle) { "desktop" } else { "own" }))
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND);
     let origin = format!("http://127.0.0.1:{}", ENGINE_PORT.load(Ordering::SeqCst));
@@ -430,7 +433,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
+        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
         .setup(|app| {
             #[cfg(target_os = "linux")]
             desktop_entry::sync(app.handle(), &DESKTOP);
