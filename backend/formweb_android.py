@@ -39,11 +39,13 @@ def _environment(home: str, native: str, port: int) -> Path:
     return data
 
 
-def start(home: str, native: str = '') -> str:
+def start(home: str, native: str = '', secret: str = '') -> str:
     if _HELD.get('address'):
         return _HELD['address']
     port = _free_port()
     data = _environment(home, native, port)
+    if secret:
+        os.environ['FORMWEB_SECRETS_KEY'] = secret
 
     import uvicorn
 

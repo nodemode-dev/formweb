@@ -1,10 +1,11 @@
 """The language-model provider setting (the family's contract C2): nine presets and any number of custom OpenAI-compatible
-services, stored under `providers` in FormWeb's settings store, keys in the system keychain (or, where there is none, held
-for this run only). The writer (writer.py) talks to the active one; `formvis` as the active id keeps the family setting in
+services, stored under `providers` in FormWeb's settings store, keys in the system keychain (or, where there is none, in an
+encrypted file in the data folder, whose key on Android is held by the Android Keystore). The writer (writer.py) talks to the active one; `formvis` as the active id keeps the family setting in
 formvis, which is where FormWeb's AI copy came from before."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -108,9 +109,6 @@ def find(data: dict, pid: str | None = None) -> dict | None:
     return next((p for p in data['list'] if p['id'] == want), None)
 
 
-_memory: dict[str, str] = {}
-
-
 def _keyring():
     try:
         import keyring
@@ -121,6 +119,58 @@ def _keyring():
         return None
 
 
+def _vault_paths():
+    from ..config import DATA_DIR
+    return DATA_DIR / 'provider-keys.enc', DATA_DIR / 'provider-keys.key'
+
+
+def _private_write(path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + '.part')
+    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'wb') as out:
+        out.write(data)
+    os.replace(part, path)
+
+
+def _vault_key() -> bytes:
+    """The encrypted file's key: on Android the shell's secret, kept wrapped by an Android Keystore key; elsewhere a random
+    key in a private file beside it, used only where the system has no keychain."""
+    given = os.environ.get('FORMWEB_SECRETS_KEY', '')
+    if given:
+        return bytes.fromhex(given)
+    _, path = _vault_paths()
+    try:
+        held = path.read_bytes()
+        if len(held) == 32:
+            return held
+    except OSError:
+        pass
+    fresh = os.urandom(32)
+    _private_write(path, fresh)
+    return fresh
+
+
+def _vault_read() -> dict:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    path, _ = _vault_paths()
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return {}
+    try:
+        data = json.loads(AESGCM(_vault_key()).decrypt(raw[:12], raw[12:], b'formweb-provider-keys'))
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _vault_write(data: dict) -> None:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    path, _ = _vault_paths()
+    nonce = os.urandom(12)
+    _private_write(path, nonce + AESGCM(_vault_key()).encrypt(nonce, json.dumps(data).encode(), b'formweb-provider-keys'))
+
+
 def key_set(pid: str, key: str) -> str:
     if not PLAIN_ID.match(pid):
         raise ProviderError(f'{pid!r} is not a provider id.')
@@ -129,15 +179,17 @@ def key_set(pid: str, key: str) -> str:
         raise ProviderError('That does not look like a key.')
     ring = _keyring()
     if ring is None:
-        _memory[pid] = key
-        return 'session'
+        _vault_write({**_vault_read(), pid: key})
+        return 'file'
     ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
-    _memory.pop(pid, None)
     return 'keychain'
 
 
 def key_clear(pid: str) -> None:
-    _memory.pop(pid, None)
+    held = _vault_read()
+    if pid in held:
+        del held[pid]
+        _vault_write(held)
     ring = _keyring()
     if ring is not None:
         try:
@@ -146,23 +198,23 @@ def key_clear(pid: str) -> None:
             return
 
 
-def _key(pid: str) -> str | None:
-    if pid in _memory:
-        return _memory[pid]
+def _key(pid: str) -> tuple[str | None, str | None]:
     ring = _keyring()
     if ring is None:
-        return None
+        value = _vault_read().get(pid)
+        return (value, 'file') if isinstance(value, str) and value else (None, None)
     try:
-        return ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
+        value = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
     except Exception:
-        return None
+        value = None
+    return (value, 'keychain') if value else (None, None)
 
 
 def key_views(data: dict) -> list[dict]:
     out = []
     for p in data['list']:
-        key = _key(p['id'])
-        out.append({'id': p['id'], 'present': bool(key), 'last4': key[-4:] if key and len(key) >= 8 else None, 'kept': ('session' if p['id'] in _memory else 'keychain') if key else None})
+        key, kept = _key(p['id'])
+        out.append({'id': p['id'], 'present': bool(key), 'last4': key[-4:] if key and len(key) >= 8 else None, 'kept': kept})
     return out
 
 
@@ -170,7 +222,7 @@ def _request(p: dict, method: str, path: str, body: dict | None = None, timeout:
     base = p.get('base_url') or ''
     if not base or not _allowed(base, _local(p)):
         raise ProviderError(f"{p['name']} has no usable address; set it in Preferences, AI providers.")
-    key = _key(p['id'])
+    key, _ = _key(p['id'])
     if key and not base.startswith('https://') and not _loopback(base):
         raise ProviderError(f"FormWeb sends {p['name']}'s key only over https or to this device; change the address to https://.")
     headers = {'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'FormWeb'}

@@ -44,7 +44,7 @@ export function providerRows(): HTMLElement[] {
   actions.append(listModels, saveKey, clearKey, addCustom, remove);
   const note = element('p', 'micro', ' ');
   note.setAttribute('aria-live', 'polite');
-  const lead = element('p', 'micro', 'AI copy and Generate pages write with this provider. FormVis keeps the family setting (FormVis Preferences > Plugins); the others are set here, with keys kept in the system keychain and sent only to that provider.');
+  const lead = element('p', 'micro', 'AI copy and Generate pages write with this provider. FormVis keeps the family setting (FormVis Preferences > Plugins); the others are set here, with keys kept in the system keychain (or FormWeb\'s encrypted key file where there is none) and sent only to that provider.');
   const own = [name.row, base.row, model.row, key.row];
 
   const chosen = (): Provider | undefined => view?.providers.list.find(item => item.id === current);
@@ -64,7 +64,7 @@ export function providerRows(): HTMLElement[] {
     base.node.readOnly = item.kind === 'preset' && !view.presets.find(entry => entry.id === item.id)?.local;
     value(model.node, item.model);
     const held = view.keys.find(entry => entry.id === item.id);
-    key.node.placeholder = held?.present ? `Saved${held.last4 ? ` (ends ${held.last4})` : ''}${held.kept === 'session' ? ', for this run only' : ''}` : 'No key saved';
+    key.node.placeholder = held?.present ? `Saved${held.last4 ? ` (ends ${held.last4})` : ''}${held.kept === 'file' ? ', in FormWeb\'s encrypted key file' : ''}` : 'No key saved';
   };
   const take = (next: View): void => { view = next; if (!current) current = next.providers.active; paint(); };
   const store = async (mutate: (list: Provider[]) => Provider[], nextActive = current): Promise<void> => {
