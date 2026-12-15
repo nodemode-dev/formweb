@@ -196,6 +196,8 @@ a { color: var(--accent-text); }
 .fw-prefs-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .fw-prefs-confirm[hidden] { display: none; }
 .fw-prefs-confirm .micro { flex: 1 1 100%; }
+.fw-provider-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fw-provider-actions [hidden], .fw-prefs-group .field[hidden] { display: none; }
 .project-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); border-bottom: 1px solid var(--border-color); min-height: 60px; }
 .project-row small { display: block; margin-top: var(--space); color: var(--text-muted); }
 .audit-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border-color); line-height: 1.5; display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3); }

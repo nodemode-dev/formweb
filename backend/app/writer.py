@@ -45,15 +45,28 @@ PLAN_RULE = ('Reply with one JSON object only, no markdown fences, in this shape
              'testimonials must be marked as placeholders to replace.')
 
 
+def _provider() -> dict | None:
+    from .llm import providers
+    from .service import studio
+    return providers.find(providers.stored(studio.store))
+
+
 async def _chat(messages: list[dict]) -> str:
     """One model turn, off the event loop so the editor and other requests keep working while the model writes."""
     from .imagegen import _json
+    from .llm import providers
+    chosen = _provider()
+    if chosen:
+        try:
+            return (await asyncio.to_thread(providers.chat, chosen, messages)).strip()
+        except providers.ProviderError as error:
+            raise EngineError(str(error), 428 if not chosen.get('model') else 502) from error
     try:
         reply = await asyncio.to_thread(_json, '/api/llm/chat', {'messages': messages, 'tools': False}, timeout=200.0)
     except EngineError as error:
         message = str(error)
         if 'Set a language model first' in message:
-            raise EngineError('No language model is set in formvis yet: add one in formvis Preferences > Plugins (local Ollama or LM Studio, or a hosted service with your key).', 428) from error
+            raise EngineError('No language model is set in formvis yet: add one in formvis Preferences > Plugins, or choose a provider in FormWeb Preferences, AI providers (local Ollama or LM Studio, or a hosted service with your key).', 428) from error
         raise
     return (reply.get('content') or '').strip()
 
@@ -61,6 +74,14 @@ async def _chat(messages: list[dict]) -> str:
 async def status(studio) -> dict:
     studio.access.authorize('read')  # on the event loop: the access store is not shared across threads
     from .imagegen import _json
+    chosen = _provider()
+    if chosen:
+        if not chosen.get('model'):
+            return {'available': False, 'provider': chosen['id'], 'note': f'Choose a model for {chosen["name"]} in Preferences, AI providers.'}
+        host = re.sub(r'^https?://', '', chosen.get('base_url', '')).split('/')[0]
+        local = host.split(':')[0] in ('localhost', '127.0.0.1', '::1')
+        return {'available': True, 'provider': chosen['id'], 'model': chosen['model'], 'where': 'this device' if local else host,
+                'note': f'Writing with {chosen["model"]} from {chosen["name"]}, set in Preferences, AI providers.'}
     try:
         info = await asyncio.to_thread(_json, '/api/llm/status', timeout=3.0)
     except EngineError as error:

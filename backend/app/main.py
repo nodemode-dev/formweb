@@ -525,6 +525,71 @@ async def ai_status():
     return await writer.status(studio)
 
 
+class ProvidersBody(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    providers: dict[str, Any]
+
+
+class ProviderKeyBody(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    id: str = Field(min_length=1, max_length=48)
+    key: str = Field(default='', max_length=4096)
+
+
+def _provider_window():
+    studio.access.authorize('manage')
+    if not window_key.window.get():
+        raise EngineError(window_key.REFUSED, 403)
+
+
+@app.get('/api/ai/providers')
+async def ai_providers():
+    from .llm import providers
+    _provider_window()
+    return providers.view(studio.store)
+
+
+@app.put('/api/ai/providers')
+async def ai_providers_set(body: ProvidersBody):
+    from .llm import providers
+    _provider_window()
+    try:
+        providers.save(studio.store, body.providers)
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 422) from error
+    studio.access.record('ai.providers', {'active': providers.stored(studio.store)['active']})
+    return providers.view(studio.store)
+
+
+@app.post('/api/ai/providers/key')
+async def ai_provider_key(body: ProviderKeyBody):
+    from .llm import providers
+    _provider_window()
+    if not providers.find(providers.stored(studio.store), body.id):
+        raise EngineError('No such provider.', 404)
+    try:
+        if body.key:
+            await asyncio.to_thread(providers.key_set, body.id, body.key)
+        else:
+            await asyncio.to_thread(providers.key_clear, body.id)
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 422) from error
+    return providers.view(studio.store)
+
+
+@app.get('/api/ai/providers/models')
+async def ai_provider_models(id: str):
+    from .llm import providers
+    _provider_window()
+    chosen = providers.find(providers.stored(studio.store), id)
+    if chosen is None:
+        raise EngineError('No such provider.', 404)
+    try:
+        return {'models': await asyncio.to_thread(providers.models, chosen)}
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 502) from error
+
+
 @app.post('/api/ai/site/reference')
 async def ai_site_reference(request: Request):
     from . import writer

@@ -4,8 +4,8 @@ import { labelAttr, t, tn } from '../i18n';
 import '../styles/ai-writer.css';
 
 /**
- * AI copy (FW-070) in the Content inspector, and the prompt-to-site dialog (FW-069). Both go through the language model
- * set in formvis. Nothing the model writes is applied without a review: copy shows current and suggested text side by
+ * AI copy (FW-070) in the Content inspector, and the prompt-to-site dialog (FW-069). Both go through the provider chosen
+ * in Preferences, AI providers, or the language model set in formvis. Nothing the model writes is applied without a review: copy shows current and suggested text side by
  * side (the suggestion is editable) and changes the element only on Accept; a site shows its outline first and is
  * built only on Build pages. Both apply as one undo step.
  */
@@ -55,7 +55,7 @@ export class AiWriter {
     actions.append(discard, again, accept);
     this.review.append(element('span', 'fw-ai-label', 'Current'), this.current, element('span', 'fw-ai-label', 'Suggested (edit before accepting if you like)'), this.suggestion, actions);
     this.review.hidden = true;
-    this.element.append(element('p', 'micro', 'Uses the language model set in formvis. You review every suggestion; nothing changes until you accept.'), row, this.review);
+    this.element.append(element('p', 'micro', 'Uses the provider chosen in Preferences, AI providers (the family setting in FormVis unless you pick another). You review every suggestion; nothing changes until you accept.'), row, this.review);
     this.layout();
   }
 
