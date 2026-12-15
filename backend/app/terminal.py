@@ -20,13 +20,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import agent_lookup, agent_programs, claude_code, window_key
 from .access import actor, channel
-from .config import ORIGINS, PORT, ROOT
+from .config import ANDROID, ORIGINS, PORT, ROOT
 from .engine import EngineError
 
 router = APIRouter()
 SCROLLBACK = 64 * 1024
 MAX_SESSIONS = 4
-PASTE = ('\x1b[200~', '\x1b[201~')
+ANDROID_TABS = 'On Android, terminal tabs and agent programs run in Termux: open the dock\'s Termux agents tab.'
+PASTE =('\x1b[200~', '\x1b[201~')
 PRESETS = [
     {'id': 'shell', 'label': 'Shell', 'command': ''},
     {'id': 'claude', 'label': 'Claude Code', 'command': 'claude'},
@@ -212,7 +213,7 @@ def listing():
 
 
 def status():
-    return {'supported': os.name != 'nt' or _winpty_available(), 'sessions': len(SESSIONS), 'presets': PRESETS, 'cwd': str(ROOT)}
+    return {'supported': not ANDROID and (os.name != 'nt' or _winpty_available()), 'sessions': len(SESSIONS), 'presets': PRESETS, 'cwd': str(ROOT)}
 
 
 def _winpty_available():
@@ -244,6 +245,8 @@ async def sessions():
 async def open_session(body: Open):
     from .service import studio
     studio.access.authorize('manage')
+    if ANDROID:
+        raise EngineError(ANDROID_TABS, 409)
     types = {'shell': 'Shell', 'claude': 'Claude Code', **{kind: spec['title'] for kind, spec in agent_programs.PROGRAMS.items()}}
     prompt = (body.prompt or '').strip()
     if body.kind == 'claude' and not body.resume:
@@ -296,6 +299,8 @@ async def install(body: Install):
     looks again. A running install tab for the same program is returned instead of a second one."""
     from .service import studio
     studio.access.authorize('manage')
+    if ANDROID:
+        raise EngineError(ANDROID_TABS, 409)
     title = f"Install {agent_programs.PROGRAMS[body.kind]['title']}"
     running = next((item for item in SESSIONS.values() if item.kind == 'shell' and item.app and item.title == title and not item.closed), None)
     if running is not None:

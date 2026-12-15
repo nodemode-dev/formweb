@@ -4,7 +4,7 @@ import os
 import re
 import shutil
 
-from .config import ROOT
+from .config import ANDROID, ROOT
 from .engine import EngineError
 
 
@@ -36,6 +36,8 @@ async def build_component(request):
     body = json.dumps(forwarded, ensure_ascii=False, allow_nan=False).encode('utf-8')
     if len(body) > 1048576:
         raise EngineError('Component build request exceeds 1 MiB.', 413)
+    if ANDROID:
+        raise EngineError('Building code components needs Node.js and the TypeScript compiler, which run on the desktop only. Build the component in FormWeb on a computer; the built component works here.', 503)
     node = os.getenv('FORMWEB_NODE_BIN') or shutil.which('node')
     if not node or not (ROOT / 'frontend/node_modules/typescript/bin/tsc').is_file():
         raise EngineError('Code components require Node and the pinned frontend compiler. Run ./formweb install.', 503)

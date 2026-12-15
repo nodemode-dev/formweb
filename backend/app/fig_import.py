@@ -202,7 +202,10 @@ def _decoders(definitions: list) -> dict:
 
 def _inflate(chunk: bytes) -> bytes:
     if chunk[:4] == ZSTD:
-        import zstandard
+        try:
+            import zstandard
+        except ImportError as error:
+            raise EngineError('This .fig file is compressed with Zstandard, which FormWeb for Android cannot read. Import it in FormWeb on a computer, then open the saved .fweb here.', 422) from error
         try:
             with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(chunk)) as stream:
                 out = stream.read(MAX_CANVAS + 1)

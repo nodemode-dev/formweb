@@ -6,9 +6,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 FROZEN = bool(getattr(sys, 'frozen', False))
+ANDROID = os.getenv('FORMWEB_PLATFORM') == 'android'
 BUNDLE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2]))
-ROOT = Path(os.getenv('FORMWEB_HOME', str(Path.home() / 'FormWeb'))) if FROZEN else Path(__file__).resolve().parents[2]
-if FROZEN:
+ROOT = Path(os.getenv('FORMWEB_HOME', str(Path.home() / 'FormWeb'))) if FROZEN or ANDROID else Path(__file__).resolve().parents[2]
+if FROZEN or ANDROID:
     ROOT.mkdir(parents=True, exist_ok=True)
 load_dotenv(ROOT / 'backend' / '.env')
 VERSION = '0.44.0'
@@ -17,7 +18,7 @@ CORE_NAME = 'formweb-core.exe' if os.name == 'nt' else 'formweb-core'
 CORE_BIN = Path(os.getenv('FORMWEB_CORE_BIN', str(BUNDLE / 'bin' / CORE_NAME if FROZEN else ROOT / 'native/target/release' / CORE_NAME)))
 DATA_DIR = Path(os.getenv('FORMWEB_DATA_DIR', str(ROOT / 'Data' if FROZEN else ROOT / 'backend/data'))).resolve()
 FRONTEND_DIST = Path(os.getenv('FORMWEB_FRONTEND_DIST', str(BUNDLE / 'frontend_dist' if FROZEN else ROOT / 'frontend/dist'))).resolve()
-NOTICES_PATH = BUNDLE / 'THIRD-PARTY-NOTICES.txt' if FROZEN else ROOT / 'THIRD-PARTY-NOTICES.txt'
+NOTICES_PATH = Path(os.getenv('FORMWEB_NOTICES', str(BUNDLE / 'THIRD-PARTY-NOTICES.txt' if FROZEN else ROOT / 'THIRD-PARTY-NOTICES.txt')))
 AUTH_TOKEN = os.getenv('FORMWEB_AUTH_TOKEN', '')
 DEV_PORTS = (5240, 5241)
 
