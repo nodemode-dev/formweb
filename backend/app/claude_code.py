@@ -23,7 +23,13 @@ ENTRY = 'formweb_tab'
 NOT_INSTALLED = 'notInstalled'
 INSTALL_LINE = agent_lookup.install('claude')
 KEEP_ENV = agent_lookup.KEEP_ENV
-OVERRIDES = {'claude': ('FORMWEB_CLAUDE_BIN', 'FORMWEB_CLAUDE'), 'codex': ('FORMWEB_CODEX_BIN',), 'cursor': ('FORMWEB_CURSOR_BIN',), 'antigravity': ('FORMWEB_ANTIGRAVITY_BIN',), 'grok': ('FORMWEB_GROK_BIN',)}
+OVERRIDES = {'claude': ('FORMWEB_CLAUDE_BIN', 'FORMWEB_CLAUDE'), 'codex': ('FORMWEB_CODEX_BIN',), 'cursor': ('FORMWEB_CURSOR_BIN',), 'antigravity': ('FORMWEB_ANTIGRAVITY_BIN',), 'grok': ('FORMWEB_GROK_BIN',),
+             'opencode': ('FORMWEB_OPENCODE_BIN',), 'ollama': ('FORMWEB_OLLAMA_BIN',)}
+agent_lookup.register('opencode', 'OpenCode', ('opencode',), setting='opencodeBin', install='curl -fsSL https://opencode.ai/install | bash',
+                      install_windows='npm install -g opencode-ai', home=('.opencode/bin',), windows=('home:.opencode/bin',))
+agent_lookup.register('ollama', 'Ollama', ('ollama',), setting='ollamaBin', install='curl -fsSL https://ollama.com/install.sh | sh',
+                      install_windows='irm https://ollama.com/install.ps1 | iex', windows=('local:Programs/Ollama',), mac_files=('Ollama.app/Contents/Resources/ollama',))
+agent_lookup.PROGRAMS['grok']['title'] = 'Grok Build'
 OTHERWISE = 'set {var} to its full path'
 NOTE = ('You are running inside FormWeb, a visual website builder. The editor is open next to you and shows every change live. '
         'Use the formweb MCP tools: call get_site first to see the current site, change it with apply_commands or edit_nodes, '

@@ -1,6 +1,6 @@
 """Live terminal: a loopback WebSocket bridged to a pseudo-terminal in the FormWeb folder.
 
-Only the editor window can use it: the routes and the socket need the window key (the socket may present a one-time ticket obtained with it), and the caller needs the manage role. Sessions the editor opens itself (POST /api/terminal/open: a shell, Claude Code, Codex, Cursor, Antigravity or Grok) work without the Agents
+Only the editor window can use it: the routes and the socket need the window key (the socket may present a one-time ticket obtained with it), and the caller needs the manage role. Sessions the editor opens itself (POST /api/terminal/open: a shell, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity or Ollama) work without the Agents
 switch; a socket that creates its own session still needs Agents on. Uses the standard library `pty` on macOS and Linux and
 `pywinpty` on Windows. A session outlives its socket so the editor can collapse the dock or reconnect and
 get the same shell back, with the last 64 KiB of output replayed.
@@ -225,7 +225,7 @@ def _winpty_available():
 
 class Open(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    kind: str = Field(default='shell', pattern='^(shell|claude|codex|cursor|antigravity|grok)$')
+    kind: str = Field(default='shell', pattern='^(shell|claude|codex|cursor|antigravity|grok|opencode|ollama)$')
     prompt: str | None = Field(default=None, max_length=20000)
     resume: str | None = Field(default=None, max_length=200)
     preset: str | None = Field(default=None, max_length=16)
@@ -244,7 +244,7 @@ async def sessions():
 async def open_session(body: Open):
     from .service import studio
     studio.access.authorize('manage')
-    types = {'shell': 'Shell', 'claude': 'Claude Code', 'codex': 'Codex', 'cursor': 'Cursor', 'antigravity': 'Antigravity', 'grok': 'Grok'}
+    types = {'shell': 'Shell', 'claude': 'Claude Code', **{kind: spec['title'] for kind, spec in agent_programs.PROGRAMS.items()}}
     prompt = (body.prompt or '').strip()
     if body.kind == 'claude' and not body.resume:
         live = next((item for item in SESSIONS.values() if item.kind == 'claude' and item.app), None)
@@ -264,7 +264,7 @@ async def open_session(body: Open):
             claude_code.revoke(token)
             raise
         env, cwd = claude_code.child_env(path=program), claude_code.workdir()
-    elif body.kind in ('codex', 'cursor', 'antigravity', 'grok'):
+    elif body.kind in agent_programs.PROGRAMS:
         argv, env, cwd, token = await asyncio.to_thread(agent_programs.launch, body.kind)
     try:
         session = Session(body.cols, body.rows, body.kind, types[body.kind], argv, env, cwd, True)
@@ -284,7 +284,7 @@ async def open_session(body: Open):
 
 class Install(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    kind: str = Field(pattern='^(claude|codex|cursor|antigravity|grok)$')
+    kind: str = Field(pattern='^(claude|codex|cursor|antigravity|grok|opencode|ollama)$')
     cols: int = Field(default=100, ge=20, le=500)
     rows: int = Field(default=24, ge=5, le=200)
 

@@ -29,7 +29,7 @@ import { FullPreview } from './features/full-preview';
 import { AgentConnect } from './features/agent-connect';
 import { Dock } from './dock/dock';
 import './dock/dock.css';
-import { formwebDock } from './dock-adapter';
+import { formwebDock, type Fourth } from './dock-adapter';
 import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './features/brand-kit';
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
 import { VariablesPanel } from './features/variables-panel';
@@ -441,7 +441,7 @@ const insertFlyout = installInsertFlyout({
   openAll: () => setSidebar('insert'),
   run
 });
-let agentDock: Dock<'antigravity' | 'grok'> | null = null;
+let agentDock: Dock<Fourth> | null = null;
 const dockHost = formwebDock({
   dock: () => agentDock,
   context: () => `Open page: ${pageId}. Selected element id: ${selectedId}.`,
@@ -2518,8 +2518,11 @@ registerCommands([
   { id: 'view.zoom-reset', label: 'Actual Size', menu: 'View', keys: ['Mod+0'], global: true, group: 4, run: () => void zoomReset() },
   { id: 'terminal.new', label: 'New terminal session', menu: 'View', group: 3, run: () => dockHost.launch('shell') },
   { id: 'terminal.codex', label: 'Codex', menu: 'View', group: 3, run: () => dockHost.launch('codex') },
+  { id: 'terminal.opencode', label: 'OpenCode', menu: 'View', group: 3, run: () => dockHost.launch('opencode') },
+  { id: 'terminal.grok', label: 'Grok Build', menu: 'View', group: 3, run: () => dockHost.launch('grok') },
   { id: 'terminal.cursor', label: 'Cursor agent', menu: 'View', group: 3, run: () => dockHost.launch('cursor') },
-  ...([['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const).map(([kind, label]) => ({ id: `agents.install.${kind}`, label, menu: 'View', group: 3, run: () => void agentDock?.install(kind) })),
+  { id: 'terminal.ollama', label: 'Ollama', menu: 'View', group: 3, run: () => dockHost.launch('ollama') },
+  ...([['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['opencode', 'Install OpenCode'], ['grok', 'Install Grok Build'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['ollama', 'Install Ollama']] as const).map(([kind, label]) => ({ id: `agents.install.${kind}`, label, menu: 'View', group: 3, run: () => void agentDock?.install(kind) })),
   { id: 'terminal.doctor', label: 'formweb doctor', menu: 'View', group: 3, run: () => dockHost.launch('doctor') },
   { id: 'terminal.run-list', label: 'formweb run --list', menu: 'View', group: 3, run: () => dockHost.launch('run') },
   { id: 'terminal.toggle', label: 'Toggle agent dock', menu: 'View', keys: ['Mod+J'], global: true, group: 3, run: () => agentDock?.toggle(), checked: () => agentDock?.isOpen() === true },
