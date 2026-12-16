@@ -98,6 +98,10 @@ def test_the_shared_finder_imports_nothing_from_the_app():
 def test_the_old_terminal_panel_is_gone():
     assert not (FRONTEND / "src" / "features" / "terminal.ts").exists()
     assert not (FRONTEND / "src" / "styles" / "terminal.css").exists()
+    import re
+
+    # the old panel's classes were fw-term and fw-term-*; the Termux dock's fw-termux-* are not them
+    old_class = re.compile(r"fw-term(?![a-z])")
     for path in (FRONTEND / "src").rglob("*.ts"):
         if DOCK not in path.parents:
-            assert "fw-term" not in path.read_text(encoding="utf-8"), path
+            assert not old_class.search(path.read_text(encoding="utf-8")), path
