@@ -1,5 +1,19 @@
 # Frontend context map
 
+## Titlebar, Android, providers and the dock · v0.45.0 (2026-12-15)
+
+- refers-to: `src/ui/titlebar.ts`, `src/ui/android.ts`, `src/ui/native-menu.ts`, `src/ui/fit.ts`, `src/features/llm/providers.ts`, `src/dock-adapter.ts`, `src/dock-termux.ts`, `src/dock-providers.ts`, `src/main.ts`, `index.html`, `styles/shell.css`, `styles/tokens.css`, `../src-tauri/src/titlebar.rs`
+
+Titlebar (C4). The topbar already was a menu row with the brand, the menus, tools and actions, so it became the titlebar rather than gaining a second row: `windowControls()` appends minimise, maximise or restore and close as its last grid column, the gap between the menus and the tools holds the centred title (`[site] · FormWeb`), the empty parts carry `data-tauri-drag-region` (Tauri's drag script also maximises on double-click), and Linux gets eight 4 px resize edges on `--z-window-edge`. `has-own-titlebar` is set before first paint from `window.__FORMWEB_TITLEBAR`, which the shell injects with the decorations it chose (`titlebar.rs`, `titlebar.json` in the app's config folder). Linux's "Use the desktop's titlebar" sets decorations back on; the topbar then is the menu row under the desktop's bar. macOS: `View > Menus in Window` is gone and `has-native-menus` is set before first paint, so the in-window menu row is never shown there, even if building the global menu fails.
+
+Android (C4, C5). `index.html` sets `fw-android` and `fw-form-[form]` from `window.__FORM_PLATFORM__` before paint; `ui/android.ts` keeps them in step on `form-platform`. Tablet and phone raise the control tokens and row heights; phone drops the 760 px minimum and draws open side panels over the canvas. On Android the menus never fold into More: the row scrolls sideways. Blob and data downloads are caught in a capture listener (the WebView drops them) and handed to the shell as base64. Opened files come in by name through `window.__formwebOpen`.
+
+Dock (C3). OpenCode and Ollama are module extras like Antigravity and Grok; the status's `label` and `note` reach the module, and the `grok` string says Grok Build. An AI providers tab is in the dock on every platform (it reads `/api/ai/status` and opens Preferences); on Android the dock has no program tabs, only Termux agents and AI providers. Both tabs update their rows in place (`keyed`, `text`).
+
+Providers (C2). Preferences > Plugins > AI providers lists FormVis (the family setting) and the nine presets plus custom entries; every row stays mounted and is shown, hidden or written in place.
+
+Checked: `npx tsc --noEmit` and `npm run build`. Not seen here: the desktop window under Tauri, macOS, Windows and a device.
+
 ## Board names follow a dragged board · v0.44.0 (2026-12-11)
 
 `features/boards.ts` `place()`: during a drag the board node itself carries `translate`, and its `getBoundingClientRect` already includes it, so the label's extra `drag.dx * k` offset is added only when the drag has no node (`!drag.node`). Before, the label moved twice as far as the board and snapped back on release (issue #59, item 1).

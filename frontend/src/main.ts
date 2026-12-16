@@ -6,7 +6,9 @@ import { icon, type Icon } from './ui/icons';
 import { DEFAULT_THEME, THEMES, applyTheme, pickerThemes, readChoice, setTheme } from './ui/themes';
 import { BRAND_MARK, CommandSearch, Menubar, exposeToAgents, registerCommands, runCommand, setRunner } from './ui/shell';
 import { commands as commandRegistry } from './commands/registry';
-import { NativeMenus, desktopMac, menusInWindow, setMenusInWindow, wantsNativeMenus } from './ui/native-menu';
+import { NativeMenus, wantsNativeMenus } from './ui/native-menu';
+import { startAndroid } from './ui/android';
+import { desktopTitlebarRow, linuxDesktop,setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
 import { startCatalogue } from './commands/catalogue';
@@ -29,7 +31,7 @@ import { FullPreview } from './features/full-preview';
 import { AgentConnect } from './features/agent-connect';
 import { Dock } from './dock/dock';
 import './dock/dock.css';
-import { formwebDock } from './dock-adapter';
+import { formwebDock, type Fourth } from './dock-adapter';
 import { BrandKit, readBrand, type BrandEntry, type BrandReport } from './features/brand-kit';
 import { TeamLibraries, type TeamLibrary, type TeamLibrarySummary } from './features/team-library';
 import { VariablesPanel } from './features/variables-panel';
@@ -41,6 +43,7 @@ import { AssetsPanel } from './features/assets-panel';
 import { BackgroundRemover, type BackgroundStatus } from './features/background-remover';
 import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
+import { providerRows } from './features/llm/providers';
 import { installVector } from './vector';
 import { installWishlist } from './features/wishlist';
 import { SECTIONS, STARTERS, STARTER_SITES, sectionCommands, type Command } from './features/sections';
@@ -281,10 +284,13 @@ previewButton.setAttribute('aria-label', previewButton.title);
 const publishButton = button('Publish', 'arrow', undefined, 'primary');
 publishButton.dataset.cmd = 'file.publish';
 topActions.append(previewButton, refreshPreviewButton, publishButton);
-const topbarGap = element('div');
-topbar.append(brand, menubar.element, topbarGap, titleTools, topActions);
-if (document.documentElement.classList.contains('has-overlay-titlebar')) {
-  for (const part of [topbar, brand, topbarGap, titleTools, topActions]) part.setAttribute('data-tauri-drag-region', '');
+const topbarGap = element('div', 'fw-top-gap');
+topbarGap.append(windowTitle);
+const windowButtons = windowControls();
+topbar.append(brand, menubar.element, topbarGap, titleTools, topActions, windowButtons);
+if (document.documentElement.classList.contains('has-overlay-titlebar') || '__TAURI_INTERNALS__' in window) {
+  for (const part of [topbar, topbarGap, windowTitle, titleTools, topActions]) part.setAttribute('data-tauri-drag-region', '');
+  if (document.documentElement.classList.contains('has-overlay-titlebar')) brand.setAttribute('data-tauri-drag-region', '');
 }
 
 const toolbar = element('div', 'toolbar');
@@ -440,7 +446,7 @@ const insertFlyout = installInsertFlyout({
   openAll: () => setSidebar('insert'),
   run
 });
-let agentDock: Dock<'antigravity' | 'grok'> | null = null;
+let agentDock: Dock<Fourth> | null = null;
 const dockHost = formwebDock({
   dock: () => agentDock,
   context: () => `Open page: ${pageId}. Selected element id: ${selectedId}.`,
@@ -1567,8 +1573,8 @@ const tokenNote = element('p', 'micro', 'For a server launched with FORMWEB_AUTH
 const endpointNote = element('p', 'micro', `API endpoint: ${apiBase || 'same origin'} /api. The API and MCP use the same authoritative Rust document.`);
 prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(notice)), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
 useNotice(notice);
-prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
-prefsAdd('Plugins', prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
+prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), ...(linuxDesktop() ? [prefsGroup('Window', desktopTitlebarRow(), element('p', 'micro', "On: the desktop draws the window's titlebar and FormWeb's menus sit in the row under it."))] : []), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
+prefsAdd('Plugins', prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
 const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
 prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
@@ -2489,7 +2495,6 @@ registerCommands([
   { id: 'view.try-choices', label: 'Try choices before keeping them', menu: 'View', group: 2, run: () => { tryKit.setEnabled(!tryKit.enabled()); tryChoices.checked = tryKit.enabled(); status(tryKit.enabled() ? 'A clicked choice now shows on the page until you press Keep.' : 'Clicked choices are now written at once.'); }, checked: () => tryKit.enabled() },
   { id: 'view.audit-markers', label: 'Show audit markers', menu: 'View', group: 2, run: () => auditMarkers.set(!auditMarkers.enabled()), checked: () => auditMarkers.enabled(), enabled: ready },
   { id: 'view.search', label: 'Search commands', menu: 'View', keys: ['Mod+K'], global: true, group: 2, run: () => commandSearch.show() },
-  { id: 'view.menus-in-window', label: 'Menus in Window', menu: 'View', group: 2, enabled: desktopMac, checked: menusInWindow, run: () => { const on = !menusInWindow(); setMenusInWindow(on); status(on ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.'); } },
   { id: 'window.layers', label: 'Pages and layers', menu: 'Window', run: () => toggleLeft('pages'), checked: () => activeSidebar === 'pages' && layout.state.left === 'open' },
   { id: 'window.insert', label: 'Insert', menu: 'Window', run: () => toggleLeft('insert'), checked: () => activeSidebar === 'insert' && layout.state.left === 'open' },
   { id: 'window.library', label: 'Library', menu: 'Window', run: () => toggleLeft('library'), checked: () => activeSidebar === 'library' && layout.state.left === 'open' },
@@ -2517,8 +2522,11 @@ registerCommands([
   { id: 'view.zoom-reset', label: 'Actual Size', menu: 'View', keys: ['Mod+0'], global: true, group: 4, run: () => void zoomReset() },
   { id: 'terminal.new', label: 'New terminal session', menu: 'View', group: 3, run: () => dockHost.launch('shell') },
   { id: 'terminal.codex', label: 'Codex', menu: 'View', group: 3, run: () => dockHost.launch('codex') },
+  { id: 'terminal.opencode', label: 'OpenCode', menu: 'View', group: 3, run: () => dockHost.launch('opencode') },
+  { id: 'terminal.grok', label: 'Grok Build', menu: 'View', group: 3, run: () => dockHost.launch('grok') },
   { id: 'terminal.cursor', label: 'Cursor agent', menu: 'View', group: 3, run: () => dockHost.launch('cursor') },
-  ...([['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['grok', 'Install Grok']] as const).map(([kind, label]) => ({ id: `agents.install.${kind}`, label, menu: 'View', group: 3, run: () => void agentDock?.install(kind) })),
+  { id: 'terminal.ollama', label: 'Ollama', menu: 'View', group: 3, run: () => dockHost.launch('ollama') },
+  ...([['claude', 'Install Claude Code'], ['codex', 'Install Codex'], ['opencode', 'Install OpenCode'], ['grok', 'Install Grok Build'], ['cursor', 'Install Cursor'], ['antigravity', 'Install Antigravity'], ['ollama', 'Install Ollama']] as const).map(([kind, label]) => ({ id: `agents.install.${kind}`, label, menu: 'View', group: 3, run: () => void agentDock?.install(kind) })),
   { id: 'terminal.doctor', label: 'formweb doctor', menu: 'View', group: 3, run: () => dockHost.launch('doctor') },
   { id: 'terminal.run-list', label: 'formweb run --list', menu: 'View', group: 3, run: () => dockHost.launch('run') },
   { id: 'terminal.toggle', label: 'Toggle agent dock', menu: 'View', keys: ['Mod+J'], global: true, group: 3, run: () => agentDock?.toggle(), checked: () => agentDock?.isOpen() === true },
@@ -2609,6 +2617,7 @@ const home = new HomeScreen(app, {
   preview: (id, opener) => demoPreview.show(id, opener)
 });
 subscribe(next => home.sync(next.site.id, next.site.name));
+subscribe(next => setWindowTitle(next.site.name));
 const brandButton = brand;
 brandButton.setAttribute('role', 'button');
 brandButton.tabIndex = 0;
@@ -2636,9 +2645,11 @@ void run(async () => {
   dock.mount(workspace);
   dockHost.syncButtons();
   status('Ready. Select an element, or open Insert to add content.');
-  watchOpenedFiles(file => run(async () => {
+  const openFile = (file: Blob): Promise<void> => run(async () => {
     if (!(await mayReplace())) return;
     await loadProjectFile(file);
     status('Project opened.');
-  }));
+  });
+  watchOpenedFiles(openFile);
+  startAndroid(openFile, (message, error) => status(message, error));
 }).finally(() => { dock.mount(workspace); revealApp(); });

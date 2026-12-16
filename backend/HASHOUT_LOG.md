@@ -1,5 +1,21 @@
 # Backend context
 
+## Android, providers, agents and FormSlot · v0.45.0 (2026-12-15)
+
+- refers-to: `app/llm/providers.py`, `app/formportal_paths.py`, `app/formslot.py`, `app/android_files.py`, `app/agent_programs.py`, `app/claude_code.py`, `app/terminal.py`, `app/writer.py`, `app/config.py`, `formweb_android.py`, `requirements_android.txt`
+
+Providers (contract C2). FormWeb already had a language-model path: the writer asked formvis's `/api/llm/chat`. That path stays and is the default (`providers.active` is `formvis` until the person picks another), so nobody's AI copy changes on upgrade and there is no FormWeb-side stored shape to migrate. The nine presets and custom entries sit beside it under `providers` in the meta table; `writer._chat` sends to the active one when it is not `formvis`. The setting is read and written only with the window key (`/api/ai/providers`, `/key`, `/models`; POST because the CORS rule lists no PUT). Keys go to the keychain service `FormWeb model providers`; with no keychain they go to `provider-keys.enc` (AES-GCM) in the data folder, whose key is `provider-keys.key` (0600) on a computer and, on Android, a secret the shell keeps wrapped by an Android Keystore key and hands to `providers.hold_key()` in-process, never through the environment, so the Rust engine and FormSlot (child processes) never see it. The `/api/providers/*` routes were already taken by the site's service providers, hence `/api/ai/providers` and the `app/llm/` folder.
+
+The settings store is a SQLite connection made on the event loop, so the worker threads that look for agent programs get the Ollama entry handed to them (`agent_programs.ollama_setting()` on the loop); reading it in the worker raised SQLite's thread error.
+
+FormPortal (C1): only the formvis and formlit start hints locate another Form app, so they now name FormPortal's record of the install, read through `formportal_paths.py`.
+
+FormSlot (C8): one process per engine, started on first use, one reader thread that hands each answer to the waiting call by its JSON-RPC id. Android carries it as `libformslot.so`; on a computer a `formslot` on PATH is used.
+
+Android (C5): `FORMWEB_PLATFORM=android` makes `ROOT` the data home as when frozen. Terminal tabs and installs answer 409 with the Termux sentence; building code components and Zstandard `.fig` canvases say they are desktop only. `/api/android/opened/[name]` reads a file the shell copied into `Inbox` once, with the window key, and removes it.
+
+Seen here: the engine on port 8277 with the release Rust engine: `/api/agents/status` lists the seven programs and the new tab order; the provider routes refuse without the window key (403), accept Ollama with a model and the writer's status names it, return to formvis, and refuse an `ftp://` custom address (422); the key store with no keychain wrote a 0600 file without the key in clear and cleared it; FormSlot against a stand-in MCP program that sends a stray id first answered status and two calls correctly; `setup/mcp_stdio.py` answered `initialize` (2025-11-25, FormWeb) and `tools/list` with 104 tools.
+
 ## Small fixes met on the way · v0.43.0 (2026-12-11)
 
 A prompt sent to a Claude Code tab that is already running (`POST /api/terminal/open` with `kind: claude`, reused) was typed as `prompt + '\r'`, so a prompt with line breaks was sent as several messages, the first line alone; it now goes in as one bracketed paste followed by Enter, the way `type_when_ready` types a first prompt. `service.DOCK_CONTRACT`, the contract version the engine reports in `/api/agents/status` and `/api/agents/access` (clause 16), still said 2.0.1 though the window has carried later modules; it says 2.3.0, the module in `frontend/src/dock/`.

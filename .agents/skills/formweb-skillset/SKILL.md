@@ -1,6 +1,6 @@
 ---
 name: formweb-skillset
-description: "Use when changing FormWeb's own source code, the form family's visual website builder: the Rust engine and exporter, the FastAPI service, MCP tools, the agent substrate, terminal and Agent Connect, the Vite editor shell, menus and command registry, inspector, canvas, themes, zero-flash DOM rules, the parity comparison tool, or a release (version bump, parity data, zips). Covers adding an engine command, an MCP tool or an editor command so all surfaces stay in step. Not for editing a website inside FormWeb (use formweb-editing or formweb-harness)."
+description: "Use when changing FormWeb's own source code, the form family's visual website builder: the Rust engine and exporter, the FastAPI service, MCP tools, the agent substrate, terminal and Agent Connect, the Vite editor shell, menus and command registry, inspector, canvas, themes, zero-flash DOM rules, the Android app, AI providers, menus and the titlebar, the parity comparison tool, or a release (version bump, parity data, zips). Covers adding an engine command, an MCP tool or an editor command so all surfaces stay in step. Not for editing a website inside FormWeb (use formweb-editing or formweb-harness)."
 ---
 
 # Changing FormWeb's source
@@ -18,7 +18,9 @@ FormWeb is one document engine with several faces. The Rust engine owns every si
 | MCP | `backend/app/mcp_catalog.py`, `mcp_domains.py`, `mcp_server.py`, `advanced_catalog.py` | Tools, domain tools, resources, prompts, instructions |
 | Editor | `frontend/src/main.ts`, `commands/`, `ui/`, `features/`, `styles/` | Command registry (`commands/registry.ts`), key router, catalogue and agent bridge; menus, rail, panels, canvas |
 | Renderer | `native/crates/formweb-render/` (own workspace) | wgpu thumbnails, minimap, release diffs, CPU fallback; `./formweb render` |
-| Desktop shell | `src-tauri/` (own workspace) | Tauri 2 window, starts and stops `formweb serve`, renderer commands; `./formweb desktop` |
+| Desktop shell | `src-tauri/` (own workspace) | Tauri 2 window, starts and stops `formweb serve`, renderer commands, the titlebar setting (`titlebar.rs`); `./formweb desktop` |
+| Android shell | `android/`, `backend/formweb_android.py`, `setup/build_android` | Kotlin and Chaquopy app, `libformweb_core.so` and `libformslot.so` as their own programs, the shared `Termux.kt` and `EngineProvider.kt` |
+| Providers | `backend/app/llm/providers.py`, `frontend/src/features/llm/providers.ts` | The family's provider setting (C2) under `providers` in the settings store; the writer uses the active one, `formvis` keeps the family setting |
 | Launcher | `formweb`, `formweb.bat`, `setup/` | install, boot, mcp, run, agents, comparisons, doctor |
 | Parity | `docs/comparisons/data/formweb-parity.json`, `setup/comparisons.py` | Per-release grades and the family-format page |
 
@@ -37,6 +39,12 @@ FormWeb is one document engine with several faces. The Rust engine owns every si
 **Add an MCP tool.** Declare it with `tool(...)` in `mcp_catalog.py` (description first says what and when), add its `case` in `mcp_server.py` `call_tool`, update the tool counts in `.docs/wiki/Agents-and-MCP.md` and `.docs/wiki/Home.md`, and verify with the official SDK over stdio (`./formweb mcp`). Keep descriptions under 2,048 characters and results compact.
 
 **Add an editor action.** Register it in `registerCommands([...])` in `main.ts` with an id, label, menu and `keys` in `'Mod+Shift+S'` form (Mod is Cmd on macOS, Ctrl elsewhere); that one entry feeds the menu bar, the command search, the single keydown router in `commands/keymap.ts`, `window.formweb.run(id)` and the agents' `list_ui_commands`, `describe_ui_command` and `run_ui_command` tools. Toolbar buttons carry `data-cmd` with the id and are run by one delegated click handler; never add a second keydown listener or a button that calls the action directly. Mark `global: true` for a shortcut that must work while typing, put agent words and the `m` (changes the site) and `r` (cannot be undone, the window asks the person) flags for the id in `META` in `commands/catalogue.ts`, and list it in `docs/AGENT_QUICKSTART.md`. Ids must be unique: `commands.add` throws on a duplicate.
+
+**Menus and the titlebar.** One command list (`registerCommands`) feeds every menu. On Linux and Windows the main window has no decorations and the topbar is the titlebar: icon, menus, a centred title, `ui/titlebar.ts` window controls and resize edges; Linux's "Use the desktop's titlebar" (Preferences > Interface > Window) switches decorations back on through `titlebar_set`. On macOS the menus are only the global menu bar (`ui/native-menu.ts`); `has-native-menus` is set before first paint so no menu row is ever drawn in the window. On Android the full menu row shows on every form factor and scrolls when it does not fit.
+
+**Android.** `setup/build_android` builds the APK (only named proof repos build it in the sprint; formcompiler builds it otherwise). The window reads `window.__FORM_PLATFORM__` through `ui/android.ts` (`fw-android`, `fw-form-desktop|tablet|phone` on the root). Anything that cannot run there says so in the app's words: terminal tabs (Termux instead), building code components, Zstandard `.fig` files. Keep `Termux.kt` and `EngineProvider.kt` byte for byte the family's files apart from the package line.
+
+**Providers.** Add a preset only in `PRESETS` of `llm/providers.py`; the window lists what `/api/ai/providers` returns. Keys go to the system keychain, or to the encrypted `provider-keys.enc` in the data folder where there is none (its key from the Android Keystore on Android). Reading or writing the setting needs the window key.
 
 **Change agent skills.** Edit only `.claude/skills/`, then run `./formweb agents sync` and `./formweb agents sync --check`; `.agents/skills/` is a mirror. Validate packs with the god-tier validator (zero FAIL).
 

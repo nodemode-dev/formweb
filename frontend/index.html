@@ -13,7 +13,9 @@
     body.app-ready #app { visibility: visible; }
   </style>
   <script>
-    if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) document.documentElement.classList.add('has-overlay-titlebar');
+    if (/Mac/.test(navigator.platform) && '__TAURI_INTERNALS__' in window) document.documentElement.classList.add('has-overlay-titlebar', 'has-native-menus');
+    else if ('__TAURI_INTERNALS__' in window && window.__FORMWEB_TITLEBAR === 'own') document.documentElement.classList.add('has-own-titlebar');
+    if (window.__FORM_PLATFORM__ && window.__FORM_PLATFORM__.os === 'android') document.documentElement.classList.add('fw-android', 'fw-form-' + (window.__FORM_PLATFORM__.form || 'tablet'));
   </script>
   <script>
 (function () {

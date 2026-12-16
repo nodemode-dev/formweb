@@ -34,7 +34,7 @@ def test_a_changed_missing_or_extra_dock_file_is_named(tmp_path):
 
 def test_the_agent_manifest_describes_the_dock():
     dock = json.loads((REPO / "agents" / "manifest.json").read_text(encoding="utf-8"))["dock"]
-    assert dock == {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "grok", "chat"]}
+    assert dock == {"present": True, "positions": ["bottom", "right"], "tabs": ["shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama", "chat"]}
 
 
 def test_the_old_layout_word_is_moved_once_and_reserved_before_paint():
@@ -98,6 +98,10 @@ def test_the_shared_finder_imports_nothing_from_the_app():
 def test_the_old_terminal_panel_is_gone():
     assert not (FRONTEND / "src" / "features" / "terminal.ts").exists()
     assert not (FRONTEND / "src" / "styles" / "terminal.css").exists()
+    import re
+
+    # the old panel's classes were fw-term and fw-term-*; the Termux dock's fw-termux-* are not them
+    old_class = re.compile(r"fw-term(?![a-z])")
     for path in (FRONTEND / "src").rglob("*.ts"):
         if DOCK not in path.parents:
-            assert "fw-term" not in path.read_text(encoding="utf-8"), path
+            assert not old_class.search(path.read_text(encoding="utf-8")), path

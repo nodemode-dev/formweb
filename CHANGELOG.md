@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.45.0 · 2026-12-15
+
+- FormWeb for Android. The same window and engine on Android 14 and newer (64-bit ARM): the desktop layout on a large screen with a mouse, touch-sized controls on tablets, one column on phones, and the full menu row on every one. `.fweb` projects and `.fpub` packages open from a file manager or another app's Share, and downloads and exports are saved where you choose. Claude Code, Codex, OpenCode and Grok Build run in Termux from the dock's Termux agents tab. Terminal tabs, building code components and `.fig` files compressed with Zstandard stay on the desktop, and the app says so.
+- AI providers. AI copy and Generate pages can write with OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio or your own OpenAI-compatible service, chosen in Preferences > Plugins > AI providers, or with FormVis's setting as before (still the default). Keys stay in the system keychain, or in FormWeb's encrypted key file where there is none, and go only to that provider.
+- OpenCode and Ollama in the dock, the View menu and More agents' Install buttons. OpenCode opens with FormWeb's tools; Ollama opens on the model chosen in Preferences, and the dock says when an Ollama server answers but the program is not installed. Grok is now labelled Grok Build. The dock has an AI providers tab on every system.
+- FormWeb's own titlebar on Linux and Windows: icon, menus, the site's name, and minimise, maximise and close, with dragging, double-click to maximise and resize edges. On Linux, Preferences > Interface > Window can hand the titlebar back to the desktop. On macOS the menus are only in the system menu bar, and View > Menus in Window is gone.
+- The formvis and formlit hints name where FormPortal installed them, honouring FormPortal's own apps folder setting.
+- FormSlot, the family's codebase memory for agents, ships inside the Android app as its own program (GPL-3.0; see NOTICE.md).
+- Not run here: the Android app (built by FormCompiler), the desktop window under Tauri, macOS and Windows, live provider calls, and real installs of OpenCode, Ollama and Termux.
+
 ## 0.44.0 · 2026-12-11
 
 - Issue #59. A design board's name now moves with the board while you drag it; it used to travel twice as far and jump back on release.

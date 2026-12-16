@@ -23,6 +23,8 @@ from .clips import router as clips_router
 from .commands_mirror import router as commands_router
 from .config import AUTH_TOKEN, DATA_DIR, FRONTEND_DIST, MAX_DOCUMENT_BYTES, MAX_FORM_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_PROJECT_FILE_BYTES, MAX_SITE_ARCHIVE_BYTES, MAX_VIDEO_BYTES, ORIGINS, PORT, VERSION
 from .engine import EngineError
+from .android_files import router as android_router
+from .formslot import router as formslot_router
 from .fpub import is_fpub, read_fpub
 from .fragment_routes import MAX_PASTE_BYTES, router as fragment_router
 from .handoff import router as handoff_router
@@ -168,6 +170,8 @@ app.include_router(handoff_router)
 app.include_router(fragment_router)
 app.include_router(clips_router)
 app.include_router(notices_router)
+app.include_router(formslot_router)
+app.include_router(android_router)
 
 
 @app.get('/api/terminal/status')
@@ -310,8 +314,8 @@ async def agent_status(fresh: bool = False):
     from .terminal import status
     studio.access.authorize('read')
     offered = 'manage' in studio.access.status()['permissions'] and status()['supported']
-    programs = await asyncio.to_thread(agent_programs.status, fresh) if offered else {}
-    return {**programs, 'tabs': ['shell', 'claude', 'chat', 'codex', 'cursor', 'antigravity', 'grok'] if offered else [], 'contract': DOCK_CONTRACT}
+    programs = await asyncio.to_thread(agent_programs.status, fresh, agent_programs.ollama_setting()) if offered else {}
+    return {**programs, 'tabs': ['shell', 'claude', 'chat', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'] if offered else [], 'contract': DOCK_CONTRACT}
 
 
 @app.post(window_key.BOOTSTRAP)
@@ -523,6 +527,87 @@ class SiteBuildBody(BaseModel):
 async def ai_status():
     from . import writer
     return await writer.status(studio)
+
+
+class ProvidersBody(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    providers: dict[str, Any]
+
+
+class ProviderKeyBody(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    id: str = Field(min_length=1, max_length=48)
+    key: str = Field(default='', max_length=4096)
+
+
+def _provider_window():
+    studio.access.authorize('manage')
+    if not window_key.window.get():
+        raise EngineError(window_key.REFUSED, 403)
+
+
+@app.get('/api/ai/providers')
+async def ai_providers():
+    from .llm import providers
+    _provider_window()
+    return providers.view(studio.store)
+
+
+@app.post('/api/ai/providers')
+async def ai_providers_set(body: ProvidersBody):
+    from .llm import providers
+    _provider_window()
+    try:
+        providers.save(studio.store, body.providers)
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 422) from error
+    studio.access.record('ai.providers', {'active': providers.stored(studio.store)['active']})
+    return providers.view(studio.store)
+
+
+@app.post('/api/ai/providers/key')
+async def ai_provider_key(body: ProviderKeyBody):
+    from .llm import providers
+    _provider_window()
+    if not providers.find(providers.stored(studio.store), body.id):
+        raise EngineError('No such provider.', 404)
+    try:
+        if body.key:
+            await asyncio.to_thread(providers.key_set, body.id, body.key)
+        else:
+            await asyncio.to_thread(providers.key_clear, body.id)
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 422) from error
+    return providers.view(studio.store)
+
+
+@app.get('/api/ai/ollama')
+async def ai_ollama():
+    """The Ollama entry found by its address (any address on Android): whether a server answers there and its models."""
+    from .llm import providers
+    studio.access.authorize('read')
+    data = providers.stored(studio.store)
+    entry = providers.find(data, 'ollama') or {}
+    base = entry.get('base_url', '')
+    try:
+        listed = await asyncio.to_thread(providers.models, entry) if base else []
+        answers = True
+    except providers.ProviderError:
+        listed, answers = [], False
+    return {'address': base, 'answers': answers, 'models': [m['id'] for m in listed][:50], 'model': entry.get('model', ''), 'active': data['active'] == 'ollama'}
+
+
+@app.get('/api/ai/providers/models')
+async def ai_provider_models(id: str):
+    from .llm import providers
+    _provider_window()
+    chosen = providers.find(providers.stored(studio.store), id)
+    if chosen is None:
+        raise EngineError('No such provider.', 404)
+    try:
+        return {'models': await asyncio.to_thread(providers.models, chosen)}
+    except providers.ProviderError as error:
+        raise EngineError(str(error), 502) from error
 
 
 @app.post('/api/ai/site/reference')

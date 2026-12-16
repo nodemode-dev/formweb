@@ -4,27 +4,34 @@ import { dockIcon } from './dock/icons';
 import { ApiError, apiBase, onApproval, request, terminalTicket } from './api';
 import { ChatPane, glyph, type Glyph } from './features/chat-pane';
 import { element, text } from './ui/dom';
+import { onAndroid } from './ui/android';
+import { termuxTab } from './dock-termux';
+import { ollamaTab, providersTab } from './dock-providers';
 import './styles/dock-tokens.css';
 
 export const DOCK_KEY = 'formweb.dock';
 export const DOCK_OLD_KEY = 'formweb_terminal';
 export const DOCK_SIZES = { minHeight: 120, defaultHeight: 272, maxHeightShare: 0.7, keepHeight: 308, minWidth: 320, defaultWidth: 420, maxWidthShare: 0.4 };
 
-type Fourth = 'antigravity' | 'grok';
+export type Fourth = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 type Kind = Exclude<PtyKind, 'agent'> | Fourth;
 type Row = { id: string; title: string; kind: Kind; alive?: boolean };
 type Session = { title: string; kind: Kind; status: string; alive: boolean };
 type Approval = { id: string; kind: string; agent?: string; what?: string; offers?: string[]; always?: string; expires?: number | null };
-type Program = { installed: boolean; version: string | null; install: string; signedIn: boolean | null; finding?: string; said?: string };
+type Program = { installed: boolean; version: string | null; install: string; signedIn: boolean | null; finding?: string; said?: string; label?: string; note?: string };
 type Access = { choice: 'blocked' | 'ask' | 'allowed' | 'off'; sealBroken: boolean };
 
-const KINDS: Kind[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
-const STATUS: Record<Kind, string> = { shell: 'Shell in the FormWeb folder', claude: 'Claude Code with FormWeb tools', codex: 'Codex with FormWeb tools', cursor: 'Cursor agent with FormWeb tools', antigravity: 'Antigravity with FormWeb tools', grok: 'Grok with FormWeb tools' };
+const KINDS: Kind[] = ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const PROGRAMS: Fourth[] = ['antigravity', 'grok', 'opencode', 'ollama'];
+const STATUS: Record<Kind, string> = { shell: 'Shell in the FormWeb folder', claude: 'Claude Code with FormWeb tools', codex: 'Codex with FormWeb tools', cursor: 'Cursor agent with FormWeb tools', antigravity: 'Antigravity with FormWeb tools', grok: 'Grok Build with FormWeb tools', opencode: 'OpenCode with FormWeb tools', ollama: 'Ollama, the model chosen in Preferences' };
 const LAUNCH: { id: string; label: string; command: string }[] = [
   { id: 'shell', label: 'Shell', command: 'terminal.new' },
   { id: 'claude', label: 'Claude Code', command: 'claude.open' },
   { id: 'codex', label: 'Codex', command: 'terminal.codex' },
+  { id: 'opencode', label: 'OpenCode', command: 'terminal.opencode' },
+  { id: 'grok', label: 'Grok Build', command: 'terminal.grok' },
   { id: 'cursor', label: 'Cursor agent', command: 'terminal.cursor' },
+  { id: 'ollama', label: 'Ollama', command: 'terminal.ollama' },
   { id: 'doctor', label: 'formweb doctor', command: 'terminal.doctor' },
   { id: 'run', label: 'formweb run --list', command: 'terminal.run-list' },
 ];
@@ -64,7 +71,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
   const sessions = new Map<string, Session>();
   const watchers = new Set<() => void>();
   const titleButtons = new Map<string, HTMLButtonElement>();
-  let builtin: Array<DockKind | Fourth> = ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+  let builtin: Array<DockKind | Fourth> = onAndroid() ? [] : ['chat', 'shell','claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
   let preset = '';
 
   const told = (): void => { for (const watcher of watchers) watcher(); };
@@ -143,13 +150,16 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     const dock = deps.dock();
     if (!dock) return;
     if (id === 'claude') { await dock.claude(); return; }
-    if (id === 'codex' || id === 'cursor' || id === 'antigravity' || id === 'grok') { await dock.program(id); return; }
+    if (id === 'codex' || id === 'cursor' || PROGRAMS.includes(id as Fourth)) { await dock.program(id as 'codex' | 'cursor' | Fourth); return; }
     preset = id === 'shell' ? '' : id;
     if (!dock.isOpen()) dock.toggle(true, 'none');
     await dock.newTerminal();
     preset = '';
   };
 
+  const providers = providersTab(deps.openSettings);
+  const ollama = ollamaTab(deps.openSettings);
+  const termux = termuxTab();
   const sessionsTab: DockAppTab = {
     id: 'sessions',
     label: 'Sessions',
@@ -208,7 +218,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     }
   };
 
-  const program = (value: Program | undefined): DockProgramStatus | undefined => (value ? { installed: value.installed, version: value.version, install: value.install, signedIn: value.signedIn, ...(value.finding && value.finding !== 'runs' && value.said ? { note: value.said } : {}) } : undefined);
+  const program = (value: Program | undefined): DockProgramStatus | undefined => (value ? { installed: value.installed, version: value.version, install: value.install, signedIn: value.signedIn, ...(value.label ? { label: value.label } : {}), ...(value.note ? { note: value.note } : value.finding && value.finding !== 'runs' && value.said ? { note: value.said } : {}) } : undefined);
 
   const adapter: DockAdapter<Fourth> = {
     words: {
@@ -219,7 +229,8 @@ export function formwebDock(deps: DockDeps): FormwebDock {
       get chatAbout(): string { return `Chat with Claude about your site (${deps.chatChord()})`; },
       endedTab: 'This session has ended. Close this tab and start a new one.',
       empty: 'No sessions are running. Use + for a shell, or the Claude Code and Chat buttons.',
-      tourReadyBody: 'Claude Code is installed. The robot button here opens it when you want it to take on a bigger job; the first time, it may ask you to sign in. Codex, Cursor, Antigravity and Grok each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
+      tourReadyBody: 'Claude Code is installed. The robot button here opens it when you want it to take on a bigger job; the first time, it may ask you to sign in. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.',
+      grok: 'Grok Build',
       tourAskBody: 'FormWeb refuses other AI programs until you turn Agents on in Agent Connect. With Agents on, and "Ask me before an agent deletes, replaces the open project or changes retention" ticked there, FormWeb asks you in a box in the middle of the window before such a call runs. Choose Deny or Allow once.',
       consentTitle: 'Allow {agent} to make this change in {app}?',
       consentTitleUnnamed: 'Allow an agent to make this change in {app}?',
@@ -233,7 +244,7 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     passKey: isChord,
     isDockChord: () => false,
     chordLabel: () => deps.chordLabel(),
-    tabs: () => ({ builtin, own: builtin.length ? [sessionsTab] : [] }),
+    tabs: () => (onAndroid() ? { builtin: [], own: [termux, providers, ollama] } : { builtin, own: builtin.length ? [sessionsTab, providers] : [providers] }),
     classes: { iconButton: 'fw-dock-ibtn', button: 'fw-dock-btn', primaryButton: 'primary', input: 'fw-dock-input', select: '', note: 'fw-dock-note' },
     t: (_key, english) => english,
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
@@ -267,22 +278,18 @@ export function formwebDock(deps: DockDeps): FormwebDock {
     },
     install: async (kind, o) => record(await request<Row>('/api/agents/install', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async (): Promise<DockAgentStatus<Fourth> | null> => {
-      const status = await request<{ claude?: Program; codex?: Program; cursor?: Program; antigravity?: Program; grok?: Program; tabs?: string[] }>('/api/agents/status');
+      if (onAndroid()) return null;
+      const status = await request<Partial<Record<Exclude<Kind, 'shell'>, Program>> & { tabs?: string[] }>('/api/agents/status');
       if (Array.isArray(status.tabs)) {
         const allowed = builtin.filter((kind) => status.tabs?.includes(kind));
         if (allowed.length !== builtin.length) { builtin = allowed; deps.dock()?.refresh(); }
       }
       const out: DockAgentStatus<Fourth> = {};
-      const claude = program(status.claude);
-      const codex = program(status.codex);
-      const cursor = program(status.cursor);
-      const antigravity = program(status.antigravity);
-      const grok = program(status.grok);
-      if (claude) out.claude = claude;
-      if (codex) out.codex = codex;
-      if (cursor) out.cursor = cursor;
-      if (antigravity) out.antigravity = antigravity;
-      if (grok) out.grok = grok;
+      for (const kind of KINDS) {
+        if (kind === 'shell') continue;
+        const found = program(status[kind]);
+        if (found) out[kind] = found;
+      }
       return out;
     },
     chat: {
