@@ -1,6 +1,17 @@
 # Getting started
 
-Install Node 22, Python 3.12 and Rust stable. Keep the extracted `formweb/` folder intact, including its `.git` folder. Installation downloads the pinned frontend and backend packages and compiles the native engine.
+## Download the app
+
+The desktop apps and the Android APK are built and released by formcompiler, never by this repository. Each release `vX.Y.Z` carries the macOS, Windows and Linux installers and `formweb-X.Y.Z-android-arm64.apk`.
+
+| Platform | Where |
+| --- | --- |
+| macOS, Windows, Linux | The README's Download table: `https://formai.tools/get/formweb/<platform>` (macos, windows or linux), or the release page |
+| Android 14 or later, arm64 | The APK attached to the release; in testing, see [[Android]] and [[Manual-Android]] |
+
+## Run from source
+
+Install Node 22.12 or later, Python 3.12 and Rust stable, plus git. Keep the extracted `formweb/` folder intact, including its `.git` folder. Installation downloads the pinned frontend and backend packages and compiles the native engine.
 
 ```bash
 cd formweb
@@ -18,6 +29,19 @@ On Windows use `formweb.bat install` and `formweb.bat boot`. The checked-in clie
 | MCP Streamable HTTP | http://127.0.0.1:8240/mcp |
 
 Use `./formweb doctor` to inspect tool availability, installed dependencies, the core binary, the frontend build and occupied ports. `./formweb install-core` compiles only the Rust workspace. `install-backend` and `install-frontend` update their respective dependencies.
+
+| Task | macOS and Linux | Windows |
+| --- | --- | --- |
+| Install everything | `./formweb install` | `formweb.bat install` |
+| Run in development (API and Vite) | `./formweb boot` | `formweb.bat boot` |
+| Check prerequisites | `./formweb doctor` | `formweb.bat doctor` |
+| Build engine and window | `./formweb build` | `formweb.bat build` |
+| Serve the built editor | `./formweb serve` | `formweb.bat serve` |
+| Run the tests | `./formweb test` | `formweb.bat test` |
+| Build the desktop app locally | `./build_app` | `build_app.bat` |
+| Build the Android APK (Linux or macOS) | `setup/build_android` | not supported |
+
+The Linux desktop shell needs the WebKitGTK packages listed in "Desktop shell on Linux" of `docs/MANUAL.md`.
 
 For a single production-mode process:
 

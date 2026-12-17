@@ -2,6 +2,22 @@
 
 - [[Home]]
 - [[Guide]]
+
+**User Manual**
+
+- [[User-Manual]]
+- [[Manual-Start-and-Files]]
+- [[Manual-Pages-Layers-and-Canvas]]
+- [[Manual-Design-and-Inspector]]
+- [[Manual-Vector-and-Boards]]
+- [[Manual-CMS-Library-and-Components]]
+- [[Manual-Preview-Audit-and-Export]]
+- [[Manual-Agents-and-AI]]
+- [[Manual-Settings-and-Shortcuts]]
+- [[Manual-Android]]
+
+**Developers**
+
 - [[Getting-Started]]
 - [[Architecture]]
 
@@ -14,9 +30,11 @@
 - [[Languages]]
 - [[Project-Format]]
 - [[Publishing]]
+- [[Android]]
 
 **Operations**
 
 - [[Development-Workflow]]
 - [[Verification]]
 - [[Releasing]]
+- [[Troubleshooting]]
