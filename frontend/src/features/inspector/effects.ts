@@ -43,7 +43,6 @@ export function installEffects(ctx: InspectorContext): (node: SiteNode, breakpoi
   styleOf(ctx, grid, 'Backdrop filter', 'backdrop-filter', undefined, true);
   styleOf(ctx, grid, 'Transform', 'transform', undefined, true);
   styleOf(ctx, grid, 'Transition', 'transition', undefined, true);
-  styleOf(ctx, grid, 'Text shadow', 'text-shadow', undefined, true);
   styleOf(ctx, grid, 'Will change', 'will-change', undefined, true);
   const showIn = selectOf(ctx, [{ id: '', name: 'Both', en: 'Both' }, { id: 'dark', name: 'Dark only', en: 'Dark only' }, { id: 'light', name: 'Light only', en: 'Light only' }]);
   labelAttr(showIn, 'aria-label', 'Show in');
