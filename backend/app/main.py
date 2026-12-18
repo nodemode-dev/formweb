@@ -31,6 +31,7 @@ from .handoff import router as handoff_router
 from .library_routes import FIG_PATHS, SITE_ARCHIVE_PATHS, router as library_router
 from .mcp_server import mcp, mcp_app
 from .notices_route import router as notices_router
+from .timeline_plugin import router as timeline_plugin_router
 from .providers.routes import router as provider_router
 from .service import ACCESS_META, BLOCKED, DOCK_CONTRACT, Notice, safe_export_path, studio
 from .terminal import router as terminal_router
@@ -157,7 +158,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title='FormWeb', version=VERSION, lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=list(ORIGINS), allow_methods=['GET', 'POST', 'DELETE', 'OPTIONS'], allow_headers=['Authorization', 'Content-Type', 'MCP-Protocol-Version', 'X-Filename', 'X-FormWeb-Channel', 'X-FormWeb-Window-Key'], expose_headers=['Content-Disposition', 'X-FormWeb-Method', 'X-FormWeb-Asset', 'X-FormWeb-Local-Forms'], allow_credentials=True)
+app.add_middleware(CORSMiddleware, allow_origins=list(ORIGINS), allow_methods=['GET', 'POST', 'DELETE', 'OPTIONS'], allow_headers=['Authorization', 'Content-Type', 'MCP-Protocol-Version', 'X-Filename', 'X-FormWeb-Channel', 'X-FormWeb-Window-Key'], expose_headers=['Content-Disposition', 'X-FormWeb-Method', 'X-FormWeb-Asset', 'X-FormWeb-Local-Forms', 'X-FormWeb-Timelines'], allow_credentials=True)
 app.add_middleware(LocalAccess)
 app.include_router(advanced_router)
 app.include_router(provider_router)
@@ -170,6 +171,7 @@ app.include_router(handoff_router)
 app.include_router(fragment_router)
 app.include_router(clips_router)
 app.include_router(notices_router)
+app.include_router(timeline_plugin_router)
 app.include_router(formslot_router)
 app.include_router(android_router)
 
@@ -880,6 +882,8 @@ async def export(locale: str | None = None):
     headers = {'Content-Disposition': 'attachment; filename="site-export.zip"'}
     if manifest.get('localForms'):
         headers['X-FormWeb-Local-Forms'] = quote(json.dumps(manifest['localForms'][:20]), safe='')
+    if any('Timeline (anime.js) plugin' in warning for warning in manifest.get('warnings', [])):
+        headers['X-FormWeb-Timelines'] = 'left-out'
     return Response(data, media_type='application/zip', headers=headers)
 
 
