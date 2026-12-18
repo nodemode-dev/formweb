@@ -3368,4 +3368,6 @@ export default [
   "CSS değişkeni ekle",
   "--{0} CSS değişkeni eklendi.",
   "Denetimler, Tasarım alanlarının yanına renk örnekleri ile degrade ve ızgara düzenleyicileri koyar; CSS metni yalnızca yazılan değeri gösterir. Bir alanın etiketindeki anahtar yalnızca o alanı değiştirir. Sayı alanları etiketleri sürüklendiğinde değişir.",
+  "Blok",
+  "Satır yüksekliği",
 ] as readonly string[];

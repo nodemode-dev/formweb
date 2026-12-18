@@ -3368,4 +3368,6 @@ export default [
   "CSS-Variable hinzufügen",
   "CSS-Variable --{0} hinzugefügt.",
   "Steuerelemente zeigt Farbfelder sowie Verlaufs- und Rastereditoren neben den Design-Feldern; CSS-Text zeigt nur den eingegebenen Wert. Der Schalter in der Beschriftung eines Felds ändert nur dieses Feld. Zahlenfelder ändern sich, wenn du ihre Beschriftung ziehst.",
+  "Block",
+  "Zeilenhöhe",
 ] as readonly string[];

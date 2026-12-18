@@ -3368,4 +3368,6 @@ export default [
   "Lisää CSS-muuttuja",
   "CSS-muuttuja --{0} lisätty.",
   "Säätimet tuo värimallit sekä liukuväri- ja ruudukkoeditorit Design-kenttien viereen; CSS-teksti näyttää vain kirjoitetun arvon. Kentän nimiön kytkin muuttaa vain sitä kenttää. Numerokentät muuttuvat, kun vedät niiden nimiötä.",
+  "Lohko",
+  "Rivikorkeus",
 ] as readonly string[];

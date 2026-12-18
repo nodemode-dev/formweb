@@ -3368,4 +3368,6 @@ export default [
   "Thêm biến CSS",
   "Đã thêm biến CSS --{0}.",
   "Điều khiển đặt mẫu màu cùng trình sửa chuyển sắc và lưới bên cạnh các trường Thiết kế; Văn bản CSS chỉ hiện giá trị đã nhập. Công tắc trong nhãn của một trường chỉ đổi trường đó. Trường số thay đổi khi bạn kéo nhãn của nó.",
+  "Khối",
+  "Chiều cao dòng",
 ] as readonly string[];

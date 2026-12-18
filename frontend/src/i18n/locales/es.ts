@@ -3368,4 +3368,6 @@ export default [
   "Añadir variable CSS",
   "Variable CSS --{0} añadida.",
   "Controles pone muestras de color y editores de degradado y cuadrícula junto a los campos de Diseño; Texto CSS muestra solo el valor escrito. El interruptor de la etiqueta de un campo cambia solo ese campo. Los campos numéricos cambian al arrastrar su etiqueta.",
+  "Bloque",
+  "Altura de línea",
 ] as readonly string[];

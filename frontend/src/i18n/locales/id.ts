@@ -3368,4 +3368,6 @@ export default [
   "Tambah variabel CSS",
   "Variabel CSS --{0} ditambahkan.",
   "Kontrol menaruh contoh warna serta editor gradien dan grid di samping kolom Desain; Teks CSS hanya menampilkan nilai yang diketik. Sakelar di label kolom hanya mengubah kolom itu. Kolom angka berubah saat Anda menyeret labelnya.",
+  "Blok",
+  "Tinggi baris",
 ] as readonly string[];

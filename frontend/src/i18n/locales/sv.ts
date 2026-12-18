@@ -3368,4 +3368,6 @@ export default [
   "Lägg till CSS-variabel",
   "CSS-variabeln --{0} har lagts till.",
   "Kontroller placerar färgprover och redigerare för övertoningar och rutnät bredvid Design-fälten; CSS-text visar bara det inskrivna värdet. Reglaget i ett fälts etikett ändrar bara det fältet. Sifferfält ändras när du drar i deras etikett.",
+  "Block",
+  "Radhöjd",
 ] as readonly string[];

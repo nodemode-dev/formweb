@@ -3368,4 +3368,6 @@ export default [
   "Tilføj CSS-variabel",
   "CSS-variablen --{0} er tilføjet.",
   "Kontroller sætter farveprøver og editorer til forløb og gitter ved siden af Design-felterne; CSS-tekst viser kun den indtastede værdi. Kontakten i et felts etiket ændrer kun det felt. Talfelter ændres, når du trækker i deres etiket.",
+  "Blok",
+  "Linjehøjde",
 ] as readonly string[];

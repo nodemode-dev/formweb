@@ -3368,4 +3368,6 @@ export default [
   "Legg til CSS-variabel",
   "CSS-variabelen --{0} er lagt til.",
   "Kontroller setter fargeprøver og redigeringsverktøy for overganger og rutenett ved siden av Design-feltene; CSS-tekst viser bare den innskrevne verdien. Bryteren i etiketten til et felt endrer bare det feltet. Tallfelt endres når du drar i etiketten deres.",
+  "Blokk",
+  "Linjehøyde",
 ] as readonly string[];

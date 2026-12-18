@@ -3368,4 +3368,6 @@ export default [
   "Ajouter une variable CSS",
   "Variable CSS --{0} ajoutée.",
   "Contrôles place des échantillons de couleur et des éditeurs de dégradé et de grille à côté des champs Design ; Texte CSS affiche seulement la valeur saisie. L’interrupteur dans l’étiquette d’un champ ne change que ce champ. Les champs numériques changent quand vous faites glisser leur étiquette.",
+  "Bloc",
+  "Hauteur de ligne",
 ] as readonly string[];

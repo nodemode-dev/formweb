@@ -3368,4 +3368,6 @@ export default [
   "Aggiungi variabile CSS",
   "Variabile CSS --{0} aggiunta.",
   "Controlli mette campioni di colore ed editor di gradiente e griglia accanto ai campi di Design; Testo CSS mostra solo il valore digitato. L’interruttore nell’etichetta di un campo cambia solo quel campo. I campi numerici cambiano quando ne trascini l’etichetta.",
+  "Blocco",
+  "Altezza riga",
 ] as readonly string[];

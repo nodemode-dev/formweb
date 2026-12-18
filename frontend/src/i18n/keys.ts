@@ -3368,4 +3368,6 @@ export const KEYS: readonly string[] = [
   "Add CSS variable",
   "CSS variable --{0} added.",
   "Controls puts color swatches, gradient and grid editors next to the Design fields; CSS text shows the typed value only. The switch in a field's label changes that field alone. Number fields change when you drag their label.",
+  "Block",
+  "Line height",
 ];

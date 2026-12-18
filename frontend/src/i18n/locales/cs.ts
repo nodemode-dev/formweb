@@ -3368,4 +3368,6 @@ export default [
   "Přidat proměnnou CSS",
   "Proměnná CSS --{0} přidána.",
   "Ovládací prvky přidávají vzorky barev a editory přechodů a mřížky vedle polí Designu; Text CSS ukazuje jen zadanou hodnotu. Přepínač v popisku pole mění jen toto pole. Číselná pole se mění, když táhnete jejich popisek.",
+  "Blok",
+  "Výška řádku",
 ] as readonly string[];

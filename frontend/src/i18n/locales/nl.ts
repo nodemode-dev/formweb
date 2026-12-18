@@ -3368,4 +3368,6 @@ export default [
   "CSS-variabele toevoegen",
   "CSS-variabele --{0} toegevoegd.",
   "Bedieningselementen zet kleurstalen en verloop- en rastereditors naast de Ontwerp-velden; CSS-tekst toont alleen de getypte waarde. De schakelaar in het label van een veld wijzigt alleen dat veld. Getalvelden veranderen als je hun label sleept.",
+  "Blok",
+  "Regelhoogte",
 ] as readonly string[];

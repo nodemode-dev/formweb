@@ -3368,4 +3368,6 @@ export default [
   "Dodaj zmienną CSS",
   "Dodano zmienną CSS --{0}.",
   "Kontrolki umieszczają próbki kolorów oraz edytory gradientu i siatki obok pól Projektu; Tekst CSS pokazuje tylko wpisaną wartość. Przełącznik w etykiecie pola zmienia tylko to pole. Pola liczbowe zmieniają się, gdy przeciągasz ich etykietę.",
+  "Blok",
+  "Wysokość linii",
 ] as readonly string[];

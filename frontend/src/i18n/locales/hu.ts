@@ -3368,4 +3368,6 @@ export default [
   "CSS-változó hozzáadása",
   "A(z) --{0} CSS-változó hozzáadva.",
   "A Vezérlők színmintákat, valamint színátmenet- és rácsszerkesztőket tesz a Dizájn mezői mellé; a CSS-szöveg csak a beírt értéket mutatja. A mező címkéjében lévő kapcsoló csak azt a mezőt változtatja. A számmezők akkor változnak, amikor húzod a címkéjüket.",
+  "Blokk",
+  "Sormagasság",
 ] as readonly string[];

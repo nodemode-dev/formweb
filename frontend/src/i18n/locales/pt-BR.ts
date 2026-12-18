@@ -3368,4 +3368,6 @@ export default [
   "Adicionar variável CSS",
   "Variável CSS --{0} adicionada.",
   "Controles coloca amostras de cor e editores de gradiente e grade ao lado dos campos de Design; Texto CSS mostra só o valor digitado. A chave no rótulo de um campo muda só aquele campo. Campos numéricos mudam quando você arrasta o rótulo.",
+  "Bloco",
+  "Altura da linha",
 ] as readonly string[];
