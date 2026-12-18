@@ -61,6 +61,7 @@ import { installKeywords } from './features/inspector/keywords';
 import { installEffectLayers } from './features/inspector/effect-layers';
 import { readFonts } from './features/inspector/context';
 import { installBottomBar } from './features/bottom-bar';
+import { installTimeline } from './features/timeline';
 import { installTry } from './features/try';
 import { installLibrary } from './features/library';
 import { convertSections, installConvert } from './features/convert';
@@ -1591,7 +1592,11 @@ const endpointNote = element('p', 'micro', `API endpoint: ${apiBase || 'same ori
 prefsAdd('General', prefsGroup('Startup', autoShowHomeLabel, desktopEntryRow(notice)), prefsGroup('Where exports are saved', exportFolderRow()), prefsGroup('Reset', resetPrefs, resetRow));
 useNotice(notice);
 prefsAdd('Interface', prefsGroup('Theme', field('Editor theme', themeSelect)), ...(linuxDesktop() ? [prefsGroup('Window', desktopTitlebarRow(), element('p', 'micro', "On: the desktop draws the window's titlebar and FormWeb's menus sit in the row under it."))] : []), prefsGroup('Interface size', ...interfaceSizeRows()), prefsGroup('Language', field('Editor language', languageSelect)), prefsGroup('Design fields', field('Show in Design fields', designFieldsSelect), designFieldsNote, designFieldsAll, tryChoicesLabel, tryChoicesNote));
-prefsAdd('Plugins', prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
+const timeline = installTimeline({
+  panel: stagePanel, overlay, canvas, page: () => currentPage().id, selected: () => selectedId, select: id => pickNode(id), ready: () => ready(), run, status,
+  notify: (message, action) => notice.show(message, { action })
+});
+prefsAdd('Plugins', prefsGroup('Timeline (anime.js)', timeline.pluginCard()), prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
 const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
 prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
@@ -1671,6 +1676,7 @@ function update(next: EditorState): void {
   const trail: SiteNode[] = [];
   for (let at: SiteNode | undefined = node; at; at = parentOf(at.id)) trail.unshift(at);
   crumbs.update(trail.map(item => ({ id: item.id, name: item.name, tag: item.tag })), node.id);
+  timeline.refresh();
   const pickedBreakpoint = site.breakpoints.find(item => item.id === breakpoint);
   label(readoutMode, 'Editing {0}', [pickedBreakpoint?.name || breakpoint]);
   text(readoutWidth, `${widths[breakpoint]} px`);
@@ -1868,7 +1874,8 @@ async function exportSite(): Promise<void> {
   const headers = await deliver(file, { desktop: 'Exported {0} to your Downloads folder.', placed: 'Exported {0} to {1}.', browser: 'Downloaded {0}. Your browser lists it with its downloads.' }, notice, started => download(`/api/export?locale=${encodeURIComponent(locale)}`, file, started), exportButton);
   if (!headers) { status('Nothing was saved.'); return; }
   const warning = notFoundBaseWarning();
-  status([t('Static site exported for {0}.', [{ lang: locale }]), warning, localFormWarning(localFormHeader(headers))], false, baseUrlAction(warning));
+  const timelines = headers.get('X-FormWeb-Timelines') === 'left-out' ? t('Timelines were left out of this export because the Timeline (anime.js) plugin is not installed. Install it in Preferences > Plugins and export again.') : '';
+  status([t('Static site exported for {0}.', [{ lang: locale }]), warning, localFormWarning(localFormHeader(headers)), timelines], false, baseUrlAction(warning));
 }
 async function sendToFormPublisher(): Promise<void> {
   try {
@@ -2593,6 +2600,7 @@ registerCommands(installCanvasMenu({ frame: canvas.frame, loaded: canvas.loaded(
 subscribe(() => wishlist.refresh());
 const bottomBar = installBottomBar({ panel: stagePanel, editing: () => !!lastState && !preview && !fullPreview.isOpen });
 registerCommands(bottomBar.commands);
+registerCommands(timeline.commands);
 bottomBar.refresh();
 subscribe(() => bottomBar.refresh());
 const converter = installConvert({ overlay, selected: () => selectedId, select: selectNode, ready, notify: (message, undo) => notice.show(message, undo ? { action: { label: 'Undo', run: undo } } : {}), status, run, undo: () => command('history.undo') });

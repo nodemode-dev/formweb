@@ -1,4 +1,4 @@
-export type LayerName = 'play' | 'trial';
+export type LayerName = 'play' | 'trial' | 'timeline';
 
 export type LayerFrame = Record<string, Record<string, string | null>>;
 
