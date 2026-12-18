@@ -1,5 +1,11 @@
 # Frontend context map
 
+## Vite 8.3.8, no version change · after v0.45.0 (2026-12-17)
+
+- refers-to: `package.json` (devDependencies vite), `package-lock.json`, `../LICENSES.md`
+
+GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` failed CI on 8.3.4. Vite moves to 8.3.8, still an exact pin (`npm install --save-exact vite@8.3.8`); 8.3.8 is the newest 8.3 release, so the editor stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app. The lockfile is npm's output; it also moves rolldown 1.2.13 to 1.2.19 and @rolldown/pluginutils 1.0.1 to 1.1.2. LICENSES.md names Vite 8.3.8. Checked: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), `./formweb build`, `npx vitest run`, `python setup/notices.py --check`.
+
 ## Titlebar, Android, providers and the dock · v0.45.0 (2026-12-15)
 
 - refers-to: `src/ui/titlebar.ts`, `src/ui/android.ts`, `src/ui/native-menu.ts`, `src/ui/fit.ts`, `src/features/llm/providers.ts`, `src/dock-adapter.ts`, `src/dock-termux.ts`, `src/dock-providers.ts`, `src/main.ts`, `index.html`, `styles/shell.css`, `styles/tokens.css`, `../src-tauri/src/titlebar.rs`

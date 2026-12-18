@@ -43,7 +43,7 @@ The frontend's runtime dependencies are two font packages shared with formvis an
 | Package or platform family | Version | License | Role |
 | --- | --- | --- | --- |
 | typescript; @typescript/typescript-* | 7.0.2 | Apache-2.0 | Typechecker and platform compiler |
-| vite | 8.3.4 | MIT | Development server and production bundler |
+| vite | 8.3.8 | MIT | Development server and production bundler |
 | @oxc-project/types | 0.153.0 | MIT | Bundler types |
 | rolldown; @rolldown/binding-* | 1.2.13 | MIT | Bundler and optional platform binaries |
 | @rolldown/pluginutils | 1.0.1 | MIT | Bundler helpers |
