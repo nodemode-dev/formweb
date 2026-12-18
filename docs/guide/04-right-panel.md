@@ -218,7 +218,7 @@ You do not have to know which tab or section holds a setting. Type its name in *
 
 1. In Coldmere, click the house picture on the home page.
 2. Click **Search properties** and type `rounded`.
-3. The list shows **Radius · Design > Appearance**, with its CSS name `border-radius` on the right, and the choice **Rounded · Design > Effects > Clip presets**. A sentence above the list says "Each result shows where to find it. Open that tab and section to use it."
+3. The list shows **Radius · Design > Appearance**, with its CSS name `border-radius` on the right, and the choice **Rounded · Design > Effects > Clip presets**. A sentence above the list says "Each result shows where to find it. Its arrow opens that tab and section and puts you in the field." Click the arrow at the end of the Radius row to go straight to the field.
 
 ![The right panel for Hm hero img with rounded typed in Search properties; under the sentence about where to find each result, the rows read Rounded · Design > Effects > Clip presets and Radius · Design > Appearance, with border-radius on the right](images/panel-search-rounded.webp)
 

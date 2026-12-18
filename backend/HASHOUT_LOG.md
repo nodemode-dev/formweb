@@ -1,5 +1,11 @@
 # Backend context
 
+## The paste's token choice · next version after 0.47.0 (2026-12-18)
+
+- refers-to: `app/fragment_routes.py` `_finish`, `app/authoring_tools.py` `paste_element`
+
+`POST /api/paste` takes `styleSources`, a map of carried token ids to `existing` or `new` (at most 500, anything else is a 400), and passes it to every `node.paste` step of the paste; `native/HASHOUT_LOG.md` says what the engine does with it. The MCP `paste_element` tool takes the same map as `style_sources`.
+
 ## The Timeline (anime.js) plugin: a hash-checked optional download, and edit_timelines · v0.48.0 (2026-12-18)
 
 - refers-to: `app/timeline_plugin.py` (new), `app/outside_fetch.py` (`registry` and `package` kinds, `TIMES`), `app/assets.py` (`bundle_assets` calls `attach`), `app/service.py` and `app/releases.py` (`export_params` at the export, publish and preview calls), `app/notices_route.py`, `app/window_key.py` (`/api/plugins` window-only), `app/main.py` (router, `X-FormWeb-Timelines`), `app/mcp_domains.py` (`edit_timelines`), `setup/notices.py` (`optional` sections)
