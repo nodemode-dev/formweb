@@ -1,6 +1,6 @@
 # Native context
 
-## Timelines: a main timeline per page and nested clips, played by the optional anime.js · v0.48.0 (2026-12-17)
+## Timelines: a main timeline per page and nested clips, played by the optional anime.js · v0.48.0 (2026-12-18)
 
 Issue #66 part 3 (`frontend/HASHOUT_LOG.md` and `backend/HASHOUT_LOG.md`, same version, have the panel and the plugin). No new crate and no new model field: the data lives in a validated `timelines` extension group, so a site without timelines is byte-for-byte the same and older engines reject only sites that use it.
 

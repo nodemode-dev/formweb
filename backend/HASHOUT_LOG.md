@@ -1,6 +1,6 @@
 # Backend context
 
-## The Timeline (anime.js) plugin: a hash-checked optional download, and edit_timelines · v0.48.0 (2026-12-17)
+## The Timeline (anime.js) plugin: a hash-checked optional download, and edit_timelines · v0.48.0 (2026-12-18)
 
 - refers-to: `app/timeline_plugin.py` (new), `app/outside_fetch.py` (`registry` and `package` kinds, `TIMES`), `app/assets.py` (`bundle_assets` calls `attach`), `app/service.py` and `app/releases.py` (`export_params` at the export, publish and preview calls), `app/notices_route.py`, `app/window_key.py` (`/api/plugins` window-only), `app/main.py` (router, `X-FormWeb-Timelines`), `app/mcp_domains.py` (`edit_timelines`), `setup/notices.py` (`optional` sections)
 

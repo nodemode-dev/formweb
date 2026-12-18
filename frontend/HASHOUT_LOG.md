@@ -1,9 +1,9 @@
 # Frontend context map
 
-## The Timeline panel and the anime.js plugin card · v0.48.0 (2026-12-17)
+## The Timeline panel and the anime.js plugin card · v0.48.0 (2026-12-18)
 
 - refers-to: `src/features/timeline/` (new: `index.ts` installTimeline, `model.ts`, `plugin.ts`), `src/styles/timeline.css` (new), `src/ui/canvas.ts` (`timeline` layer), `src/features/try/types.ts` (LayerName), `src/ui/icons.ts` (pause), `src/styles/app.css` (`stage-panel` fourth row), `src/main.ts` (install, Preferences > Plugins card, `timeline.refresh()` in `update`, export warning), `src/i18n` (69 strings in 23 languages)
-- logged: v0.48.0 · 2026-12-17, issue #66 part 3
+- logged: v0.48.0 · 2026-12-18, issue #66 part 3
 
 Why. The reporter asked for a Flash-style timeline driven by anime.js; the owner chose a single main timeline per page plus nested timelines of groups and components, with anime.js as an optional plugin the person installs.
 
