@@ -8,18 +8,22 @@ At the top the panel names the selected element and its HTML tag. Under that are
 
 | Tab | Sections |
 | --- | --- |
-| **Design** | Element (name, HTML tag, Style scope), Layout, Appearance, Typography, Position, Transform 3D, Effects |
+| **Design** | Style sources, Element (name, HTML tag, Style scope), Layout (with Flex child or Grid child), Space, Size, Position, Typography, Appearance, Transform 3D, Effects |
 | **Motion** | Presets, Reveal, Scene, Loop, Counter, Text, Drag, Pointer, Disclosure, Actions, Script, and Prototype on a design board page |
 | **Content** | The text, and attributes such as Link URL, Image / media URL and Alternative text, with Decorative image (no description) |
 | **Page** | Page settings (name and address), Page background, Search & metadata, Custom code, Password, Whole site (such as the Base URL) and Actions |
 
-A grey placeholder such as Auto / inherit means the element has no value of its own. A field you set gets a **Reset** link. Many fields have a caret at their end (or Alt+Down) that lists the CSS keywords and common values for that property. Filter, Backdrop filter, Shadow, Transform, Transition and Text shadow have a + in their label to add one layer at a time.
+The Design tab is compact (0.47.0). **Layout** has a Display menu; a flex element gets a 3 by 3 alignment picker, icon buttons for direction, reverse and wrap, and column and row gaps with a link button; a grid element gets a preview of its tracks, **Configure grid** for the column and row tracks, the picker and the fill order. Inside a flex or grid parent, **Flex child** or **Grid child** sets sizing, placement (Auto, Area with column and row spans, or Manual lines), align, justify and order. **Space** is a box with margin outside and padding inside: type a side, or drag it (Alt changes the opposite side too, Shift all four). **Size** holds Width, Height, their Min and Max and Aspect ratio, each with a unit button (PX, %, REM and so on) that also lists keywords such as auto and none. **Typography** holds Family, Weight, Color, then Size, Height and Spacing, icon buttons for alignment, decoration, case and italic, and Text shadows. Rarer properties sit in each section's **Advanced** part.
+
+A field's label shows where its value comes from: blue when it is set here, orange when it comes from a wider breakpoint (or, while you edit a state, from the source's normal look), green when it comes from a token on the element, plain when it is not set; the grey placeholder shows the value in use. Click a label for **Reset**, or drag the label or the number left and right to change it; Arrow keys step it (Shift for ten). The other fields keep a caret at their end (or Alt+Down) that lists the CSS keywords and common values for that property. Filter, Backdrop filter, Shadow, Transform, Transition and Text shadows have a + in their label to add one layer at a time.
+
+**Style sources**, at the top of the Design tab, shows **Local** (the element's own styles) and the tokens the element uses. A token is a named set of styles you reuse on many elements, with its own breakpoint values and states. Type a name in the bar and pick **Create**, or pick an existing token; the chip you pick is what every Design field edits, and the line under the bar says so (for example, Editing Card :hover at Tablet). A chip's menu has Rename, Duplicate, Copy, Lock, Detach (copy the token's styles into the element and stop using it), Remove from element, Move left and right, Delete, and the states :hover, :focus-visible, :focus-within and :active, plus ::before and ::after under Add more. The Local menu has Copy, Convert to token, Clear styles and the same states. The bottom line of each menu says what the item under the pointer does. When two tokens set the same property, the later one wins, and the element's own styles win over every token.
 
 **Search properties** (**Window > Search properties**, Ctrl+Alt+F, Cmd+Option+F) finds any setting by name and jumps to it.
 
 ## Trying a choice before keeping it
 
-With **View > Try choices before keeping them** on, pointing at a value in a list shows it on the canvas before you pick it. **View > Show controls in Design fields** adds sliders and pickers to the fields. Both can also be set in Preferences > Interface > Design fields.
+With **View > Try choices before keeping them** on, pointing at a value in a list shows it on the canvas before you pick it. **View > Show controls in Design fields** adds color swatches and the gradient and grid editors to the fields that have them. Both can also be set in Preferences > Interface > Design fields.
 
 ## Motion presets
 
@@ -33,7 +37,7 @@ The Desktop, Tablet and Mobile buttons (also **View > Desktop**, **Tablet** and 
 
 | Command | What it opens |
 | --- | --- |
-| **Window > Design system...** | The Design system tokens dialog: the site's design tokens, and the Themes block where color tokens get their light and dark values |
+| **Window > Design system...** | The Design system tokens dialog: the site's CSS variables (exported as CSS custom properties, used as var(--name)), and the Themes block where color variables get their light and dark values. Reusable style tokens are not here; they are made in the Design tab under Style sources |
 | **Window > Variables...** (Ctrl+Alt+K, Cmd+Option+K) | Collections of tokens with modes such as Light and Dark, one column per mode. An element picks a mode per collection in the Design tab |
 | **Window > Brand kit...** | The site's brand colors; the color lists offer them, and the brand restriction can limit color fields to them |
 | **Page > Page background...** | The open page's background, or the site background every page can share |

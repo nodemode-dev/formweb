@@ -4,7 +4,6 @@ import { element } from '../../../ui/dom';
 import { icon } from '../../../ui/icons';
 import { readBrand } from '../../brand-kit';
 import type { ColorToken, Control, ControlFactory, ControlHost, ControlKit, StyleField } from './types';
-import { register as registerSlider } from './slider';
 import { register as registerColor } from './color';
 import { register as registerGradient } from './gradient';
 import { register as registerGrid } from './grid';
@@ -73,7 +72,6 @@ let installed = false;
 export function installControls(options: ControlOptions): InstalledKit {
   if (!installed) {
     installed = true;
-    registerSlider();
     registerColor();
     registerGradient();
     registerGrid();
