@@ -41,9 +41,7 @@ export function installLayout(ctx: DesignContext): Part {
   const fields = new Map<string, HTMLElement>();
   const block = ctx.section(ctx.pane, 'Layout');
   const readDisplay = (): FieldRead => { const found = ctx.read('display'); return found.state === 'unset' ? { ...found, shown: ctx.computed('display') } : found; };
-  const display = selectField(ctx, row(block, 'fw-dz-inline'), 'Display', 'display', DISPLAYS.map(value => ({ value, label: value })), { read: readDisplay });
-  synced.push(display);
-  fields.set('display', display.select);
+  ctx.addSegments(row(block, 'form-grid fw-dz-display'), 'Display', 'display', [['block', 'Block'], ['flex', 'Flex'], ['grid', 'Grid'], ['inline-flex', 'Inline flex'], ['inline-block', 'Inline'], ['none', 'Hidden']]);
   const shownDisplay = (): string => shownValue(readDisplay());
 
   const gapRow = (container: HTMLElement): void => {
@@ -178,15 +176,15 @@ export function installLayout(ctx: DesignContext): Part {
   grid.append(preview);
   const configure = element('button', 'fw-dz-configure');
   configure.type = 'button';
-  configure.setAttribute('aria-expanded', 'false');
   label(configure, 'Configure grid');
   grid.append(configure);
-  const tracksBox = element('div', 'form-grid fw-dz-tracks');
-  tracksBox.hidden = true;
-  ctx.addStyle(tracksBox, 'Grid columns', 'grid-template-columns', undefined, true);
-  ctx.addStyle(tracksBox, 'Grid rows', 'grid-template-rows', undefined, true);
-  grid.append(tracksBox);
-  configure.addEventListener('click', () => { const open = tracksBox.hidden; tracksBox.hidden = !open; configure.setAttribute('aria-expanded', String(open)); });
+  configure.addEventListener('click', () => {
+    const toggle = more.previousElementSibling as HTMLElement | null;
+    if (more.hidden) toggle?.click();
+    const columns = more.querySelector<HTMLInputElement>('input[data-style="grid-template-columns"]');
+    columns?.closest('.field')?.scrollIntoView({ block: 'nearest' });
+    columns?.focus({ preventScroll: true });
+  });
   const gridTop = row(grid, 'fw-dz-split');
   synced.push(picker(gridTop, true));
   const flow = toggleField(ctx, gridTop, null, 'grid-auto-flow', [
@@ -224,11 +222,7 @@ export function installLayout(ctx: DesignContext): Part {
     { value: 'end', label: 'End', glyph: 'selfEnd' as const }, { value: 'stretch', label: 'Stretch', glyph: 'selfStretch' as const }, { value: 'baseline', label: 'Baseline', glyph: 'selfBaseline' as const }
   ];
   const flexAlign = toggleField(ctx, childFlex, 'Align', 'align-self', selfChoices);
-  const orderChoices = [{ value: '', label: 'None', glyph: 'none' as const }, { value: '-1', label: 'First', glyph: 'first' as const }, { value: '999', label: 'Last', glyph: 'last' as const }];
-  const flexOrder = row(childFlex, 'fw-dz-order');
-  const flexOrderToggle = toggleField(ctx, flexOrder, 'Order', 'order', orderChoices);
-  const flexOrderValue = numberField(ctx, flexOrder, 'Order', 'order', { integer: true, plain: true, className: 'fw-dz-bare' });
-  synced.push(sizing, flexAlign, flexOrderToggle, flexOrderValue);
+  synced.push(sizing, flexAlign);
 
   const position = element('div', 'field fw-cf fw-dz-place');
   const positionLabel = element('span', 'field-label');
@@ -270,12 +264,17 @@ export function installLayout(ctx: DesignContext): Part {
     { value: '', label: 'None', glyph: 'none' }, { value: 'start', label: 'Start', glyph: 'inlineStart' }, { value: 'center', label: 'Center', glyph: 'inlineCenter' },
     { value: 'end', label: 'End', glyph: 'inlineEnd' }, { value: 'stretch', label: 'Stretch', glyph: 'inlineStretch' }
   ]);
-  const gridOrder = row(childGrid, 'fw-dz-order');
-  const gridOrderToggle = toggleField(ctx, gridOrder, 'Order', 'order', orderChoices);
-  const gridOrderValue = numberField(ctx, gridOrder, 'Order', 'order', { integer: true, plain: true, className: 'fw-dz-bare' });
-  synced.push(columnSpan, rowSpan, columnLine, rowLine, gridAlign, gridJustify, gridOrderToggle, gridOrderValue);
+  synced.push(columnSpan, rowSpan, columnLine, rowLine, gridAlign, gridJustify);
+  const order = row(child, 'form-grid fw-dz-order');
+  ctx.addStyle(order, 'Order', 'order');
+  synced.push(toggleField(ctx, order, null, 'order', [{ value: '', label: 'None', glyph: 'none' }, { value: '-1', label: 'First', glyph: 'first' }, { value: '999', label: 'Last', glyph: 'last' }]));
 
   const more = advanced(block);
+  ctx.addStyle(more, 'Grid columns', 'grid-template-columns', undefined, true);
+  ctx.addStyle(more, 'Grid rows', 'grid-template-rows', undefined, true);
+  const display = selectField(ctx, more, 'Display', 'display', DISPLAYS.map(value => ({ value, label: value })), { read: readDisplay });
+  synced.push(display);
+  fields.set('display', display.select);
   ctx.addStyle(more, 'Align', 'align-items', ['', 'stretch', 'flex-start', 'center', 'flex-end', 'baseline', 'start', 'end']);
   ctx.addStyle(more, 'Justify', 'justify-content', ['', 'flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly']);
   ctx.addStyle(more, 'Wrap', 'flex-wrap', ['', 'nowrap', 'wrap', 'wrap-reverse']);

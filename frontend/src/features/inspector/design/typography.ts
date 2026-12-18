@@ -1,7 +1,10 @@
 import { advanced, row, type DesignContext, type Part } from './context';
-import { numberField, selectField, toggleField, type Synced } from './field';
+import { label } from '../../../i18n';
+import { element } from '../../../ui/dom';
+import { toggleField, type Synced } from './field';
+import { glyph } from './glyphs';
 
-const WEIGHTS: [string, string][] = [['100', 'Thin'], ['200', 'Extra light'], ['300', 'Light'], ['400', 'Normal'], ['500', 'Medium'], ['600', 'Semi bold'], ['700', 'Bold'], ['800', 'Extra bold'], ['900', 'Black']];
+const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
 
 export function installTypography(ctx: DesignContext): Part {
   const synced: Synced[] = [];
@@ -9,20 +12,20 @@ export function installTypography(ctx: DesignContext): Part {
   const block = ctx.section(ctx.pane, 'Typography');
   const top = row(block, 'fw-dz-inline');
   ctx.addStyle(top, 'Family', 'font-family');
-  const weight = selectField(ctx, top, 'Weight', 'font-weight', [...WEIGHTS.map(([value, name]) => ({ value, label: '{0} - {1}', values: [value, { t: name }] })), { value: 'normal', label: 'normal' }, { value: 'bold', label: 'bold' }]);
-  synced.push(weight);
+  ctx.addStyle(top, 'Weight', 'font-weight', ['', ...WEIGHTS, 'normal', 'bold']);
   ctx.addStyle(top, 'Color', 'color');
-  const three = row(block, 'fw-dz-three');
-  const size = numberField(ctx, three, 'Size', 'font-size', { keywords: ['inherit', 'smaller', 'larger', 'small', 'medium', 'large'], placeholder: '16', search: 'Font size' });
-  const height = numberField(ctx, three, 'Height', 'line-height', { keywords: ['normal', 'inherit'], placeholder: 'normal', search: 'Line height' });
-  const spacing = numberField(ctx, three, 'Spacing', 'letter-spacing', { keywords: ['normal', 'inherit'], placeholder: 'normal', search: 'Letter spacing' });
-  synced.push(size, height, spacing);
-  fields.set('font-size', size.input);
+  const numbers = row(block, 'fw-dz-two form-grid');
+  ctx.addStyle(numbers, 'Font size', 'font-size');
+  ctx.addStyle(numbers, 'Line height', 'line-height');
+  ctx.addStyle(numbers, 'Letter spacing', 'letter-spacing');
   const toggles = row(block, 'fw-dz-toggles');
-  synced.push(toggleField(ctx, toggles, null, 'text-align', [
-    { value: 'left', label: 'Align left', glyph: 'alignLeft' }, { value: 'center', label: 'Align center', glyph: 'alignCenter' },
-    { value: 'right', label: 'Align right', glyph: 'alignRight' }, { value: 'justify', label: 'Justify', glyph: 'alignJustify' }
-  ]));
+  ctx.addSegments(toggles, 'Text alignment', 'text-align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['justify', 'Justify']]);
+  const ALIGN = { left: 'alignLeft', center: 'alignCenter', right: 'alignRight', justify: 'alignJustify' } as const;
+  for (const node of toggles.querySelectorAll<HTMLButtonElement>('.fw-seg-btn')) {
+    const name = element('span', 'fw-cf-sr');
+    label(name, node.textContent || '');
+    node.replaceChildren(glyph(ALIGN[node.dataset.value as keyof typeof ALIGN]), name);
+  }
   synced.push(toggleField(ctx, toggles, null, 'text-decoration', [
     { value: 'none', label: 'No decoration', glyph: 'none' }, { value: 'underline', label: 'Underline', glyph: 'underline' }, { value: 'line-through', label: 'Strikethrough', glyph: 'strike' }
   ]));
@@ -50,10 +53,9 @@ export function installAppearance(ctx: DesignContext): Part {
   const block = ctx.section(ctx.pane, 'Appearance');
   const grid = row(block, 'form-grid');
   ctx.addStyle(grid, 'Background', 'background', undefined, true);
-  const pair = row(block, 'fw-dz-two');
-  const radius = numberField(ctx, pair, 'Radius', 'border-radius', { keywords: ['0', '4px', '8px', '16px', '9999px', '50%'], placeholder: '0' });
-  const opacity = numberField(ctx, pair, 'Opacity', 'opacity', { keywords: ['1', '0.75', '0.5', '0.25', '0'], placeholder: '1' });
-  synced.push(radius, opacity);
+  const pair = row(block, 'fw-dz-two form-grid');
+  ctx.addStyle(pair, 'Radius', 'border-radius');
+  ctx.addStyle(pair, 'Opacity', 'opacity');
   const rest = row(block, 'form-grid');
   ctx.addStyle(rest, 'Border', 'border', undefined, true);
   ctx.addStyle(rest, 'Object fit', 'object-fit', ['', 'cover', 'contain', 'fill']);

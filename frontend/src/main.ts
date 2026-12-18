@@ -685,7 +685,7 @@ breakpointBadge.append(scopeLabel);
 elementGrid.append(breakpointBadge);
 elementSection.append(elementGrid);
 const designKit = installDesign({
-  pane: designPane, section, addStyle, overlay, run,
+  pane: designPane, section, addStyle, addSegments, overlay, run,
   read: key => sourceKit.read(key),
   write: styles => sourceKit.write(styles),
   parent: key => sourceKit.parent(key),
@@ -1379,7 +1379,7 @@ const controlKit = installControls({
   fields: styleFields, overlay, state: () => lastState, setStyle, scope: key => `${sourceKit.scope()}|${key}`,
   setStyles: styles => sourceKit.write(Object.fromEntries(Object.entries(styles).map(([name, content]) => [name, content.trim() || null]))),
   status: (message, error) => status(message, error),
-  values: key => ({ value: sourceKit.own(key), inherited: sourceKit.inherited(key) }),
+  values: key => ({ value: sourceKit.own(key), inherited: sourceKit.read(key).shown }),
   changed: () => { value(designFieldsSelect, controlKit.defaultRaw() ? 'css' : 'controls'); designFieldsAll.disabled = !controlKit.own(); },
   trial: { live: (key, value) => tryKit.live(key, value), settled: key => tryKit.settled(key) }
 });

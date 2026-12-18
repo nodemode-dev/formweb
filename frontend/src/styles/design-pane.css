@@ -116,3 +116,21 @@ select.fw-cf-input { height: var(--ctl-md); border: 1px solid var(--line-1); bor
 .fw-pop-hint[hidden] { display: none; }
 .fw-pop-empty { padding: 6px 8px; color: var(--text-muted); font-size: var(--fs-11); }
 .fw-pop-empty[hidden], .fw-pop-title[hidden], .fw-pop-row[hidden] { display: none; }
+
+.fw-dz-section .field.fw-ctl { gap: var(--space-1); }
+.fw-dz-section .fw-ctl > .fw-ctl-row { height: var(--ctl-md); border: 1px solid var(--line-1); border-radius: var(--radius); background: var(--surface-field); }
+.fw-dz-section .fw-ctl > .fw-ctl-row:focus-within { border-color: var(--accent-line); }
+.fw-dz-section .fw-ctl > .fw-ctl-row > input { height: 100%; min-height: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius); background: transparent; box-shadow: none; outline: none; font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.fw-dz-section .fw-ctl > .fw-ctl-row > .fw-ctl-lead:not(:empty) { margin-left: var(--space-1); }
+.fw-dz-section .fw-ctl > .fw-ctl-row > .fw-ctl-trail:not(:empty) { align-self: stretch; margin-left: 0; }
+.fw-dz-section .fw-ctl-trail > .fw-unit { height: 100%; min-height: 0; padding: 0 var(--space-2) 0 var(--space-1); border: 0; background-image: none; border-radius: 0 var(--radius) var(--radius) 0; background-color: transparent; color: var(--text-muted); font-size: var(--fs-9); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.fw-dz-section .fw-ctl-trail > .fw-unit:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+.fw-dz-section .fw-ctl-below { --range-box: 10px; --range-thumb: 10px; --range-track: 2px; margin-top: -2px; }
+.fw-dz-section .fw-ctl-below .fw-slider-thumb { border-width: 1px; }
+.fw-dz-section .fw-dz-toggles { align-items: flex-end; }
+.fw-dz-section .fw-dz-toggles > .field.full { flex: none; gap: var(--space-1); }
+.fw-dz-section .fw-dz-toggles .fw-seg { display: inline-flex; flex-wrap: nowrap; }
+.fw-dz-section .fw-dz-toggles .fw-seg-btn { display: inline-grid; place-items: center; flex: none; width: var(--ctl-sm); padding: 0; }
+.fw-dz-section .fw-seg-btn .fw-glyph { width: 16px; height: 16px; }
+.fw-dz-section .fw-dz-display .fw-seg-btn { height: var(--ctl-sm); }
+.fw-dz-section .fw-dz-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
