@@ -4,6 +4,7 @@ frozen beside the engine in the desktop app."""
 from fastapi import APIRouter
 from starlette.responses import PlainTextResponse
 
+from . import timeline_plugin
 from .config import NOTICES_PATH
 from .engine import EngineError
 
@@ -24,4 +25,4 @@ def notices():
         raise EngineError('The third-party notices are not in this build. THIRD-PARTY-NOTICES.txt beside the app holds them.', 404) from error
     if len(text) > NOTICES_CAP:
         raise EngineError('The third-party notices file is larger than expected, so it was not sent.', 500)
-    return PlainTextResponse(text)
+    return PlainTextResponse(text + timeline_plugin.notice())

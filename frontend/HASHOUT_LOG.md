@@ -1,5 +1,22 @@
 # Frontend context map
 
+## The Timeline panel and the anime.js plugin card · v0.48.0 (2026-12-18)
+
+- refers-to: `src/features/timeline/` (new: `index.ts` installTimeline, `model.ts`, `plugin.ts`), `src/styles/timeline.css` (new), `src/ui/canvas.ts` (`timeline` layer), `src/features/try/types.ts` (LayerName), `src/ui/icons.ts` (pause), `src/styles/app.css` (`stage-panel` fourth row), `src/main.ts` (install, Preferences > Plugins card, `timeline.refresh()` in `update`, export warning), `src/i18n` (69 strings in 23 languages)
+- logged: v0.48.0 · 2026-12-18, issue #66 part 3
+
+Why. The reporter asked for a Flash-style timeline driven by anime.js; the owner chose a single main timeline per page plus nested timelines of groups and components, with anime.js as an optional plugin the person installs.
+
+Panel. A `section.fw-tl` appended to `stage-panel` before the bottom toolbar, in a fourth `auto` row, `hidden` until Window > Timeline opens it (its open state and height are kept in `localStorage` and applied before first paint, so nothing moves at load). It is built once: head (path, transport, FPS and length, Loop, Yoyo, Plays with its element and scroll markers, Starts at for nested ones, Ease and Value for selected keys, buttons) and one scroller with a sticky ruler, rows and the playhead. `paint()` patches everything with `keyed()` (rows by node and property, keys by frame, tweens by frame pair, ticks, labels, crumbs); the playhead moves by transform; scrubbing never repaints rows. Without the plugin, or in the plugin view, the scroller hides and the empty block shows the card.
+
+Gestures. Pointer events throughout (mouse, pen and touch; keys, clip bars, the ruler and the grip have `touch-action: none`, empty frames keep touch scrolling and a tap there moves the playhead). A key drag shows by `translate` on the selected key nodes and sends one `timeline.keys.move` at the end; Alt at the start stretches from the first or last key; the lasso hit-tests the data, not the DOM. Copy and paste keep keys relative to the first; one key set pastes onto the selected element. Every gesture is one command or one `commands()` batch, so one undo step. The scroller has `data-no-keys` (so the global keymap leaves Ctrl+C, Ctrl+V and Delete to it) and calls `edit.undo` and `edit.redo` itself.
+
+Preview. `model.ts` samples a timeline at a frame with the anime.js curves (Penner eases with anime's `easeInExpo`, `steps` with floor, Back and Elastic parameters; cubic-bezier and spring reuse `motion/interpolate.ts`), nested timelines with the export's loop and yoyo arithmetic, composes transform parts in the export's fixed order and sets the canvas `timeline` layer, which restyles only touched nodes and goes away when the panel closes. Values and styles never reach the site.
+
+Traps. `ready` is a `const` defined after the install in `main.ts`, so the host gets `() => ready()`. `state()` throws until the engine connects, so `paint` and the install offer check `live()` first. Selecting an element does not change the state, so `update` calls `timeline.refresh()` to re-enable the head buttons. The add-property list needs `select.fw-tl-addprop:not([multiple]):not([size])` to beat the global select chevron. A new browser profile claims a fresh window key; scripts that open a second browser against one service get 403s.
+
+Plugin card. `plugin.ts` keeps one state for every card (panel and Preferences) and patches each card in place: not installed, the latest version and its sha512 after Check, Install or Update for exactly that pair, Remove, the licence line. The editor never loads anime.js; previews and exports get it from the service. Opening a project with timelines while the plugin is missing shows a notice with Install...; the data stays untouched.
+
 ## The window tests on the compact Design pane · v0.47.0 fixes (2026-12-17)
 
 - refers-to: `src/features/inspector/controls/slider.ts` and `src/styles/control-slider.css` (restored whole from `93251300^`), `controls/index.ts` registerSlider; `src/features/inspector/design/index.ts` installDesign (section order, `fw-dz-section`), `context.ts` advanced, DesignContext.addSegments, `layout.ts`, `size.ts`, `typography.ts`; `src/styles/design-pane.css` (the compact field rules at the end); `src/main.ts` installDesign options, controlKit `values`

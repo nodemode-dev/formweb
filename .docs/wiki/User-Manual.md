@@ -29,6 +29,7 @@ On a narrow window, menus that do not fit move into a **More menus** button (thr
 | [[Manual-Start-and-Files]] | Home, the eight demos, new sites, opening, saving, importing, `.fweb` and `.fpub` files |
 | [[Manual-Pages-Layers-and-Canvas]] | The Pages and Layers lists, selecting, dragging, the right-click menus, the Edit, Insert, Page and Arrange menus |
 | [[Manual-Design-and-Inspector]] | The right panel tabs, breakpoints, design tokens, variables, the brand kit, Assets and Inspect |
+| [[Manual-Timeline]] | The optional Timeline (anime.js) plugin: keys, eases, labels, nested timelines, triggers and export |
 | [[Manual-Vector-and-Boards]] | The Vector menu and tools, design board pages, frames and Play prototype |
 | [[Manual-CMS-Library-and-Components]] | CMS collections, localization, the Library, components, stock icons and photos, team libraries, Website studio |
 | [[Manual-Preview-Audit-and-Export]] | Preview as published, the Live responsive preview, the audit, export, Publish and Send to FormPublisher |

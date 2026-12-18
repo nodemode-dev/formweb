@@ -84,7 +84,7 @@ export class Canvas {
   private stateStyle: HTMLStyleElement | null = null;
   private faceStyle?: HTMLStyleElement;
   private motionFrame: Record<string, Record<string, string>> | null = null;
-  private layers: Record<LayerName, LayerFrame | null> = { play: null, trial: null };
+  private layers: Record<LayerName, LayerFrame | null> = { play: null, trial: null, timeline: null };
   private posters: Record<string, string> = {};
   private posterLights: Record<string, string> = {};
   private posterNodes = new Map<string, HTMLElement>();
@@ -505,6 +505,7 @@ export class Canvas {
       }
     };
     over(this.motionFrame?.[id]);
+    over(this.layers.timeline?.[id]);
     over(this.layers.play?.[id]);
     over(this.layers.trial?.[id]);
     const nextStyles = new Set<string>();

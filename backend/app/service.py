@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from contextvars import ContextVar
 
-from . import claude_code, seal
+from . import claude_code, seal, timeline_plugin
 from .access import LOCAL_OWNER, AccessControl, actor
 from .assets import ProjectTooLarge, bundle_assets, file_bytes, project_envelope, write_project_archive
 from .collaboration import Collaboration
@@ -311,7 +311,7 @@ class Studio:
         params = {'formsEndpoint': PUBLIC_BASE}
         if locale is not None:
             params['locale'] = locale
-        result = await self.engine.request('export', params)
+        result = await self.engine.request('export', timeline_plugin.export_params(params))
         if any('data-fw-form="true"' in file['content'] for file in result['files']):
             site = (await self.engine.request('state'))['site']
             found = local_forms(site, result)
@@ -358,7 +358,7 @@ class Studio:
             temp = root / ('.pending-' + uuid4().hex)
             target = root / version
             runtime_token = self.releases.runtime_token()
-            result = bundle_assets(await self.engine.request('export', {'locale': state['site'].get('defaultLocale', 'en'), 'formsEndpoint': f'{PUBLIC_BASE}/published/{slug}/{version}', 'baseUrl': f'{PUBLIC_BASE}/published/{slug}/{version}/', 'privateMembers': True, 'passwordRoutes': self.passwords.routes(state['site']['id']), 'runtimeToken': runtime_token}))
+            result = bundle_assets(await self.engine.request('export', timeline_plugin.export_params({'locale': state['site'].get('defaultLocale', 'en'), 'formsEndpoint': f'{PUBLIC_BASE}/published/{slug}/{version}', 'baseUrl': f'{PUBLIC_BASE}/published/{slug}/{version}/', 'privateMembers': True, 'passwordRoutes': self.passwords.routes(state['site']['id']), 'runtimeToken': runtime_token})))
             try:
                 temp.mkdir()
                 for file in result['files']:

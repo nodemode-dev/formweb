@@ -110,6 +110,10 @@ Each demo site stores its fonts inside its `.fweb`, and `preview.html` carries t
 | Oswald (400, 700) | Harbour Ferries | Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont) | `licenses/OFL-Oswald.txt` |
 | Work Sans (400, 700) | Harbour Ferries | Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans) | `licenses/OFL-WorkSans.txt` |
 
+## Optional download: anime.js
+
+The Timeline (anime.js) plugin is optional and is not part of FormWeb's source or installers. When you install it, FormWeb downloads anime.js from the npm registry and checks it against the sha512 hash the registry publishes. anime.js is released under the MIT License, Copyright (c) 2025 Julian Garnier (https://animejs.com, https://github.com/juliangarnier/anime). Settings > About shows the licence of the copy you installed, and every exported page that uses a timeline carries it at the top of `assets/vendor/anime-<version>.umd.min.js`.
+
 ## Trademarks
 
 Framer is a trademark of Framer B.V. Webflow is a trademark of Webflow, Inc. Adobe and Illustrator are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Other names are the property of their owners. They are used only to describe research, compatibility and file formats; FormWeb is not affiliated with or endorsed by them. FormWeb's tools carry its own names (Shape Crafter, Fill Regions, Trace Image, Pin Warp) and no other product's sample files, presets or icons are bundled.

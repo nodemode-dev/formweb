@@ -474,7 +474,8 @@ def bundle_assets(result: dict):
             lines.extend(['Lucide icons licence', '', notice.read_text(encoding='utf-8')])
         files.append({'path': 'CREDITS.txt', 'content': '\n'.join(lines)})
     files.append({'path': 'asset-access.json', 'content': json.dumps(access, sort_keys=True)})
-    return {**result, 'files': files}
+    from .timeline_plugin import attach
+    return attach({**result, 'files': files})
 
 
 def file_bytes(file: dict):

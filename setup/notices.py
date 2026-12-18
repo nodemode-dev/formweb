@@ -35,7 +35,16 @@ TARGETS = (
      "platform_machine": "AMD64", "platform_python_implementation": "CPython", "implementation_name": "cpython"},
 )
 RULE = "=" * 78
-HEADER_LINE = re.compile(r"^(python|npm|crate|runtime): (\S+) (\S+)$")
+HEADER_LINE = re.compile(r"^(python|npm|crate|runtime|optional): (\S+) (\S+)$")
+# Optional downloads the person installs on request: never in the repository or the installers, listed so the notices
+# name them with their licence. The installed copy's own licence is what Settings > About shows.
+OPTIONAL = (
+    ("animejs", "latest", "MIT", "https://registry.npmjs.org/animejs (https://github.com/juliangarnier/anime)",
+     "legal/third-party/optional/animejs/LICENSE.md",
+     "Not shipped. The Timeline (anime.js) plugin downloads the latest anime.js from the npm registry into FormWeb's "
+     "data folder when the person installs it, after checking the registry's sha512 integrity hash, and exported pages "
+     "that use a timeline carry that version with its licence. The text below is the licence of anime.js 5.1.0."),
+)
 LICENCE_NAME = re.compile(r"^(licen[cs]e|copying|notice|authors|copyright)", re.IGNORECASE)
 LICENCE_DIR = re.compile(r"(^|/)licen[cs]es?/", re.IGNORECASE)
 CODE_SUFFIXES = (".py", ".pyc", ".pyi", ".so", ".dylib", ".pyd", ".dll")
@@ -61,7 +70,7 @@ CRATE_NOTES = {
     "missing": ("Its source was not available in the local cargo registry where this file was generated, so its "
                 "licence files are not included; the SPDX licence and repository above are from crates.io."),
 }
-KIND_ORDER = {"runtime": 0, "python": 1, "npm": 2, "crate": 3}
+KIND_ORDER = {"runtime": 0, "python": 1, "npm": 2, "crate": 3, "optional": 4}
 BEGIN = re.compile(r"^\[\[ begin file (.+) \]\]$")
 SHARED_REF = re.compile(r"^\[\[ file (.+): shared text (T\d+) \]\]$")
 SHARED_BEGIN = re.compile(r"^\[\[ begin shared text (T\d+) \]\]$")
@@ -338,7 +347,15 @@ def generate(offline: bool, metadata: bool) -> List[Section]:
         if section.kind == "python" and section.name not in closure and (pin is None or pin == section.version):
             kept.append(section)
             print(f"kept from the previous file (not installed here): {section.name} {section.version}", file=sys.stderr)
-    return [runtime_section(), *python_sections(closure), *kept, *npm_sections(), *crate_sections(offline, metadata)]
+    return [runtime_section(), *python_sections(closure), *kept, *npm_sections(), *crate_sections(offline, metadata), *optional_sections()]
+
+
+def optional_sections() -> List[Section]:
+    out = []
+    for name, version, licence, source, path, note in OPTIONAL:
+        with open(os.path.join(REPO, path), encoding="utf-8") as handle:
+            out.append(Section("optional", name, version, licence, source, [(os.path.basename(path), handle.read())], note))
+    return out
 
 
 def _compare(kind: str, expected: Set[Tuple[str, str]], listed: Set[Tuple[str, str, str]]) -> List[str]:
@@ -365,6 +382,7 @@ def check(path: str = OUT) -> List[str]:
             problems.append(f"python {name} {dist.version} ships but has no notice")
     problems += _compare("npm", {(n, m["version"]) for n, m in npm_production(os.path.join(REPO, "frontend", "package-lock.json"))}, listed)
     problems += _compare("crate", set(notices_crates.shipped_crates(REPO)), listed)
+    problems += _compare("optional", {(name, version) for name, version, *_rest in OPTIONAL}, listed)
     if not any(kind == "runtime" for kind, _name, _version in listed):
         problems.append("the Python runtime has no notice")
     problems += [f"{s.kind} {s.name} {s.version} has neither a licence text nor a note saying why"

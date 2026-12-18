@@ -33,6 +33,7 @@ Work down this list and stop at the first row that fits.
 | A scroll-linked story: pinned stage, tracks of keyframes, markers | native scene | kind `scenes`, edit one track with `motion_track` |
 | Endless marquee, spin, float, custom keyframes | native loop | kind `loops` |
 | A number that counts up | native counter | kind `counters` |
+| A Flash-style sequence: several elements keyed frame by frame with eases, labels, loop or yoyo, a group playing its own looping clip inside it, played on load, scroll, view, click or hover | timeline (0.48.0, needs the person's Timeline (anime.js) plugin for export) | `edit_timelines`: `timeline.create` `{page}`, then `timeline.key.set` `{timeline, node, prop, frame, value, ease?}` per key in one `apply_commands` batch; `timeline.create` `{owner, start}` for a nested clip; `timeline.update` `{id, patch:{trigger, loop, yoyo, range}}`. Without the plugin the export leaves timelines out with a warning; ask the person to install it in Preferences > Plugins |
 | Split text, typewriter, ghost text | native text | kind `text` |
 | Draggable cards, tilt, follow-cursor, proximity | native drag or pointer | kinds `drag`, `pointer` |
 | Accordion, tabs, filter, copy button, scroll-to, lightbox, theme toggle | native disclosure and actions | kinds `disclosure`, `actions` |

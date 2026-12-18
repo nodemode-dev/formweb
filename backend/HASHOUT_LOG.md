@@ -1,5 +1,21 @@
 # Backend context
 
+## The Timeline (anime.js) plugin: a hash-checked optional download, and edit_timelines · v0.48.0 (2026-12-18)
+
+- refers-to: `app/timeline_plugin.py` (new), `app/outside_fetch.py` (`registry` and `package` kinds, `TIMES`), `app/assets.py` (`bundle_assets` calls `attach`), `app/service.py` and `app/releases.py` (`export_params` at the export, publish and preview calls), `app/notices_route.py`, `app/window_key.py` (`/api/plugins` window-only), `app/main.py` (router, `X-FormWeb-Timelines`), `app/mcp_domains.py` (`edit_timelines`), `setup/notices.py` (`optional` sections)
+
+Why. The owner wants anime.js as an optional plugin "not included in the repo" that "pulls and installs the latest as a side-along like plugin", with attribution, and every download hash-pinned and never silently changed. So nothing is in `package.json`, the lockfiles or the installers.
+
+How. `check()` reads `https://registry.npmjs.org/animejs/latest` through `outside_fetch._get` (the one guarded network seam: public addresses only, verified TLS, at most 3 https redirects, a time limit and a size cap; the package kind gets 60 s and 8 MiB) and returns version, `dist.integrity` (sha512) and the tarball address, which must be `registry.npmjs.org/animejs/-/animejs-<version>.tgz`. `install(version, integrity)` takes the pair the person was shown, reads that version's record again and refuses if its integrity changed (409), downloads the tarball and refuses unless `sha512-` + base64 of its SHA-512 equals the integrity (compared with `hmac.compare_digest`). It opens the tarball in memory and reads three members by exact name (`package/package.json`, the licence, `package/dist/bundles/anime.umd.min.js`), each a regular file under a cap; nothing is extracted by path and nothing is run. package.json must name animejs, the same version and MIT; the licence must carry the MIT grant. The bundle and licence go to `DATA_DIR/plugins/timeline/<version>/` through a pending folder and a rename, then `plugin.json` (version, integrity, tarball, the bundle's SHA-256, copyright, licence text, time) through a temporary file and `replace`; other versions are removed after. `record()` re-hashes the bundle against the recorded SHA-256 (cached by the record's mtime), so a changed file counts as not installed. Updating is the same check and install by hand.
+
+Export. `export_params` adds `animeJs: {version}` to the export, publish and preview calls; the audit's internal export does not need it. `attach` adds `assets/vendor/anime-<version>.umd.min.js` (licence comment first, `*/` in the text defused) when the export has `assets/timelines.js` and its pages name that file; if the plugin changed in between it adds a warning instead. `bundle_assets` imports `attach` inside the function because `outside_fetch` imports `site_import`, which imports `assets`. `GET /api/export` sets `X-FormWeb-Timelines: left-out` when the engine left timelines out, so the window can say so.
+
+Access. `/api/plugins` is in `WINDOW_ONLY`: installing code that ships to sites is the person's step, never an agent's or another local client's. `GET /api/plugins/timeline` needs no key. `GET /api/notices` appends the installed licence.
+
+Agents. The ten `timeline.*` commands get `COMMAND_DOCS` lines and their own domain tool, `edit_timelines`, as style sources did; `agents/manifest.json` lists it.
+
+Notices. `setup/notices.py` has an `optional` section kind for downloads the person installs on request; `--check` requires the anime.js one, whose text is `legal/third-party/optional/animejs/LICENSE.md` (5.1.0, byte-for-byte). It was added to `THIRD-PARTY-NOTICES.txt` by hand in the rendered form (`render(parse(text)) == text` still holds) because regenerating the whole file needs every shipped package installed.
+
 ## Style source commands in the agent catalogue · v0.47.0 (2026-12-17)
 
 - refers-to: `app/mcp_domains.py` (`COMMAND_DOCS`, `DOMAINS`, `INSTRUCTIONS`)

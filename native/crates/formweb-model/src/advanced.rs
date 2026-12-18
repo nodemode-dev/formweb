@@ -87,7 +87,7 @@ pub fn validate_extensions_now(site: &Site) -> Result<(), String> {
             "design"=>design(site,value)?, "components"=>components(site,value)?, "libraries"=>libraries(site,value)?,
             "cms"=>cms(site,value)?, "localization"=>localization(site,value)?, "seo"=>seo(site,value)?,
             "behaviors"=>behaviors(site,value)?, "motion"=>crate::motion::validate(site,value)?, "forms"=>forms(site,value)?, "integrations"=>integrations(site,value)?, "code"=>code(site,value)?, "variables"=>crate::variables::validate(site,value)?,
-            "boards"=>boards(site,value)?,
+            "boards"=>boards(site,value)?, "timelines"=>crate::timelines::validate(site,value)?,
             _=>return Err(format!("unknown extension group {group}")),
         }
     }

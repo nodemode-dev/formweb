@@ -17,9 +17,10 @@ from .engine import EngineError
 from .site_import import CSS_URL, JS_TYPES, URL_MAX, outside_file
 
 KINDS = ('stylesheet', 'script', 'font')
-CAPS = {'stylesheet': 256 * 1024, 'script': 512 * 1024, 'font': min(2 * 1024 * 1024, MAX_FONT_BYTES)}
-NOUNS = {'stylesheet': 'stylesheet', 'script': 'script', 'font': 'font file'}
-ACCEPT = {'stylesheet': 'text/css', 'script': 'text/javascript, application/javascript', 'font': 'font/woff2'}
+CAPS = {'stylesheet': 256 * 1024, 'script': 512 * 1024, 'font': min(2 * 1024 * 1024, MAX_FONT_BYTES), 'registry': 256 * 1024, 'package': 8 * 1024 * 1024}
+NOUNS = {'stylesheet': 'stylesheet', 'script': 'script', 'font': 'font file', 'registry': 'package record', 'package': 'package'}
+ACCEPT = {'stylesheet': 'text/css', 'script': 'text/javascript, application/javascript', 'font': 'font/woff2', 'registry': 'application/json', 'package': 'application/octet-stream'}
+TIMES = {'package': 60.0}
 SCRIPT_TYPES = frozenset(kind for kind in JS_TYPES if kind and kind != 'module')
 SECONDS = 10.0
 REDIRECTS = 3
@@ -163,7 +164,7 @@ def _media(value: str | None) -> str:
 
 def _get(url: str, kind: str) -> tuple[bytes, str, str]:
     """The body of one file and its media type, following at most REDIRECTS https redirects, all within SECONDS."""
-    deadline = time.monotonic() + SECONDS
+    deadline = time.monotonic() + TIMES.get(kind, SECONDS)
     current = _check(url)
     for hop in range(REDIRECTS + 1):
         parts = urlsplit(current['url'])
@@ -212,7 +213,7 @@ def _get(url: str, kind: str) -> tuple[bytes, str, str]:
                     raise EngineError(f'The {NOUNS[kind]} is larger than {CAPS[kind] // 1024:,} KiB, the most that is downloaded for one.', 413)
             return bytes(body), media, current['host']
         except (TimeoutError, socket.timeout) as error:
-            raise EngineError(f'The {NOUNS[kind]} took longer than {SECONDS:.0f} seconds to download, so it was left out.', 504) from error
+            raise EngineError(f'The {NOUNS[kind]} took longer than {TIMES.get(kind, SECONDS):.0f} seconds to download, so it was left out.', 504) from error
         except (http.client.HTTPException, ssl.SSLError, OSError) as error:
             raise EngineError(f'The download of the {NOUNS[kind]} broke off.', 502) from error
         finally:

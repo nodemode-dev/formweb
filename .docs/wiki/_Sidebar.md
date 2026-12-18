@@ -9,6 +9,7 @@
 - [[Manual-Start-and-Files]]
 - [[Manual-Pages-Layers-and-Canvas]]
 - [[Manual-Design-and-Inspector]]
+- [[Manual-Timeline]]
 - [[Manual-Vector-and-Boards]]
 - [[Manual-CMS-Library-and-Components]]
 - [[Manual-Preview-Audit-and-Export]]

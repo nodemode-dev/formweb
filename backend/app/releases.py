@@ -8,6 +8,7 @@ import time
 from pathlib import PurePosixPath
 
 from .assets import bundle_assets, file_bytes
+from . import timeline_plugin
 from .config import DATA_DIR, PUBLIC_BASE
 from .engine import EngineError
 from .store import now
@@ -174,7 +175,7 @@ class Releases:
             params = {'formsEndpoint': f'{PUBLIC_BASE}/preview/{token}', 'preview': True, 'previewToken': token, 'privateMembers': True}
             if locale:
                 params['locale'] = locale
-            result = bundle_assets(await self.studio.engine.request('export', params))
+            result = bundle_assets(await self.studio.engine.request('export', timeline_plugin.export_params(params)))
             folder = DATA_DIR / 'previews' / token
             folder.mkdir(parents=True)
             try:
