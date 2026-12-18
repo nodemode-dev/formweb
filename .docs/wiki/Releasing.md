@@ -30,7 +30,7 @@ The last commit of a release is `chore(release): X.Y.Z`. The v0.45.0 release com
 | `frontend/package.json`, `frontend/package-lock.json` | The window's version |
 | `README.md` | The version badges |
 | `.claude/skills/formweb-harness/SKILL.md`, `.agents/skills/formweb-harness/SKILL.md` | The harness skill's version line, kept identical |
-| `.docs/wiki/Home.md` | Current version |
+| `.docs/wiki/Home.md` | The `Release version: X.Y.Z.` line at the top, which `backend/tests/test_f4_versions.py` reads |
 | `CHANGELOG.md` | The new `## X.Y.Z · date` section |
 
 ## The pull request flow
