@@ -5,7 +5,7 @@ import type { Trial, TrialOwner, TryKit, TryOptions } from './types';
 import '../../styles/try-list.css';
 
 interface Field { select: HTMLSelectElement; key: string; label: string }
-interface Row { value: string; english: string | null; shown: string }
+interface Row { value: string; english: string | null; shown: string; hint: string }
 
 const MARGIN = 8;
 const GAP = 4;
@@ -203,7 +203,7 @@ export function installChoiceLists(kit: TryKit, options: TryOptions): void {
   }
 
   function rowsOf(select: HTMLSelectElement): Row[] {
-    return Array.from(select.options).map(option => ({ value: option.value, english: englishOf(option), shown: option.text }));
+    return Array.from(select.options).map(option => ({ value: option.value, english: englishOf(option), shown: option.text, hint: option.dataset.hint || '' }));
   }
 
   function open(target: Field): void {
@@ -216,12 +216,16 @@ export function installChoiceLists(kit: TryKit, options: TryOptions): void {
       node.setAttribute('role', 'option');
       const tick = element('span', 'fw-tlist-tick');
       tick.append(icon('check'));
-      node.append(tick, element('span', 'fw-tlist-name'));
+      const hint = element('span', 'fw-tlist-hint');
+      hint.setAttribute('aria-hidden', 'true');
+      node.append(tick, element('span', 'fw-tlist-name'), hint);
       return node;
     }, (node, row) => {
-      const name = node.lastElementChild as HTMLElement;
+      const name = node.querySelector<HTMLElement>('.fw-tlist-name')!;
       if (row.english !== null) { name.removeAttribute('data-no-i18n'); label(name, row.english); }
       else { name.dataset.noI18n = ''; text(name, row.shown); }
+      const hint = node.querySelector<HTMLElement>('.fw-tlist-hint')!;
+      if (hint.dataset.hint !== row.hint) hint.dataset.hint = row.hint;
     });
     nodes = Array.from(pop.children) as HTMLElement[];
     labelAttr(pop, 'aria-label', target.label);
@@ -243,7 +247,7 @@ export function installChoiceLists(kit: TryKit, options: TryOptions): void {
   }
 
   function nameAt(index: number): string {
-    return nodes[index]?.lastElementChild?.textContent || rows[index]?.shown || '';
+    return nodes[index]?.querySelector('.fw-tlist-name')?.textContent || rows[index]?.shown || '';
   }
 
   function tryAt(index: number): void {
@@ -264,7 +268,7 @@ export function installChoiceLists(kit: TryKit, options: TryOptions): void {
       trial = kit.begin(mine);
     }
     tried = rows[index].value;
-    trial!.put(rows[index].value, nameAt(index));
+    trial!.put(rows[index].value, rows[index].hint ? `${nameAt(index)} ${rows[index].hint}` : nameAt(index));
     mark();
     reveal();
   }
