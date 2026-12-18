@@ -150,15 +150,16 @@ export function addPath(parent: string, id: string, subs: SubPath[], paint: Pain
   return { command: 'node.add', params: { parent, node: { id, tag: 'path', name, attrs: { ...geometryAttrs(subs), ...paintAttrs({ ...paint, align: 'center' }) } } } };
 }
 
-export function addSvg(parent: string, id: string, box: { left: number; top: number; width: number; height: number }, name = 'Vector'): Command {
+export function addSvg(parent: string, id: string, box: { left: number; top: number; width: number; height: number }, name = 'Vector', view?: { box: [number, number, number, number]; stretch: boolean }): Command {
   const w = Math.max(1, Math.round(box.width * 100) / 100), h = Math.max(1, Math.round(box.height * 100) / 100);
+  const viewBox = view ? view.box.map(v => String(Number(v.toPrecision(7)))).join(' ') : `0 0 ${w} ${h}`;
   return {
     command: 'node.add',
     params: {
       parent,
       node: {
         id, tag: 'svg', name,
-        attrs: { viewBox: `0 0 ${w} ${h}`, width: String(w), height: String(h) },
+        attrs: { viewBox, width: String(w), height: String(h), ...(view?.stretch ? { preserveAspectRatio: 'none' } : {}) },
         styles: { position: 'absolute', left: `${Math.round(box.left * 100) / 100}px`, top: `${Math.round(box.top * 100) / 100}px`, overflow: 'visible' }
       }
     }

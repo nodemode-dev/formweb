@@ -27,6 +27,7 @@ export interface VectorHandle {
   setTool(tool: ToolId | null): void;
   togglePanel(): void;
   active(): boolean;
+  importSvg(text: string, name?: string): Promise<boolean>;
 }
 
 const MENU = 'Vector';
@@ -156,6 +157,7 @@ export function installVector(ctx: VectorContext, options: { shortcuts?: boolean
     refresh: () => editor.refresh(),
     setTool: tool => editor.setTool(tool),
     togglePanel: () => panel.toggle(),
-    active: () => editor.tool !== null
+    active: () => editor.tool !== null,
+    importSvg: (text, name) => editor.importText(text, name)
   };
 }

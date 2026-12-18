@@ -45,6 +45,8 @@ import { StockLibrary } from './features/stock-library';
 import { AiWriter, SiteGenerator } from './features/ai-writer';
 import { providerRows } from './features/llm/providers';
 import { installVector } from './vector';
+import { looksLikeSvg } from './vector/sanitize';
+import { FileImport, IMPORT_ACCEPT, type PendingSvg } from './features/file-import';
 import { installWishlist } from './features/wishlist';
 import { SECTIONS, STARTERS, STARTER_SITES, sectionCommands, type Command } from './features/sections';
 import { starterStyles } from './features/starter-elements';
@@ -95,6 +97,12 @@ mediaInput.type = 'file';
 mediaInput.accept = 'image/png,image/jpeg,image/webp,image/gif';
 mediaInput.hidden = true;
 document.body.append(mediaInput);
+const assetInput = element('input');
+assetInput.type = 'file';
+assetInput.accept = IMPORT_ACCEPT;
+assetInput.multiple = true;
+assetInput.hidden = true;
+document.body.append(assetInput);
 let selectedId = 'headline';
 let pageId = 'home';
 let breakpoint = 'desktop';
@@ -1236,6 +1244,55 @@ variablesPane.append(variablesPanel.element);
 const figPane = dialogPane('fig');
 const figImport = new FigImport({ notify: (message, error) => status(message, error), opened: pages => { if (pages[0]) openPage(pages[0]); } });
 figPane.append(figImport.element);
+const svgPane = dialogPane('svg-import');
+const svgMode = select([{ id: 'vector', name: 'As vector (editable paths)' }, { id: 'image', name: 'As image (an asset)' }]);
+const svgNote = element('p', 'micro');
+svgPane.append(element('p', 'empty-note', 'An SVG can come in as vector paths you edit with the Vector tools, or as an image that keeps every detail of the file. Scripts, links and anything the file loads from elsewhere are removed either way.'), field('Bring it in', svgMode), svgNote);
+let pendingSvgs: PendingSvg[] = [];
+let svgChoice = 'vector';
+const fileImport = new FileImport({
+  ready: () => !!lastState && !!scrim.hidden && !preview,
+  run: action => void run(action),
+  status: (message, error) => status(message, error),
+  over: on => stage.toggleAttribute('data-fw-file-over', on),
+  chooseSvg: files => {
+    pendingSvgs = files;
+    const editable = files.some(file => file.shapes > 0);
+    svgMode.options[0].disabled = !editable;
+    svgMode.value = editable ? svgChoice : 'image';
+    const first = files[0].clean, removed = files.reduce((sum, file) => sum + file.clean.removed, 0);
+    const size = files.length === 1 ? t('{0}: {1} by {2} px, viewBox {3}.', [files[0].name, Math.round(first.width), Math.round(first.height), first.viewBox.map(v => Math.round(v * 100) / 100).join(' ')]) : t('{0} SVG files.', [files.length]);
+    text(svgNote, [size, removed ? t('{0} unsafe or outside parts were removed.', [removed]) : '', editable ? '' : t('It has no shapes the vector tools can edit, so it comes in as an image.')].filter(Boolean).join(' '));
+    openDialog('svg-import');
+  },
+  insertImage: image => {
+    delete mediaInput.dataset.parent;
+    return insertElement('image', { ...image, styles: image.width > 0 ? { width: `${image.width}px`, 'max-width': '100%', height: 'auto' } : undefined });
+  },
+  addFont: async (url, face) => {
+    const map = readFonts(state());
+    if (Object.keys(map).length >= 16) throw new Error(t('A site holds up to 16 font faces.'));
+    const base = face.family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'font';
+    let id = base;
+    for (let n = 2; map[id]; n++) id = `${base}-${n}`;
+    map[id] = { family: face.family, src: url, weight: face.weight, style: face.style, display: 'swap' };
+    await command('design.set', { key: 'fonts', value: map });
+    status(t('Font {0} added. Set it in the Family style field of any element.', [face.family]));
+  },
+  openProject: async file => {
+    if (!(await mayReplace())) return;
+    await loadProjectFile(file);
+    status(t('Imported "{0}".', [file.name]));
+  },
+  openFig: file => { if (home.isShown) home.dismiss(); openDialog('fig'); void figImport.choose(file); }
+});
+fileImport.watch(document);
+void canvas.loaded().then(() => { const doc = canvas.frame.contentDocument; if (doc) fileImport.watch(doc); });
+assetInput.addEventListener('change', () => {
+  const files = Array.from(assetInput.files || []);
+  assetInput.value = '';
+  if (files.length) void run(() => fileImport.files(files));
+});
 const boardPane = dialogPane('board');
 const boardKind = select([{ id: 'frame', name: 'Frame' }, { id: 'rectangle', name: 'Rectangle' }, { id: 'ellipse', name: 'Ellipse' }, { id: 'image', name: 'Image' }]);
 const boardPreset = select([...BOARD_PRESETS.map(([id, name, w, h]) => ({ id, name: `${name} ${w} × ${h}` })), { id: 'custom', name: 'Custom size' }]);
@@ -1962,10 +2019,10 @@ function openDialog(id: string): void {
   if (!lastState && !['settings', 'help'].includes(id)) return;
   if (scrim.hidden) lastFocus = document.activeElement as HTMLElement;
   dialogMode = id;
-  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', fig: 'Import .fig file', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
+  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', fig: 'Import .fig file', 'svg-import': 'Import SVG', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
   text(dialogTitle, titles[id] || id);
   panes.forEach((pane, key) => { pane.hidden = key !== id; });
-  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', fig: 'Import', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
+  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', fig: 'Import', 'svg-import': 'Import', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
   dialogPrimary.hidden = !primaryLabels[id];
   dialogPrimary.disabled = false;
   text(dialogPrimary.querySelector('span')!, primaryLabels[id] || 'Apply');
@@ -2028,6 +2085,18 @@ async function performDialogAction(): Promise<void> {
   } else if (dialogMode === 'fig') {
     await figImport.submit();
     closeDialog();
+  } else if (dialogMode === 'svg-import') {
+    const files = pendingSvgs, asVector = svgMode.value === 'vector';
+    if (!svgMode.options[0].disabled) svgChoice = svgMode.value;
+    pendingSvgs = [];
+    closeDialog();
+    let vectors = 0, images = 0;
+    for (const file of files) {
+      if (asVector && file.shapes > 0) { if (await vector.importSvg(file.clean.svg, file.name)) vectors++; }
+      else { await fileImport.svgAsImage(file); images++; }
+    }
+    if (vectors + images > 1) status(t('{0} SVG files imported.', [vectors + images]));
+    else if (vectors) status(t('SVG imported as editable vector paths.'));
   } else if (dialogMode === 'board') {
     const site = state().site, page = currentPage(), kind = boardKind.value as BoardKind;
     const width = Number(boardWidth.value), height = Number(boardHeight.value);
@@ -2406,6 +2475,12 @@ document.addEventListener('paste', event => {
   if (!scrim.hidden || !ready() || event.defaultPrevented) return;
   if ((event.target as Element | null)?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], .xterm, .ft-dock, .ft-consent, .ft-tour, [data-no-keys]')) return;
   const raw = event.clipboardData?.getData('text/plain') || '';
+  const files = Array.from(event.clipboardData?.files || []);
+  if (files.length || (looksLikeSvg(raw) && !parseFragment(raw))) {
+    event.preventDefault();
+    void run(() => files.length ? fileImport.files(files) : fileImport.svgText(raw, 'Pasted SVG'));
+    return;
+  }
   if (!parseFragment(raw) && !holdsMany(raw)) return;
   event.preventDefault();
   void run(() => pasteFragmentText(raw));
@@ -2438,6 +2513,7 @@ registerCommands([
   { id: 'file.import', label: 'Import .fweb or .fpub file...', menu: 'File', run: () => importer.click() },
   { id: 'file.import-html', label: 'Import HTML files...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); if (layout.state.left !== 'open' || activeSidebar !== 'library') toggleLeft('library'); libraryPanel.importHtml(); }, enabled: ready },
   { id: 'file.import-fig', label: 'Import .fig file...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); openDialog('fig'); }, enabled: ready },
+  { id: 'file.import-file', label: 'Import SVG, image or font...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); assetInput.click(); }, enabled: ready },
   { id: 'file.import-site', label: 'Import site from zip...', menu: 'File', run: () => { if (home.isShown) home.dismiss(); if (layout.state.left !== 'open' || activeSidebar !== 'library') toggleLeft('library'); libraryPanel.importSite(); }, enabled: ready },
   { id: 'file.save', label: 'Save', menu: 'File', keys: ['Mod+S'], global: true, group: 1, run: saveProject, enabled: ready },
   { id: 'file.download', label: 'Download .fweb project', menu: 'File', group: 1, run: downloadProject, enabled: ready },

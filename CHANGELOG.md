@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.46.0 · 2026-12-17
+
+- Issue #64, SVG import. Drop an SVG on the window, paste one (the file or its markup), or pick it with File > Import SVG, image or font..., and choose how it comes in: as vector, editable paths in a vector element that you change with the Vector tools, or as an image. The file keeps its viewBox and its size. Scripts, foreignObject, event attributes such as onload, links and anything the file would load from elsewhere are removed before it reaches the page, and the dialog says how many parts were removed. Vector > Import SVG... uses the same cleaning and now also keeps the viewBox and size, takes fills set by class in the file's style sheet, and brings in shapes placed with `<use>`.
+- More files come in by drop, paste and File > Import: PNG, JPEG, WebP and GIF images are inserted at their own size; AVIF, BMP and ICO images (and TIFF or HEIC where your browser reads them) are converted to WebP or PNG first; a WOFF2 font goes into the project's fonts, named from its file name (Inter-BoldItalic.woff2 is Inter, bold, italic); a .fweb or .fpub project and a .fig file open their usual import.
+- Not added, and why: TTF, OTF and WOFF fonts (convert them to WOFF2 first; FormWeb's fonts and exports are WOFF2), PDF pages (nothing in FormWeb draws PDF pages), Lottie animations (no player), and pasting HTML, CSS or Markdown as elements (HTML comes in through Import HTML files and the section converter).
+- Vite 8.3.8 for the editor's build (GHSA-p4f5-76q4-ffq7).
+- Not run here: the desktop app, Windows and macOS, and a drop or paste in a real browser window.
+
 ## 0.45.0 · 2026-12-15
 
 - FormWeb for Android. The same window and engine on Android 14 and newer (64-bit ARM): the desktop layout on a large screen with a mouse, touch-sized controls on tablets, one column on phones, and the full menu row on every one. `.fweb` projects and `.fpub` packages open from a file manager or another app's Share, and downloads and exports are saved where you choose. Claude Code, Codex, OpenCode and Grok Build run in Termux from the dock's Termux agents tab. Terminal tabs, building code components and `.fig` files compressed with Zstandard stay on the desktop, and the app says so.
