@@ -1,6 +1,6 @@
 # Backend context
 
-## The paste's token choice · next version after 0.47.0 (2026-12-18)
+## The paste's token choice · v0.48.1 (2026-12-18)
 
 - refers-to: `app/fragment_routes.py` `_finish`, `app/authoring_tools.py` `paste_element`
 

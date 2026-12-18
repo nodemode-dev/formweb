@@ -1,9 +1,9 @@
 # Native context
 
-## Tokens travel with a copied element · next version after 0.47.0 (2026-12-18)
+## Tokens travel with a copied element · v0.48.1 (2026-12-18)
 
 - refers-to: `formweb-engine/src/advanced.rs` fragment, paste_fragment, paste_style_sources, same_style_set, known_breakpoints
-- logged: next version after 0.47.0 · 2026-12-18, issue #66 follow-up
+- logged: v0.48.1 · 2026-12-18, issue #66 follow-up
 
 Before this, `fragment` carried an element's `design.uses` entry (its token ids) but not the tokens, so a paste into another site either was refused by validation ("element ... uses unknown token token-1") or, when the other site happened to have a token with that id, silently used a different token. `fragment` now adds `styleSources` with every token the copied elements use, as stored. `node.paste` maps each carried token to an id of this site before the entries are placed: a token of the same name (case-insensitive) with the same styles, breakpoints and states is reused; a same name with other values is reused with a warning when `params.styleSources[id]` is `existing` or missing, and added under a free name ("Name 2") when it is `new`; any other token is added, keeping its id unless the id is taken here (then the first free `token-N`). Values for breakpoints this site does not have are left out with a warning. The `uses` lists are rewritten through the map, deduplicated, and dropped when empty. Fragments without `styleSources` (older copies) keep the ids this site has and drop the others, so they paste instead of being refused. Same-site copy and paste reuses the original tokens.
 
