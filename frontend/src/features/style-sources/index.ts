@@ -30,6 +30,7 @@ export interface SourcesKit {
   ownMap(): Styles;
   inherited(key: string): string;
   write(styles: Record<string, string | null>): Promise<EditorState>;
+  removeFromElement(keys: string[]): Promise<EditorState>;
   clearBreakpoint(): Promise<EditorState>;
   canClearBreakpoint(): boolean;
   scope(): string;
@@ -101,7 +102,26 @@ export function installStyleSources(host: SourcesHost): SourcesKit {
   };
   const hasStyles = (set: StyleSet | undefined): boolean => !!set && (!!Object.keys(set.styles || {}).length || Object.values(set.breakpoints || {}).some(map => !!Object.keys(map).length));
 
+  const elementSet = (): StyleSet | undefined => target.state ? data().localStates[node().id]?.[target.state] : baseSet('');
+  const overOf = (key: string): string => target.source ? effective(elementSet(), site(), scope())[key] || '' : '';
   function read(key: string): FieldRead {
+    const found = readTarget(key);
+    const over = host.state() ? overOf(key) : '';
+    return over ? { ...found, over } : found;
+  }
+  function removeFromElement(keys: string[]): Promise<EditorState> {
+    const set = elementSet();
+    const styles: Record<string, null> = {};
+    const breakpoints: Record<string, Record<string, null>> = {};
+    for (const key of keys) {
+      if (set?.styles?.[key]) styles[key] = null;
+      for (const id of cascadeIds(site(), scope())) if (set?.breakpoints?.[id]?.[key]) (breakpoints[id] ??= {})[key] = null;
+    }
+    const patch = { ...(Object.keys(styles).length ? { styles } : {}), ...(Object.keys(breakpoints).length ? { breakpoints } : {}) };
+    if (target.state) return command('stylesource.local', { node: node().id, state: target.state, patch });
+    return host.nodePatch(patch);
+  }
+  function readTarget(key: string): FieldRead {
     if (!host.state()) return { value: '', state: 'unset', shown: '', from: '' };
     const where = scope();
     const set = setOf(target);
@@ -464,6 +484,7 @@ export function installStyleSources(host: SourcesHost): SourcesKit {
     ownMap: () => ({ ...(host.state() ? at(setOf(target), scope()) || {} : {}) }),
     inherited: key => { const found = read(key); return found.state === 'own' ? '' : found.shown; },
     write,
+    removeFromElement,
     clearBreakpoint,
     canClearBreakpoint: () => scope() !== BASE && !!host.state() && !!Object.keys(at(setOf(target), scope()) || {}).length,
     scope: () => `${host.state() ? node().id : ''}|${scope()}|${target.source}|${target.state}`,

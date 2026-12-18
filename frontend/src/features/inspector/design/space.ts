@@ -2,7 +2,7 @@ import { label, labelAttr, t } from '../../../i18n';
 import { element } from '../../../ui/dom';
 import { openPop } from '../../style-sources/menu';
 import { advanced, type DesignContext, type Part } from './context';
-import { amountOf, describe, scrubbable, type FieldRead, type Mods, type Scrub, type Styles, type Synced } from './field';
+import { amountOf, describe, overRow, scrubbable, type FieldRead, type Mods, type Scrub, type Styles, type Synced } from './field';
 import { rest } from '../controls/number';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
@@ -102,11 +102,12 @@ export function installSpace(ctx: DesignContext): Part {
     input.addEventListener('contextmenu', event => {
       event.preventDefault();
       const now = read();
-      openPop([{ title: NAMES[box][which], rows: [{ id: 'reset', label: 'Reset', enabled: now.state === 'own', hint: describe(now), run: () => commit(null, { alt: false, shift: false }) }] }], input, { host: ctx.overlay, className: 'fw-cf-pop', returnFocus: input });
+      openPop([{ title: NAMES[box][which], rows: [{ id: 'reset', label: 'Reset', enabled: now.state === 'own', hint: describe(now), run: () => commit(null, { alt: false, shift: false }) }, ...overRow(ctx, now, () => [key])] }], input, { host: ctx.overlay, className: 'fw-cf-pop', returnFocus: input });
     });
     function sync(force = false): void {
       const now = read();
       if (input.dataset.state !== now.state) input.dataset.state = now.state;
+      if (input.hasAttribute('data-over') !== !!now.over) input.toggleAttribute('data-over', !!now.over);
       const title = `${t(NAMES[box][which])}. ${describe(now)} ${t('Drag to change it; hold Alt for the opposite side too, Shift for all four.')}`;
       if (input.title !== title) input.title = title;
       if (force || (document.activeElement !== input && !previewing.length)) {

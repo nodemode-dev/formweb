@@ -11,6 +11,7 @@ export interface SelectionActionsHost {
   pageRoot: () => string;
   status: (parts: string | readonly string[], error?: boolean) => void;
   copyNote: (copied: { behind: number; left: number }) => string[];
+  askTokens: (fragments: readonly Record<string, unknown>[]) => Promise<Record<string, string> | null>;
 }
 
 const FRAGMENT_FORMAT = 'com.nodemode.formweb.fragment';
@@ -139,7 +140,9 @@ export async function pasteMany(raw: string): Promise<boolean> {
   const selected = primaryId() && nodes[primaryId()] ? primaryId() : host!.pageRoot();
   const owner = selected === host!.pageRoot() ? undefined : parentOf(selected);
   const parent = owner ?? host!.pageRoot();
-  const body: Record<string, unknown> = { fragments: items, parent };
+  const tokens = await host!.askTokens(items);
+  if (!tokens) return true;
+  const body: Record<string, unknown> = { fragments: items, parent, ...(Object.keys(tokens).length ? { styleSources: tokens } : {}) };
   if (owner) body.index = nodes[owner].children.indexOf(selected) + 1;
   const result = await libraryMutate<{ state?: EditorState }>('/api/paste', body);
   const next = 'site' in result ? (result as unknown as EditorState) : result.state ? accept(result.state) : state();

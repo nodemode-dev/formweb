@@ -57,6 +57,7 @@ import { installInspectorSearch, sectionId } from './features/inspector/search';
 import { installControls } from './features/inspector/controls';
 import { installDesign } from './features/inspector/design';
 import { installStyleSources } from './features/style-sources';
+import { tokenClashes } from './features/style-sources/paste';
 import { installKeywords } from './features/inspector/keywords';
 import { installEffectLayers } from './features/inspector/effect-layers';
 import { readFonts } from './features/inspector/context';
@@ -125,6 +126,7 @@ const inspectorFields = new Map<string, HTMLInputElement | HTMLTextAreaElement |
 const styleFields = new Map<string, HTMLInputElement | HTMLSelectElement>();
 const segmentFields = new Map<string, HTMLButtonElement[]>();
 const resetButtons = new Map<string, HTMLButtonElement>();
+const overButtons = new Map<string, HTMLButtonElement>();
 const attrsFields = new Map<string, HTMLInputElement>();
 
 function button(label: string, symbol?: Icon, action?: () => unknown, className = ''): HTMLButtonElement {
@@ -636,6 +638,21 @@ function resetButton(label: string, key: string): HTMLButtonElement {
   resetButtons.set(key, reset);
   return reset;
 }
+function overButton(key: string): HTMLButtonElement {
+  const over = element('button', 'fw-cf-over');
+  over.type = 'button';
+  over.hidden = true;
+  over.append(icon('close'));
+  labelAttr(over, 'title', 'Remove from element');
+  labelAttr(over, 'aria-label', 'Remove from element');
+  over.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    void run(() => sourceKit.removeFromElement([key]));
+  });
+  overButtons.set(key, over);
+  return over;
+}
 function addStyle(container: HTMLElement, label: string, key: string, choices?: string[], full = false): void {
   const control = choices ? select(choices.map(id => ({ id, name: id || 'Inherit' }))) : input('Auto / inherit');
   control.setAttribute('data-style', key);
@@ -644,13 +661,13 @@ function addStyle(container: HTMLElement, label: string, key: string, choices?: 
   const wrapper = field(label, control, full) as HTMLLabelElement;
   control.id = `fw-style-${key}`;
   wrapper.htmlFor = control.id;
-  wrapper.querySelector('.field-label')!.append(resetButton(label, key));
+  wrapper.querySelector('.field-label')!.append(overButton(key), resetButton(label, key));
   container.append(wrapper);
 }
 function addSegments(container: HTMLElement, label: string, key: string, choices: [string, string][]): void {
   const wrapper = element('div', 'field full');
   const head = element('span', 'field-label', label);
-  head.append(resetButton(label, key));
+  head.append(overButton(key), resetButton(label, key));
   const group = element('div', 'fw-seg');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', label);
@@ -691,6 +708,7 @@ const designKit = installDesign({
   write: styles => sourceKit.write(styles),
   parent: key => sourceKit.parent(key),
   computed: key => { const found = canvas.frame.contentDocument?.querySelector(`[data-fw-id="${CSS.escape(currentNode().id)}"]:not([data-fw-key$=":list"])`); return found?.ownerDocument.defaultView?.getComputedStyle(found).getPropertyValue(key) ?? ''; },
+  removeFromElement: keys => sourceKit.removeFromElement(keys),
   live: (key, content) => tryKit.live(key, content),
   settled: key => tryKit.settled(key)
 });
@@ -1208,6 +1226,22 @@ const svgPane = dialogPane('svg-import');
 const svgMode = select([{ id: 'vector', name: 'As vector (editable paths)' }, { id: 'image', name: 'As image (an asset)' }]);
 const svgNote = element('p', 'micro');
 svgPane.append(element('p', 'empty-note', 'An SVG can come in as vector paths you edit with the Vector tools, or as an image that keeps every detail of the file. Scripts, links and anything the file loads from elsewhere are removed either way.'), field('Bring it in', svgMode), svgNote);
+const pasteTokensPane = dialogPane('paste-tokens');
+const pasteTokensNote = element('p', 'empty-note');
+const pasteTokensMode = select([{ id: 'existing', name: 'Use this site\'s tokens' }, { id: 'new', name: 'Add the copied tokens under new names' }]);
+pasteTokensPane.append(pasteTokensNote, field('Tokens', pasteTokensMode));
+let pasteTokensDone: ((choice: string | null) => void) | null = null;
+// Asks once when copied elements bring tokens whose names this site uses with other values; null when the paste is cancelled.
+function askTokens(fragments: readonly Record<string, unknown>[]): Promise<Record<string, string> | null> {
+  const clashes = tokenClashes(state().site, fragments);
+  if (!clashes.length) return Promise.resolve({});
+  text(pasteTokensNote, t('This site already has tokens named {0} with other values. The pasted elements can use this site\'s tokens, or bring theirs under new names.', [clashes.map(clash => clash.name).join(', ')]));
+  pasteTokensMode.value = 'existing';
+  return new Promise(resolve => {
+    pasteTokensDone = choice => resolve(choice ? Object.fromEntries(clashes.map(clash => [clash.id, choice])) : null);
+    openDialog('paste-tokens');
+  });
+}
 let pendingSvgs: PendingSvg[] = [];
 let svgChoice = 'vector';
 const fileImport = new FileImport({
@@ -1768,6 +1802,13 @@ function update(next: EditorState): void {
     }
   });
   resetButtons.forEach((reset, name) => { const hide = !override[name]; if (reset.hidden !== hide) reset.hidden = hide; });
+  overButtons.forEach((over, name) => {
+    const found = sourceKit.read(name), on = !!found.over, wrapper = over.closest<HTMLElement>('.field')!;
+    if (over.hidden === on) over.hidden = !on;
+    if (wrapper.hasAttribute('data-over') !== on) wrapper.toggleAttribute('data-over', on);
+    const title = on ? t('The element\'s own value {0} wins over this token.', [found.over!]) : '';
+    if (wrapper.title !== title) wrapper.title = title;
+  });
   attrsFields.forEach((control, name) => value(control, node.attrs[name] || ''));
   decorativeImage.update(node);
   aiWriter.update(node.id);
@@ -1989,10 +2030,10 @@ function openDialog(id: string): void {
   if (!lastState && !['settings', 'help'].includes(id)) return;
   if (scrim.hidden) lastFocus = document.activeElement as HTMLElement;
   dialogMode = id;
-  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', fig: 'Import .fig file', 'svg-import': 'Import SVG', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
+  const titles: Record<string, string> = { new: 'New website', page: 'Add page', bulk: 'Bulk create pages from CSV', embed: 'Embed media', qr: 'QR code', projects: 'Your projects', publish: 'Publish locally', cms: 'Content collections', locales: 'Localization', tokens: 'Design system tokens', brand: 'Brand kit', team: 'Team libraries', variables: 'Variables', board: 'Add to the board', fig: 'Import .fig file', 'svg-import': 'Import SVG', 'paste-tokens': 'Paste elements', background: 'Remove background', stock: 'Stock library', 'generate-site': 'Generate pages from a description', audit: 'SEO & accessibility audit', settings: 'Preferences', help: 'Using FormWeb', 'delete-page': 'Delete page' };
   text(dialogTitle, titles[id] || id);
   panes.forEach((pane, key) => { pane.hidden = key !== id; });
-  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', fig: 'Import', 'svg-import': 'Import', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
+  const primaryLabels: Record<string, string> = { new: 'Create site', page: 'Add page', board: 'Add', fig: 'Import', 'svg-import': 'Import', 'paste-tokens': 'Paste', bulk: 'Create pages', embed: 'Insert embed', qr: 'Download', publish: 'Publish version', cms: 'Save item', locales: 'Save translations', settings: 'Save & reconnect', 'delete-page': 'Delete page' };
   dialogPrimary.hidden = !primaryLabels[id];
   dialogPrimary.disabled = false;
   text(dialogPrimary.querySelector('span')!, primaryLabels[id] || 'Apply');
@@ -2029,6 +2070,7 @@ function openDialog(id: string): void {
   dialogClose.focus();
 }
 function closeDialog(): void {
+  if (pasteTokensDone) { const done = pasteTokensDone; pasteTokensDone = null; done(null); }
   scrim.hidden = true;
   dialogMode = '';
   lastFocus?.focus();
@@ -2055,6 +2097,11 @@ async function performDialogAction(): Promise<void> {
   } else if (dialogMode === 'fig') {
     await figImport.submit();
     closeDialog();
+  } else if (dialogMode === 'paste-tokens') {
+    const done = pasteTokensDone;
+    pasteTokensDone = null;
+    closeDialog();
+    done?.(pasteTokensMode.value);
   } else if (dialogMode === 'svg-import') {
     const files = pendingSvgs, asVector = svgMode.value === 'vector';
     if (!svgMode.options[0].disabled) svgChoice = svgMode.value;
@@ -2422,8 +2469,10 @@ async function pasteFragmentText(raw: string): Promise<boolean> {
   const selected = currentNode();
   const owner = selected.id === currentPage().root ? undefined : parentOf(selected.id);
   const parentId = owner ? owner.id : currentPage().root;
+  const tokens = await askTokens([fragment]);
+  if (!tokens) return true;
   const { embedded, clip, ...bare } = fragment;
-  const body: Record<string, unknown> = { fragment: bare, parent: parentId };
+  const body: Record<string, unknown> = { fragment: bare, parent: parentId, ...(Object.keys(tokens).length ? { styleSources: tokens } : {}) };
   if (embedded && typeof embedded === 'object') body.embedded = embedded;
   if (clip && typeof clip === 'object') body.clip = clip;
   if (owner) body.index = owner.children.indexOf(selected.id) + 1;
@@ -2583,7 +2632,7 @@ registerCommands([
 const panel = installPanel({ state, ready, command, commands, overlay, pagesList, layersList, run, status, pageId: () => pageId, openPage, selected: () => selectedId, select: selectNode, pageSettings: () => { openDock('right'); setInspector('page'); }, elementSettings: () => { openDock('right'); setInspector('design'); }, refresh: () => update(state()), gates: async () => { await loadPasswordGates(true); return passwordGates; } });
 registerCommands(panel.commands);
 installSelection({ ready, site: () => state().site, primary: () => selectedId, select: selectNode, pageId: () => pageId, openPage, pageRoot: () => currentPage().root, refresh: () => update(state()), layersList, pagesList });
-installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote });
+installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote, askTokens });
 registerCommands(installSelectMode({ heads: [{ head: pagesHead, kind: 'pages' }, { head: layersHead, kind: 'layers' }], lists: [pagesList, layersList], frame: canvas.frame, loaded: canvas.loaded(), ready, status: message => status(message) }));
 registerCommands(boards.commands);
 const player = new Player(canvas.frame);
