@@ -16,4 +16,34 @@ Verify clean Git status, commit identity `nodemode-ai <mackin@nodemode.ai>`, bra
 
 The local release process does not push a Git remote, create a GitHub release or deploy a website. FormWeb's own GitHub Actions only run the checks, on main, on pull requests and on `compile_vX.Y.Z` branches; they never build installable packages or create releases. The manual wiki workflow is separate and requires an initialized wiki target.
 
-The native macOS, Windows and Linux desktop packages are built and released by formcompiler (`nodemode-dev/formcompiler`), the release pipeline for every form* app; the README's Download table links them. The owner pushes a branch `compile_vX.Y.Z` cut from the version bump commit on main, and formcompiler picks it up on its next hourly watch run (or at once when its watch is run by hand), builds once CI has passed on that commit, signs the macOS build and drafts the release `vX.Y.Z` on this repository's release page for the owner to publish. Signing secrets live only in formcompiler. `./build_app` builds the same desktop app locally for a check; this repository never builds or signs a release package, and its checks do not launch one, so each package's distribution still needs its own verification.
+## The version sites
+
+The last commit of a release is `chore(release): X.Y.Z`. The v0.45.0 release commit (`git show --stat dd8e5b05`) changed these, and every release changes the same set by hand:
+
+| File | What changes |
+| --- | --- |
+| `VERSION` | The version |
+| `src-tauri/tauri.conf.json` | The version formcompiler's gate reads |
+| `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` | The desktop shell's version |
+| `native/Cargo.toml`, `native/Cargo.lock` | The engine workspace's version |
+| `backend/app/config.py` | The service's version |
+| `frontend/package.json`, `frontend/package-lock.json` | The window's version |
+| `README.md` | The version badges |
+| `.claude/skills/formweb-harness/SKILL.md`, `.agents/skills/formweb-harness/SKILL.md` | The harness skill's version line, kept identical |
+| `.docs/wiki/Home.md` | The `Release version: X.Y.Z.` line at the top, which `backend/tests/test_f4_versions.py` reads |
+| `CHANGELOG.md` | The new `## X.Y.Z · date` section |
+
+## The pull request flow
+
+Work lands on main through a pull request that the owner's `fpush` signs, opens and merges with a merge commit once CI passes. Never squash: the commits and their signatures must stay. Commit hashes change when the owner signs, so PR bodies leave them out.
+
+## formcompiler builds the release
+
+The native macOS, Windows and Linux desktop packages and the Android APK are built and released by formcompiler (`nodemode-dev/formcompiler`), the release pipeline for every form* app; the README's Download table links them.
+
+1. After the release commit merges, the owner runs `formai-build`, which creates or moves `compile_vX.Y.Z` to main's head (by hand: `git push origin main:refs/heads/compile_vX.Y.Z`).
+2. formcompiler's watch picks it up, checks that `src-tauri/tauri.conf.json` names X.Y.Z and that `ci.yml` passed on that exact commit, then runs the desktop builds (`./build_app --no-install` on macOS, `FORMWEB_BUNDLES=deb,rpm,appimage ./build_app` on Linux, `call build_app.bat` on Windows).
+3. The experimental `android` extra runs `setup/build_android "$FORMCOMPILER_VERSION"` with Node 22, Python 3.13, Java 17 and Rust for `aarch64-linux-android`, signs the APK with the family key, and adds `formweb-X.Y.Z-android-arm64.apk` to the release. An APK failure never blocks the desktop release.
+4. The draft `vX.Y.Z` opens on this repository's release page; the owner publishes it, and the download store and update feeds follow.
+
+Signing secrets live only in formcompiler. `./build_app` builds the same desktop app locally for a check; this repository never builds or signs a release package, and its checks do not launch one, so each package's distribution still needs its own verification.
