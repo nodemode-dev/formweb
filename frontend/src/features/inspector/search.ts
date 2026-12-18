@@ -17,6 +17,7 @@ interface Entry {
   place: string;
   css: string;
   off: boolean;
+  node: HTMLElement;
   words: { name: string; prop: string; place: string };
 }
 interface Row { key: string; entry: Entry; value: number; order: number }
@@ -105,7 +106,7 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
   results.hidden = true;
   const note = element('p', 'inspector-results-note');
   note.id = 'inspector-results-note';
-  label(note, 'Each result shows where to find it. Open that tab and section to use it.');
+  label(note, 'Each result shows where to find it. Its arrow opens that tab and section and puts you in the field.');
   const list = element('div', 'inspector-results-list');
   list.id = 'inspector-results-list';
   list.setAttribute('role', 'list');
@@ -124,6 +125,7 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
   options.scroll.before(results);
 
   let index: Entry[] = [];
+  const rowEntries = new WeakMap<HTMLElement, Entry>();
   let dirty = true;
   let open = false;
   let queued = false;
@@ -154,25 +156,25 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
           const at = field ? `${where}${SEP}${field}` : where;
           const words = norm(`${field} ${sectionName} ${tabName}`);
           const seen = new Map<string, number>();
-          const one = (name: string, value: string, disabled: boolean): void => {
+          const one = (name: string, value: string, disabled: boolean, node: HTMLElement): void => {
             if (!name) return;
             const slug = `${parent}|c|${norm(value || name)}`;
             const n = seen.get(slug) || 0;
             seen.set(slug, n + 1);
-            add({ key: `${slug}|${n}`, kind: 'choice', parent, name, place: at, css: '', off: off || disabled }, value, words);
+            add({ key: `${slug}|${n}`, kind: 'choice', parent, name, place: at, css: '', off: off || disabled, node }, value, words);
           };
           for (const group of groups) {
             Array.from(group.querySelectorAll<HTMLButtonElement>('.fw-seg-btn')).slice(0, MAX_CHOICES).forEach(button => {
-              if (shown(button, group)) one(clean(button.textContent || button.getAttribute('aria-label')), clean(button.dataset.value), button.disabled);
+              if (shown(button, group)) one(clean(button.textContent || button.getAttribute('aria-label')), clean(button.dataset.value), button.disabled, button);
             });
           }
           for (const select of selects) {
             Array.from(select.options).slice(0, MAX_CHOICES).forEach(option => {
-              if (option.value && !option.hidden) one(clean(option.text), clean(option.value), select.disabled || option.disabled);
+              if (option.value && !option.hidden) one(clean(option.label), clean(option.value), select.disabled || option.disabled, select);
             });
           }
         };
-        add({ key: `${base}|`, kind: 'section', parent: '', name: sectionName, place: where, css: '', off: false }, '');
+        add({ key: `${base}|`, kind: 'section', parent: '', name: sectionName, place: where, css: '', off: false, node: head }, '');
         const counts = new Map<string, number>();
         const done = new Map<HTMLElement, string>();
         section.querySelectorAll<HTMLElement>(FIELDS).forEach(node => {
@@ -191,7 +193,7 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
           const control = controlOf(node) as (HTMLElement & { disabled?: boolean }) | null;
           const key = `${base}|${slug}|${seen}`;
           const off = !!control?.disabled;
-          add({ key, kind: 'field', parent: '', name, place: where, css, off }, prop);
+          add({ key, kind: 'field', parent: '', name, place: where, css, off, node: control ?? node }, prop);
           if (node.tagName !== 'BUTTON') choices(key, name, off, mine(node, '.fw-seg', node), mine<HTMLSelectElement>(node, 'select[data-style]', node));
         });
         mine(section, '.fw-seg', null).forEach((group, at) => {
@@ -230,12 +232,21 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
     const off = element('span', 'inspector-result-off');
     label(off, 'Unavailable');
     off.hidden = true;
-    node.append(words, css, off);
+    const go = element('button', 'inspector-result-go');
+    go.type = 'button';
+    go.append(icon('arrow'));
+    go.addEventListener('click', () => { const entry = rowEntries.get(node); if (entry) goTo(entry); });
+    node.append(words, css, off, go);
     return node;
   }
 
   function updateRow(node: HTMLElement, row: Row): void {
     const entry = row.entry;
+    rowEntries.set(node, entry);
+    const go = node.lastElementChild as HTMLButtonElement;
+    labelAttr(go, 'title', 'Go to {0}', [entry.name]);
+    labelAttr(go, 'aria-label', 'Go to {0}', [entry.name]);
+    if (go.disabled !== entry.off) go.disabled = entry.off;
     const [words, css, off] = Array.from(node.children) as HTMLElement[];
     const [name, , place] = Array.from(words.children) as HTMLElement[];
     text(name, entry.name);
@@ -291,6 +302,23 @@ export function installInspectorSearch(options: SearchOptions): InspectorSearch 
   function clear(): void {
     input.value = '';
     refresh();
+  }
+
+  // Opens the result's tab, its folded section and Advanced part, clears the search and focuses the field.
+  function goTo(entry: Entry): void {
+    const target = entry.node;
+    if (!target.isConnected) return;
+    const tab = options.tabs.find(item => item.pane.contains(target));
+    if (tab && tab.pane.hidden) tab.button.click();
+    const section = target.closest<HTMLElement>('.inspector-section');
+    if (section?.classList.contains('is-collapsed')) section.querySelector<HTMLElement>(':scope > .section-title')?.click();
+    for (let at = target.parentElement; at && at !== section; at = at.parentElement) {
+      if (at.classList.contains('fw-dz-adv-body') && at.hidden) (at.previousElementSibling as HTMLElement | null)?.click();
+    }
+    clear();
+    const focusable = target.matches('input, select, textarea, button, [tabindex]') ? target : target.querySelector<HTMLElement>('input, select, textarea, button, [tabindex]') ?? target;
+    (target.closest<HTMLElement>('.field, .checkbox-field') ?? target).scrollIntoView({ block: 'nearest' });
+    focusable.focus({ preventScroll: true });
   }
 
   input.addEventListener('input', refresh);
