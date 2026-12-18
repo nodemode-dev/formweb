@@ -2,9 +2,11 @@ import type { Site } from '../types';
 import { applyCorners, renderPath } from './corners';
 import { decodeModel, ellipsePath, linePath, mapPath, parsePath, pathBounds, polyPath, rectPath, type Pt, type SubPath } from './geometry';
 import { paintOf, svgOf, type Paint } from './store';
+import { svgFrame } from './sanitize';
 
 export interface ImportedPath { subs: SubPath[]; paint: Paint; name: string }
-export interface ImportedSvg { width: number; height: number; paths: ImportedPath[] }
+export interface ImportedSvg { width: number; height: number; viewBox: [number, number, number, number]; stretch: boolean; paths: ImportedPath[] }
+type Sheet = Map<string, Record<string, string>>;
 
 type Mat = [number, number, number, number, number, number];
 const IDENTITY: Mat = [1, 0, 0, 1, 0, 0];
@@ -86,9 +88,30 @@ function transformSubs(subs: SubPath[], m: Mat): SubPath[] {
   return out;
 }
 
-function declarations(el: Element): Record<string, string> {
+function readSheet(doc: Document): Sheet {
+  const sheet: Sheet = new Map();
+  for (const style of Array.from(doc.getElementsByTagName('style'))) {
+    const css = (style.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      const body: Record<string, string> = {};
+      for (const part of match[2].split(';')) {
+        const at = part.indexOf(':');
+        const name = part.slice(0, at).trim();
+        if (at > 0 && STYLE_PROPS.has(name)) body[name] = part.slice(at + 1).replace(/!important/i, '').trim();
+      }
+      for (const selector of match[1].split(',').map(s => s.trim())) if (/^(?:[A-Za-z]+|\.[\w-]+|#[\w-]+)$/.test(selector)) sheet.set(selector, { ...sheet.get(selector), ...body });
+    }
+  }
+  return sheet;
+}
+
+function declarations(el: Element, sheet: Sheet): Record<string, string> {
   const out: Record<string, string> = {};
   for (const name of STYLE_PROPS) { const v = el.getAttribute(name); if (v !== null) out[name] = v.trim(); }
+  if (sheet.size) {
+    const id = el.getAttribute('id');
+    for (const key of [el.localName, ...(el.getAttribute('class') || '').split(/\s+/).filter(Boolean).map(name => `.${name}`), ...(id ? [`#${id}`] : [])]) Object.assign(out, sheet.get(key));
+  }
   for (const part of (el.getAttribute('style') || '').split(';')) {
     const at = part.indexOf(':');
     if (at < 0) continue;
@@ -141,27 +164,47 @@ export function importSvg(text: string): ImportedSvg {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
   const root = doc.documentElement;
   if (!root || root.tagName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('Not a valid SVG document.');
-  const vb = (root.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
-  const hasBox = vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0;
-  let width = hasBox ? vb[2] : parseFloat(root.getAttribute('width') || '') || 100;
-  let height = hasBox ? vb[3] : parseFloat(root.getAttribute('height') || '') || 100;
-  const fit = Math.min(1, 1200 / Math.max(width, height));
-  const base: Mat = mul([fit, 0, 0, fit, 0, 0], [1, 0, 0, 1, hasBox ? -vb[0] : 0, hasBox ? -vb[1] : 0]);
-  width *= fit;
-  height *= fit;
+  const frame = svgFrame(root);
+  const { width, height } = frame;
+  let [vx, vy, vw, vh] = frame.viewBox;
+  const [align, fit] = frame.aspect.split(/\s+/);
+  const stretch = align === 'none';
+  if (!stretch && Math.abs(vw / vh - width / height) > 1e-6) {
+    const s = fit === 'slice' ? Math.max(width / vw, height / vh) : Math.min(width / vw, height / vh);
+    const w = width / s, h = height / s;
+    const ax = align?.startsWith('xMin') ? 0 : align?.startsWith('xMax') ? 1 : 0.5;
+    const ay = align?.endsWith('YMin') ? 0 : align?.endsWith('YMax') ? 1 : 0.5;
+    vx -= (w - vw) * ax;
+    vy -= (h - vh) * ay;
+    vw = w;
+    vh = h;
+  }
+  const sheet = readSheet(doc);
+  const byId = new Map<string, Element>();
+  for (const el of Array.from(doc.querySelectorAll('[id]'))) if (!byId.has(el.getAttribute('id')!)) byId.set(el.getAttribute('id')!, el);
   const paths: ImportedPath[] = [];
-  const walk = (el: Element, matrix: Mat, inherited: Record<string, string>, opacity: number): void => {
-    if (paths.length >= 500) return;
+  let visits = 0;
+  const walk = (el: Element, matrix: Mat, inherited: Record<string, string>, opacity: number, depth = 0): void => {
+    if (paths.length >= 500 || ++visits > 20000) return;
     const tag = el.tagName.toLowerCase();
-    const own = declarations(el);
+    const own = declarations(el, sheet);
     if (own.display === 'none' || el.getAttribute('display') === 'none' || el.getAttribute('visibility') === 'hidden') return;
     const style = { ...inherited, ...own };
     const op = opacity * (Number.isFinite(parseFloat(own.opacity)) ? Math.max(0, Math.min(1, parseFloat(own.opacity))) : 1);
     const m = mul(matrix, parseTransform(el.getAttribute('transform')));
+    const passed = { ...style };
+    delete passed.opacity;
     if (tag === 'g' || tag === 'svg' || tag === 'a') {
-      const passed = { ...style };
-      delete passed.opacity;
-      for (const child of Array.from(el.children)) walk(child, m, passed, op);
+      for (const child of Array.from(el.children)) walk(child, m, passed, op, depth);
+      return;
+    }
+    if (tag === 'use') {
+      const ref = (el.getAttribute('href') || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '').trim();
+      const target = ref.startsWith('#') ? byId.get(ref.slice(1)) : undefined;
+      if (!target || depth >= 8 || target.contains(el)) return;
+      const moved = mul(m, [1, 0, 0, 1, num(el, 'x'), num(el, 'y')]);
+      if (target.tagName.toLowerCase() === 'symbol') for (const child of Array.from(target.children)) walk(child, moved, passed, op, depth + 1);
+      else walk(target, moved, passed, op, depth + 1);
       return;
     }
     if (!SHAPES.has(tag)) return;
@@ -186,6 +229,6 @@ export function importSvg(text: string): ImportedSvg {
     };
     paths.push({ subs, paint, name: el.getAttribute('id')?.slice(0, 60) || 'Path' });
   };
-  walk(root, base, {}, 1);
-  return { width, height, paths };
+  walk(root, IDENTITY, {}, 1);
+  return { width, height, viewBox: [vx, vy, vw, vh], stretch, paths };
 }

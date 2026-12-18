@@ -31,6 +31,7 @@ import { ViewAids } from './view';
 import { liveCopyOwner, liveFixes, liveSources } from './live';
 import { parseTransform, symbolPaths, usesOf } from './symbols';
 import { exportSvg, importSvg } from './svg';
+import { sanitizeSvg } from './sanitize';
 import {
   CONTAINER_TAGS, VECTOR_TAGS, addPath, addSvg, defaultPaint, freshId, geometryAttrs, moveNode, paintAttrs, pathIds, readShape, removeNode, svgOf, updateAttrs, updateGeometry, viewBoxOf,
   type Paint, type Shape
@@ -1775,10 +1776,10 @@ export class Editor {
     void this.commit(this.selection.map(id => removeNode(id)));
   }
 
-  async importText(text: string): Promise<void> {
+  async importText(text: string, name = 'Imported SVG'): Promise<boolean> {
     let imported;
-    try { imported = importSvg(text); } catch (error) { this.notify(error instanceof Error ? error.message : 'SVG import failed.'); return; }
-    if (!imported.paths.length) { this.notify('The SVG contains no shapes this editor can hold.'); return; }
+    try { imported = importSvg(sanitizeSvg(text).svg); } catch (error) { this.notify(error instanceof Error ? error.message : 'SVG import failed.'); return false; }
+    if (!imported.paths.length) { this.notify('The SVG contains no shapes this editor can hold.'); return false; }
     const site = this.site();
     const taken = new Set<string>();
     const holder = this.container();
@@ -1788,7 +1789,7 @@ export class Editor {
     if (holder.el && getComputedStyle(holder.el).position === 'static') cmds.push({ command: 'node.update', params: { id: holder.id, patch: { styles: { position: 'relative' } } } });
     const frame = this.ctx.canvas.frame.contentDocument?.defaultView;
     const scrollX = frame?.scrollX ?? 0, scrollY = frame?.scrollY ?? 0;
-    cmds.push(addSvg(holder.id, svgId, { left: 24 + scrollX - (rect?.left ?? 0), top: 24 + scrollY - (rect?.top ?? 0), width: imported.width, height: imported.height }, 'Imported SVG'));
+    cmds.push(addSvg(holder.id, svgId, { left: 24 + scrollX - (rect?.left ?? 0), top: 24 + scrollY - (rect?.top ?? 0), width: Math.min(imported.width, 100000), height: Math.min(imported.height, 100000) }, name, { box: imported.viewBox, stretch: imported.stretch }));
     const ids: string[] = [];
     for (const item of imported.paths) {
       const id = freshId(site, taken, 'path');
@@ -1798,6 +1799,7 @@ export class Editor {
     await this.commit(cmds, [ids[ids.length - 1]]);
     this.selection = ids;
     this.refresh();
+    return true;
   }
 
   exportText(): string {

@@ -254,7 +254,7 @@ export class VectorPanel {
     this.fileInput.addEventListener('change', () => {
       const file = this.fileInput.files?.[0];
       this.fileInput.value = '';
-      if (file) void file.text().then(text => editor.importText(text));
+      if (file) void file.text().then(text => editor.importText(text, file.name.replace(/\.svg$/i, '').slice(0, 60) || 'Imported SVG'));
     });
     svg.body.append(
       button('Import SVG', 'Import an SVG file as editable paths', () => this.fileInput.click(), 'upload'),
