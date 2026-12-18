@@ -36,7 +36,10 @@ const paths = {
   grow: '<path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/>',
   shrink: '<path d="M3 12h5m8 0h5M5 9l3 3-3 3M19 9l-3 3 3 3"/>',
   fixed: '<rect x="7" y="7" width="10" height="10" rx="1"/>',
-  flowRow: '<path d="M4 8h16M4 16h16M16 5l3 3-3 3"/>',
+  spaceBetween: '<path d="M4 4v16M20 4v16"/><rect x="6" y="8" width="4" height="8" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',
+  spaceAround: '<path d="M4 4v16M20 4v16"/><rect x="7" y="8" width="3.5" height="8" rx="1"/><rect x="13.5" y="8" width="3.5" height="8" rx="1"/><path d="M5.5 12h0.5M18 12h0.5"/>',
+  spaceEvenly: '<path d="M4 4v16M20 4v16"/><rect x="7.5" y="8" width="3" height="8" rx="1"/><rect x="13.5" y="8" width="3" height="8" rx="1"/><path d="M5.5 12h.5M11.75 12h.5M18 12h.5"/>',
+  flowRow:'<path d="M4 8h16M4 16h16M16 5l3 3-3 3"/>',
   flowColumn: '<path d="M8 4v16M16 4v16M5 16l3 3 3-3"/>'
 };
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.48.1 · 2026-12-18
+
+- Issue #66 follow-ups on the compact Design pane. Weight shows its names again: "400 Normal" and "700 Bold" in the list and in the try list, and the try bar says "Trying: 400 Normal". Search properties finds 700 under "bold".
+- The flex picker has Justify and Align menu buttons beside Row, Column, Reverse and Wrap. Justify reaches Space between, Space around and Space evenly, Align reaches Stretch and Baseline, and the 3 by 3 grid shows a spread axis as a whole row and a stretched axis as a whole column.
+- A copied element now carries the tokens it uses. Pasting it into another site reuses a token with the same name and values, adds a missing one, and leaves out breakpoints that site does not have. Before, such a paste was refused ("uses unknown token"), or picked up a different token that happened to have the same id. When a token of the same name has other values, one dialog asks whether to use this site's tokens or add the copies under new names ("Brand 2"). Agents pass the same choice as `styleSources` to `/api/paste` and as `style_sources` to `paste_element`.
+- While you edit a token, a field where the element's own value wins over it is marked: its label turns red, its value is struck through, and the tooltip names the value. A small x button, and Remove from element in the label's menu, clear the element's value at this breakpoint and the wider ones, so the token's value shows.
+- Each Search properties result has an arrow that opens its tab, unfolds its section and Advanced part, and puts you in the field. A click on the row's text still does nothing.
+- Unused Design pane CSS rules and an unused search label option are removed.
+- Not done yet: the guide's search screenshots still show the old sentence above the results, the grid picker's justify-items and align-items still offer start, center and end only, and unlabeled toggle groups are marked when overridden but have no x button of their own.
+- Not run here: the desktop app, Windows and macOS, Android, a screen reader, and the keyring and QR code tests (their modules were not installed).
+
 ## 0.48.0 · 2026-12-18
 
 - Issue #66 part 3, a Flash-style Timeline driven by anime.js. Window > Timeline (Ctrl+Alt+L) opens a panel under the canvas: the page's main timeline with a row per element and a row per property under it, keys, tweens with their ease, a ruler with labels and the play range, and a playhead you drag to see that frame on the canvas. Space plays, arrows step frames, FPS and Length set the timing, Loop and Yoyo repeat it.

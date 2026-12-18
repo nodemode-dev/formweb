@@ -1,11 +1,12 @@
 import { label, labelAttr, t, type Value } from '../../../i18n';
 import { element } from '../../../ui/dom';
+import { icon } from '../../../ui/icons';
 import { SCALES, format, parse, rest, type Amount } from '../controls/number';
 import { openPop, type PopRow } from '../../style-sources/menu';
 import { glyph, type Glyph } from './glyphs';
 
 export type FieldState = 'own' | 'inherited' | 'token' | 'unset';
-export interface FieldRead { value: string; state: FieldState; shown: string; from: string }
+export interface FieldRead { value: string; state: FieldState; shown: string; from: string; over?: string }
 export type Styles = Record<string, string | null>;
 export interface Mods { alt: boolean; shift: boolean }
 
@@ -15,6 +16,7 @@ export interface DesignHost {
   write(styles: Styles): Promise<unknown>;
   live(key: string, value: string | null): void;
   settled(key: string): void;
+  removeFromElement(keys: string[]): Promise<unknown>;
   run(action: () => unknown): Promise<void>;
 }
 
@@ -28,7 +30,6 @@ export interface FieldOptions {
   placeholder?: string;
   icon?: Glyph;
   className?: string;
-  search?: string;
   read?(): FieldRead;
   write?(value: string | null, mods: Mods): Promise<unknown>;
   preview?(value: string | null, mods: Mods): string[];
@@ -59,6 +60,7 @@ export function amountOf(key: string, text: string, integer = false): Amount | n
 }
 
 export function describe(read: FieldRead): string {
+  if (read.over) return `${t('The element\'s own value {0} wins over this token.', [read.over])} ${read.state === 'own' ? t('This token sets {0}.', [read.value]) : ''}`.trim();
   if (read.state === 'own') return t('Set here. Click the label to reset it.');
   if (read.state === 'inherited') return t('Inherited from {0}: {1}', [read.from, read.shown]);
   if (read.state === 'token') return t('From the token {0}: {1}', [read.from, read.shown]);
@@ -69,6 +71,27 @@ function setState(node: HTMLElement, state: FieldState): void {
   if (node.dataset.state !== state) node.dataset.state = state;
 }
 
+export function overRow(host: DesignHost, now: FieldRead, keys: () => string[]): PopRow[] {
+  return now.over ? [{ id: 'unset-element', label: 'Remove from element', hint: describe(now), run: () => host.run(() => host.removeFromElement(keys())) }] : [];
+}
+
+// A field the element itself sets while a token is edited: the label and value are marked and one button removes the element's value.
+function overMark(host: DesignHost, wrapper: HTMLElement, keys: () => string[]): (now: FieldRead) => void {
+  const button = element('button', 'fw-cf-over');
+  button.type = 'button';
+  button.hidden = true;
+  button.append(icon('close'));
+  labelAttr(button, 'title', 'Remove from element');
+  labelAttr(button, 'aria-label', 'Remove from element');
+  button.addEventListener('click', () => void host.run(() => host.removeFromElement(keys())));
+  wrapper.append(button);
+  return now => {
+    const over = !!now.over;
+    if (wrapper.hasAttribute('data-over') !== over) wrapper.toggleAttribute('data-over', over);
+    if (button.hidden === over) button.hidden = !over;
+  };
+}
+
 function setTitle(node: HTMLElement, text: string): void {
   if (node.title !== text) node.title = text;
 }
@@ -76,7 +99,7 @@ function setTitle(node: HTMLElement, text: string): void {
 // Opens the label's menu: what the value is and where it comes from, and Reset when it is set here.
 function labelMenu(host: DesignHost, anchor: HTMLElement, english: string, read: () => FieldRead, keys: () => string[]): void {
   const now = read();
-  const rows: PopRow[] = [{ id: 'reset', label: 'Reset', enabled: now.state === 'own', hint: describe(now), raw: false, run: () => host.run(() => host.write(Object.fromEntries(keys().map(key => [key, null])))) }];
+  const rows: PopRow[] = [{ id: 'reset', label: 'Reset', enabled: now.state === 'own', hint: describe(now), raw: false, run: () => host.run(() => host.write(Object.fromEntries(keys().map(key => [key, null])))) }, ...overRow(host, now, keys)];
   openPop([{ title: english, rows }], anchor, { host: host.overlay, className: 'fw-cf-pop' });
 }
 
@@ -165,7 +188,6 @@ export function makeLabel(english: string, icon?: Glyph): HTMLElement {
 export function numberField(host: DesignHost, container: HTMLElement, english: string, key: string, options: FieldOptions = {}): NumberField {
   const wrapper = element('div', `field fw-cf${options.className ? ' ' + options.className : ''}`);
   wrapper.dataset.key = key;
-  if (options.search) wrapper.dataset.search = options.search;
   const head = makeLabel(english, options.icon);
   const boxed = element('span', 'fw-cf-box');
   const input = element('input', 'fw-cf-input');
@@ -187,6 +209,7 @@ export function numberField(host: DesignHost, container: HTMLElement, english: s
 
   const read = (): FieldRead => options.read ? options.read() : host.read(key);
   const keys = (): string[] => options.resetKeys ? options.resetKeys() : [key];
+  const markOver = overMark(host, wrapper, keys);
   const noMods: Mods = { alt: false, shift: false };
   const write = (value: string | null, mods: Mods = noMods): Promise<unknown> => options.write ? options.write(value, mods) : host.write({ [key]: value });
   const preview = (value: string | null, mods: Mods): string[] => {
@@ -286,6 +309,7 @@ export function numberField(host: DesignHost, container: HTMLElement, english: s
   function sync(force = false): void {
     const now = read();
     setState(wrapper, now.state);
+    markOver(now);
     setTitle(head, describe(now));
     if (force || (document.activeElement !== input && !previewing.length && stepping === null)) {
       const next = now.state === 'own' ? shownText(now.value) : '';
@@ -329,9 +353,11 @@ export function selectField(host: DesignHost, container: HTMLElement, english: s
   scrubbable(head, () => null, () => labelMenu(host, head, english, read, () => [key]));
   head.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); labelMenu(host, head, english, read, () => [key]); } });
   const nameOf = (value: string): string => { const found = choices.find(choice => choice.value === value); return found && found.label !== found.value ? t(found.label, found.values) : value; };
+  const markOver = overMark(host, wrapper, () => [key]);
   function sync(): void {
     const now = read();
     setState(wrapper, now.state);
+    markOver(now);
     setTitle(head, describe(now));
     const own = now.state === 'own' ? now.value : '';
     if (own && !choices.some(choice => choice.value === own) && !select.querySelector(`option[data-extra]`)) {
@@ -383,10 +409,12 @@ export function toggleField(host: DesignHost, container: HTMLElement, english: s
   });
   wrapper.append(group);
   container.append(wrapper);
+  const markOver = head ? overMark(host, wrapper, () => [key]) : (now: FieldRead): void => { if (wrapper.hasAttribute('data-over') !== !!now.over) wrapper.toggleAttribute('data-over', !!now.over); };
   function sync(): void {
     const now = read();
     setState(wrapper, now.state);
-    if (head) setTitle(head, describe(now));
+    markOver(now);
+    if (head) setTitle(head, describe(now)); else setTitle(group, now.over ? describe(now) : '');
     const own = now.state === 'own' ? now.value : '';
     for (const node of buttons) {
       const value = node.dataset.value || '';

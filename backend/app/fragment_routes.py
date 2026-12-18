@@ -6,7 +6,8 @@ names is in this FormWeb's asset store (missing ones are named in a 409 and noth
 `node.paste` command through the same mutate path as the editor (one undo step, permissions, attribution, revision),
 and then makes the current project an owner of the assets, the way an upload does. `fragments` (a list of up to 64
 fragments, each carrying its own embedded and clip, at most 8,000 nodes in all) in place of `fragment` pastes them in order as one
-batch, one undo step."""
+batch, one undo step. `styleSources` ({carried token id: "existing" or "new"}) answers a token whose name is taken here by
+a token with other values: use this site's token (the default) or add the carried one under a free name."""
 import base64
 import binascii
 import json
@@ -243,7 +244,12 @@ async def _finish(body: dict, pasted: list, names: list, adopt: dict, staged: di
         if isinstance(index, bool) or not isinstance(index, int) or index < 0:
             raise EngineError('index must be a whole number from 0.', 400)
         params['index'] = index
-    steps = [{'command': 'node.paste', 'params': {**params, 'fragment': fragment, **({'index': params['index'] + at} if 'index' in params else {})}} for at, fragment in enumerate(pasted)]
+    choices = body.get('styleSources')
+    if choices is not None:
+        if not isinstance(choices, dict) or len(choices) > 500 or any(not isinstance(key, str) or value not in ('existing', 'new') for key, value in choices.items()):
+            raise EngineError('styleSources must map token ids to existing or new.', 400)
+        params['styleSources'] = choices
+    steps =[{'command': 'node.paste', 'params': {**params, 'fragment': fragment, **({'index': params['index'] + at} if 'index' in params else {})}} for at, fragment in enumerate(pasted)]
     payload: dict = steps[0] if len(steps) == 1 else {'commands': steps}
     if body.get('expectedRevision') is not None:
         payload['expectedRevision'] = body['expectedRevision']

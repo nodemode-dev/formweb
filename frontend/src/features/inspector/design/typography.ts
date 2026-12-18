@@ -1,10 +1,25 @@
 import { advanced, row, type DesignContext, type Part } from './context';
-import { label } from '../../../i18n';
+import { label, onLanguage, t } from '../../../i18n';
 import { element } from '../../../ui/dom';
 import { toggleField, type Synced } from './field';
 import { glyph } from './glyphs';
 
 const WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
+const WEIGHT_NAMES: Record<string, string> = { 100: 'Thin', 200: 'Extra light', 300: 'Light', 400: 'Normal', 500: 'Medium', 600: 'Semi bold', 700: 'Bold', 800: 'Extra bold', 900: 'Black' };
+
+function nameWeights(select: HTMLSelectElement): void {
+  const paint = (): void => {
+    for (const option of select.options) {
+      const name = WEIGHT_NAMES[option.value];
+      if (!name) continue;
+      const shown = t(name);
+      if (option.dataset.hint !== shown) option.dataset.hint = shown;
+      if (option.label !== `${option.value} ${shown}`) option.label = `${option.value} ${shown}`;
+    }
+  };
+  paint();
+  onLanguage(paint);
+}
 
 export function installTypography(ctx: DesignContext): Part {
   const synced: Synced[] = [];
@@ -13,6 +28,7 @@ export function installTypography(ctx: DesignContext): Part {
   const top = row(block, 'fw-dz-inline');
   ctx.addStyle(top, 'Family', 'font-family');
   ctx.addStyle(top, 'Weight', 'font-weight', ['', ...WEIGHTS, 'normal', 'bold']);
+  nameWeights(top.querySelector<HTMLSelectElement>('select[data-style="font-weight"]')!);
   ctx.addStyle(top, 'Color', 'color');
   const numbers = row(block, 'fw-dz-two form-grid');
   ctx.addStyle(numbers, 'Font size', 'font-size');

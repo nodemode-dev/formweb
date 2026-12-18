@@ -1,7 +1,8 @@
 import { label, labelAttr, t } from '../../../i18n';
 import { element } from '../../../ui/dom';
 import { advanced, row, show, shownValue, type DesignContext, type Part } from './context';
-import { numberField, selectField, toggleField, type FieldRead, type Mods, type Synced } from './field';
+import { numberField, selectField, toggleField, type Choice, type FieldRead, type Mods, type Synced } from './field';
+import { openPop } from '../../style-sources/menu';
 import { glyph } from './glyphs';
 
 const DISPLAYS = ['block', 'flex', 'grid', 'inline-flex', 'inline-grid', 'inline-block', 'inline', 'contents', 'none'];
@@ -11,6 +12,15 @@ const AXIS_FLEX = ['flex-start', 'center', 'flex-end'];
 const AXIS_GRID = ['start', 'center', 'end'];
 const SAME: Record<string, string> = { start: 'flex-start', end: 'flex-end', left: 'flex-start', right: 'flex-end' };
 const AXIS_NAMES = ['Start', 'Center', 'End'];
+const SPREAD = new Set(['space-between', 'space-around', 'space-evenly', 'stretch']);
+const JUSTIFY: Choice[] = [
+  { value: 'flex-start', label: 'Start', glyph: 'inlineStart' }, { value: 'center', label: 'Center', glyph: 'inlineCenter' }, { value: 'flex-end', label: 'End', glyph: 'inlineEnd' },
+  { value: 'space-between', label: 'Space between', glyph: 'spaceBetween' }, { value: 'space-around', label: 'Space around', glyph: 'spaceAround' }, { value: 'space-evenly', label: 'Space evenly', glyph: 'spaceEvenly' }
+];
+const ALIGN: Choice[] = [
+  { value: 'flex-start', label: 'Start', glyph: 'selfStart' }, { value: 'center', label: 'Center', glyph: 'selfCenter' }, { value: 'flex-end', label: 'End', glyph: 'selfEnd' },
+  { value: 'stretch', label: 'Stretch', glyph: 'selfStretch' }, { value: 'baseline', label: 'Baseline', glyph: 'selfBaseline' }
+];
 
 function words(text: string): string[] {
   const out: string[] = [];
@@ -131,17 +141,54 @@ export function installLayout(ctx: DesignContext): Part {
       sync() {
         const { x, y } = keys();
         const rx = ctx.read(x), ry = ctx.read(y);
-        const cx = index(shownValue(rx)), cy = index(shownValue(ry));
+        const vx = shownValue(rx), vy = shownValue(ry);
+        const cx = index(vx), cy = index(vy);
+        const sx = !grid && SPREAD.has(vx), sy = !grid && SPREAD.has(vy);
         const own = rx.state === 'own' || ry.state === 'own';
-        box.classList.toggle('is-column', column());
+        if (box.classList.contains('is-column') !== column()) box.classList.toggle('is-column', column());
+        const hits = cells.map((_, at) => (sx || cx === at % 3) && (sy || cy === Math.floor(at / 3)));
+        const first = hits.indexOf(true);
         cells.forEach((cell, at) => {
-          const hit = cx >= 0 && cy >= 0 && at === cy * 3 + cx;
+          const hit = hits[at];
           const on = hit && own, ghost = hit && !own;
           if (cell.classList.contains('is-on') !== on) cell.classList.toggle('is-on', on);
           if (cell.classList.contains('is-inherited') !== ghost) cell.classList.toggle('is-inherited', ghost);
-          const tab = hit || ((cx < 0 || cy < 0) && at === 0) ? 0 : -1;
+          const tab = at === Math.max(0, first) ? 0 : -1;
           if (cell.tabIndex !== tab) cell.tabIndex = tab;
         });
+      }
+    };
+  };
+
+  const axisMenu = (container: HTMLElement, english: string, key: string, choices: Choice[], fallback: string): Synced => {
+    const button = element('button', 'fw-cf-toggle fw-dz-axis');
+    button.type = 'button';
+    button.dataset.axis = key;
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-expanded', 'false');
+    labelAttr(button, 'aria-label', english);
+    const glyphs = choices.map(choice => { const node = glyph(choice.glyph!); node.hidden = true; button.append(node); return node; });
+    const valueOf = (text: string): string => SAME[text] ?? text;
+    button.addEventListener('click', () => {
+      const now = ctx.read(key);
+      const own = now.state === 'own' ? valueOf(now.value) : '';
+      openPop([{ title: english, rows: choices.map(choice => ({
+        id: choice.value, label: choice.label, checked: own === choice.value,
+        run: () => ctx.run(() => ctx.write({ [key]: own === choice.value ? null : choice.value }))
+      })) }], button, { host: ctx.overlay, className: 'fw-cf-pop' });
+    });
+    container.append(button);
+    return {
+      sync() {
+        const now = ctx.read(key);
+        const shown = valueOf(shownValue(now));
+        const at = Math.max(0, choices.findIndex(choice => choice.value === (shown || fallback)));
+        glyphs.forEach((node, index) => show(node, index === at));
+        const on = now.state === 'own', ghost = !on && !!shown;
+        if (button.classList.contains('is-on') !== on) button.classList.toggle('is-on', on);
+        if (button.classList.contains('is-inherited') !== ghost) button.classList.toggle('is-inherited', ghost);
+        const title = `${t(english)}: ${t(choices[at].label)}`;
+        if (button.title !== title) button.title = title;
       }
     };
   };
@@ -163,7 +210,11 @@ export function installLayout(ctx: DesignContext): Part {
     write: value => { const base = shownValue(ctx.read('flex-direction')).replace(/-reverse$/, '') || 'row'; return ctx.write({ 'flex-direction': value ? `${base}-reverse` : base === 'row' ? null : base }); }
   });
   const wrap = toggleField(ctx, flexSide, null, 'flex-wrap', [{ value: 'wrap', label: 'Wrap', glyph: 'wrap' }]);
-  synced.push(direction, reverse, wrap);
+  const axes = element('div', 'fw-cf-group fw-dz-axes');
+  axes.setAttribute('role', 'group');
+  flexSide.append(axes);
+  synced.push(direction, reverse, wrap, axisMenu(axes, 'Justify', 'justify-content', JUSTIFY, 'flex-start'), axisMenu(axes, 'Align', 'align-items', ALIGN, 'stretch'));
+  synced.push({ sync() { const on = /^column/.test(shownValue(ctx.read('flex-direction'))); if (flex.classList.contains('is-column') !== on) flex.classList.toggle('is-column', on); } });
   gapRow(flex);
 
   const grid = element('div', 'fw-dz-mode');
