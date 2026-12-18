@@ -14,6 +14,7 @@ mod scope;
 mod search;
 mod sections;
 mod style_sources;
+mod timelines;
 mod variables;
 mod wishlist;
 

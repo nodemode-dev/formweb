@@ -7,6 +7,7 @@ pub mod css;
 pub mod formula;
 pub mod motion;
 pub mod style_sources;
+pub mod timelines;
 pub mod variables;
 pub mod vector;
 pub mod wishlist;

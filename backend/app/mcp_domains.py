@@ -17,7 +17,7 @@ INSTRUCTIONS = (
     'FormWeb is a local visual website builder. Use these tools to read, edit, check, save, export and publish '
     'the site that is open in the FormWeb editor; the person sees every change live and can undo it.\n'
     'Start: read formweb://site/tree (page and element outline with IDs) or call get_site with detail "summary". '
-    'Edit with the domain tools (edit_nodes, edit_pages, edit_styles, edit_components, edit_cms, edit_locales, edit_site, edit_creative, edit_style_sources) '
+    'Edit with the domain tools (edit_nodes, edit_pages, edit_styles, edit_components, edit_cms, edit_locales, edit_site, edit_creative, edit_style_sources, edit_timelines) '
     'or apply_commands for a multi-command batch. Pass expected_revision from your last read; on a revision conflict, '
     're-read and apply only what is still needed. Edits return a compact summary; pass detail "site" only when you need the whole document.\n'
     'Brand: style with var(--brand-...) or a linked team library\'s var(--lib-...) tokens (list_team_libraries, use_team_library); run brand_check before delivery.\n'
@@ -100,6 +100,16 @@ COMMAND_DOCS = {
     'stylesource.update': '{id, state?, patch:{styles?, breakpoints?}} merges into a token or one state (:hover, :focus-visible, :focus-within, :active, ::before, ::after); null removes',
     'stylesource.local': '{node, state, patch:{styles?, breakpoints?}} the element\'s own state styles (base styles go through node.update)',
     'stylesource.clear': '{id|node, state?} clears a token or an element\'s own styles, or one state of either',
+    'timeline.create': '{page} the page\'s main timeline, or {owner, parent?, start?} a nested one owned by a group or component; id?, name?, fps? (30), frames? (60)',
+    'timeline.update': '{id, patch:{name?, fps?, frames?, loop?, yoyo?, range?:[start,end]|null, trigger?:{on: load|scroll|view|click|hover, node?, start?, end?}|null, start?}}',
+    'timeline.delete': '{id} removes the timeline and the ones nested in it',
+    'timeline.track.add': '{timeline, node} a row for an element',
+    'timeline.track.remove': '{timeline, node} removes the row and its keys',
+    'timeline.key.set': '{timeline, node, prop, frame, value?, ease?} adds or changes a key; prop: translateX, translateY, rotate, scale, scaleX, scaleY, skewX, skewY, opacity, width, height, top, left, color, backgroundColor, borderColor, borderRadius, letterSpacing, filter, boxShadow; ease into this key: linear, inOutQuad, outBack(1.7), outElastic(1,.3), steps(4), cubicBezier(.2,.8,.2,1), spring(100,10), null removes',
+    'timeline.key.remove': '{timeline, node, prop, frame}',
+    'timeline.keys.move': '{timeline, keys:[{node, prop, frame, to}]} moves keys together (a moved key replaces one already on its new frame)',
+    'timeline.label.set': '{timeline, name, frame, rename?}',
+    'timeline.label.remove': '{timeline, name}',
 }
 
 DOMAINS = [
@@ -112,6 +122,7 @@ DOMAINS = [
     ('edit_site', 'Edit site settings', 'Change site name, locales and settings (icons, hidden scrollbars), or replace extension groups.', ['site.update', 'extension.set', 'extension.remove', 'site.replace']),
     ('edit_creative', 'Edit tables, sliders, layout and forms', 'Insert and edit semantic tables, CMS sliders, flex or grid layout with site defaults, superscript and subscript, and multi-step forms.', ['table.insert', 'table.row.add', 'table.row.remove', 'table.col.add', 'table.col.remove', 'slider.create', 'layout.convert', 'text.script', 'form.steps']),
     ('edit_style_sources', 'Edit style sources', 'Reusable style tokens (classes in the export) with states and breakpoint values, and the ordered tokens each element uses. Not CSS variables: those are token.set.', ['stylesource.create', 'stylesource.rename', 'stylesource.duplicate', 'stylesource.delete', 'stylesource.lock', 'stylesource.apply', 'stylesource.remove', 'stylesource.reorder', 'stylesource.detach', 'stylesource.convert', 'stylesource.update', 'stylesource.local', 'stylesource.clear']),
+    ('edit_timelines', 'Edit timelines', 'Flash-style timelines played by the optional Timeline (anime.js) plugin: a main timeline per page with a trigger (load, scroll, view, click, hover), nested timelines owned by a group or component that play inside it, and per-property keys with eases. Frames count from 0 at the timeline\'s fps. The person installs the plugin; without it, exports leave timelines out with a warning and the data stays.', ['timeline.create', 'timeline.update', 'timeline.delete', 'timeline.track.add', 'timeline.track.remove', 'timeline.key.set', 'timeline.key.remove', 'timeline.keys.move', 'timeline.label.set', 'timeline.label.remove']),
 ]
 
 DETAIL = {'type': 'string', 'enum': ['summary', 'site'], 'default': 'summary', 'description': 'summary (default) returns revision, undo state and an outline of pages; site returns the whole document.'}
