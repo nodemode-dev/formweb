@@ -28,6 +28,7 @@ export interface FieldOptions {
   placeholder?: string;
   icon?: Glyph;
   className?: string;
+  search?: string;
   read?(): FieldRead;
   write?(value: string | null, mods: Mods): Promise<unknown>;
   preview?(value: string | null, mods: Mods): string[];
@@ -164,6 +165,7 @@ export function makeLabel(english: string, icon?: Glyph): HTMLElement {
 export function numberField(host: DesignHost, container: HTMLElement, english: string, key: string, options: FieldOptions = {}): NumberField {
   const wrapper = element('div', `field fw-cf${options.className ? ' ' + options.className : ''}`);
   wrapper.dataset.key = key;
+  if (options.search) wrapper.dataset.search = options.search;
   const head = makeLabel(english, options.icon);
   const boxed = element('span', 'fw-cf-box');
   const input = element('input', 'fw-cf-input');

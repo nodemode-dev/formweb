@@ -1,4 +1,4 @@
-import { label, labelAttr } from '../../i18n';
+import { label, labelAttr, t } from '../../i18n';
 import { element, keyed, text } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { SYNONYMS } from './search-terms';
@@ -37,11 +37,12 @@ export function sectionId(title: string): string {
 }
 
 function shown(node: HTMLElement, stop: HTMLElement): boolean {
-  for (let at: HTMLElement | null = node; at && at !== stop; at = at.parentElement) if (at.hidden) return false;
+  for (let at: HTMLElement | null = node; at && at !== stop; at = at.parentElement) if (at.hidden && !at.classList.contains('fw-dz-adv-body')) return false;
   return true;
 }
 
 function labelOf(node: HTMLElement): string {
+  if (node.dataset.search) return clean(t(node.dataset.search));
   if (node.tagName === 'BUTTON') return clean(node.textContent || node.getAttribute('aria-label'));
   const head = node.matches('.checkbox-field') ? node.querySelector(':scope > span:not(.icon)') : node.querySelector(':scope > .field-label');
   if (!head) return '';

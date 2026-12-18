@@ -13,9 +13,9 @@ export function installTypography(ctx: DesignContext): Part {
   synced.push(weight);
   ctx.addStyle(top, 'Color', 'color');
   const three = row(block, 'fw-dz-three');
-  const size = numberField(ctx, three, 'Size', 'font-size', { keywords: ['inherit', 'smaller', 'larger', 'small', 'medium', 'large'], placeholder: '16' });
-  const height = numberField(ctx, three, 'Height', 'line-height', { keywords: ['normal', 'inherit'], placeholder: 'normal' });
-  const spacing = numberField(ctx, three, 'Spacing', 'letter-spacing', { keywords: ['normal', 'inherit'], placeholder: 'normal' });
+  const size = numberField(ctx, three, 'Size', 'font-size', { keywords: ['inherit', 'smaller', 'larger', 'small', 'medium', 'large'], placeholder: '16', search: 'Font size' });
+  const height = numberField(ctx, three, 'Height', 'line-height', { keywords: ['normal', 'inherit'], placeholder: 'normal', search: 'Line height' });
+  const spacing = numberField(ctx, three, 'Spacing', 'letter-spacing', { keywords: ['normal', 'inherit'], placeholder: 'normal', search: 'Letter spacing' });
   synced.push(size, height, spacing);
   fields.set('font-size', size.input);
   const toggles = row(block, 'fw-dz-toggles');

@@ -280,6 +280,7 @@ export function installLayout(ctx: DesignContext): Part {
   ctx.addStyle(more, 'Justify', 'justify-content', ['', 'flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly']);
   ctx.addStyle(more, 'Wrap', 'flex-wrap', ['', 'nowrap', 'wrap', 'wrap-reverse']);
   ctx.addStyle(more, 'Flex', 'flex');
+  ctx.addStyle(more, 'Gap', 'gap');
   ctx.addStyle(more, 'Grid column', 'grid-column');
   ctx.addStyle(more, 'Grid row', 'grid-row');
   ctx.addStyle(more, 'Align self', 'align-self', ['', 'auto', 'stretch', 'center', 'start', 'end']);
