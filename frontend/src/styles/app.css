@@ -80,6 +80,7 @@ a { color: var(--accent-text); }
 .stage-head .viewport-readout { margin-left: var(--space-2); min-width: 112px; overflow: hidden; text-overflow: ellipsis; text-align: right; font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .stage { overflow: auto; padding: var(--space-8); background-image: radial-gradient(var(--border-color) .7px, transparent .7px); background-size: 12px 12px; }
 .frame-outer { margin: 0 auto; position: relative; flex: none; box-shadow: 0 8px 32px #0003; }
+.stage[data-fw-file-over] .frame-outer { outline: 2px dashed var(--accent-color); outline-offset: 6px; }
 .frame-label { height: 24px; display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 10px; }
 .frame-label span { font-variant-numeric: tabular-nums; }
 .frame-shell { transform-origin: top left; position: relative; }

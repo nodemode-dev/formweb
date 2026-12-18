@@ -56,7 +56,7 @@ export class FigImport {
     return !this.busy && !!this.plan && this.picked.size > 0;
   }
 
-  private async choose(file: File | null): Promise<void> {
+  async choose(file: File | null): Promise<void> {
     this.plan = null;
     this.picked.clear();
     this.file = file;
