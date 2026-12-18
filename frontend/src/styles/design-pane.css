@@ -43,6 +43,9 @@ select.fw-cf-input { height: var(--ctl-md); border: 1px solid var(--line-1); bor
 .fw-cf-toggle.is-inherited { border-color: var(--line-2); border-style: dashed; color: var(--text-primary); }
 .fw-cf-toggles { flex-direction: column; }
 .fw-dz-stack > .fw-cf-toggles, .fw-dz-toggles > .fw-cf-toggles { flex: none; }
+.fw-dz-axis .fw-glyph[hidden] { display: none; }
+.fw-dz-mode.is-column .fw-dz-axis[data-axis='justify-content'] svg { transform: rotate(90deg); }
+.fw-dz-mode.is-column .fw-dz-axis[data-axis='align-items'] svg { transform: rotate(-90deg); }
 .is-scrubbing { cursor: ew-resize !important; }
 
 .fw-dz-gap { flex-direction: row; align-items: flex-end; gap: var(--space-1); }
@@ -130,3 +133,14 @@ select.fw-cf-input { height: var(--ctl-md); border: 1px solid var(--line-1); bor
 .fw-dz-section .fw-seg-btn .fw-glyph { width: 16px; height: 16px; }
 .fw-dz-section .fw-dz-display .fw-seg-btn { height: var(--ctl-sm); }
 .fw-dz-section .fw-dz-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+
+.fw-cf-over { display: inline-grid; place-items: center; flex: none; width: 18px; height: 16px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--danger-color) 16%, transparent); color: var(--danger-color); }
+.fw-cf-over:hover { background: color-mix(in srgb, var(--danger-color) 30%, transparent); }
+.fw-cf-over[hidden] { display: none; }
+.fw-cf-over .icon { width: 11px; height: 11px; }
+.fw-cf > .fw-cf-over { position: absolute; top: 0; right: 0; }
+.field-label > .fw-cf-over { margin-left: var(--space-1); }
+.fw-cf[data-over] > .fw-cf-label { background: color-mix(in srgb, var(--danger-color) 14%, transparent); color: var(--danger-color); }
+.field[data-over] > .field-label { color: var(--danger-color); }
+.fw-cf[data-over] .fw-cf-input, .field[data-over] input, .field[data-over] select, .fw-box-input[data-over] { text-decoration: line-through; text-decoration-color: var(--danger-color); }
+.fw-cf[data-over] > .fw-cf-group, .field[data-over] .fw-seg { outline: 1px dashed var(--danger-color); outline-offset: 1px; }
