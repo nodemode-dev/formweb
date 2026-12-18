@@ -13,6 +13,7 @@ mod route_styles;
 mod scope;
 mod search;
 mod sections;
+mod style_sources;
 mod variables;
 mod wishlist;
 
@@ -125,6 +126,7 @@ fn stylesheet(site: &Site) -> String {
     for (key, value) in &site.tokens { css.push_str(&format!("--{}:{};", key.trim_start_matches("--"), value)); }
     css.push_str("}\n");
     if site.settings.get("hideScrollbars").map(String::as_str) == Some("true") { css.push_str("*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}\n"); }
+    css.push_str(&style_sources::css(site));
     for node in site.nodes.values() {
         let mut styles = node.styles.clone();
         for bp in site.breakpoints.iter().filter(|b| b.max_width == 100000) {
@@ -149,6 +151,7 @@ fn stylesheet(site: &Site) -> String {
         }
         css.push_str("}\n");
     }
+    css.push_str(&style_sources::local_css(site));
     css.push_str("@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}\n");
     css
 }

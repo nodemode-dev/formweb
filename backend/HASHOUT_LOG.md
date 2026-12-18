@@ -1,5 +1,11 @@
 # Backend context
 
+## Style source commands in the agent catalogue · v0.47.0 (2026-12-17)
+
+- refers-to: `app/mcp_domains.py` (`COMMAND_DOCS`, `DOMAINS`, `INSTRUCTIONS`)
+
+Issue #66 part 2 (`native/HASHOUT_LOG.md` has the commands). The thirteen `stylesource.*` engine commands get their parameter lines in `COMMAND_DOCS` and a domain tool of their own, `edit_style_sources`, listed in `INSTRUCTIONS`; `edit_styles` would have passed its 2,000-character description cap with them. The MCP surface does not mirror engine commands one to one (domain tools group them, and `apply_commands` takes any of them), so no per-command tool was added; the generated tool count goes up by one. `removing()` already treats `stylesource.delete` and `stylesource.remove` as removals, so with "Ask me before an agent deletes..." on, those calls wait for approval like other removals. No route changed: commands reach the engine through the existing `/api/command` and `/api/batch`.
+
 ## Android, providers, agents and FormSlot · v0.45.0 (2026-12-15)
 
 - refers-to: `app/llm/providers.py`, `app/formportal_paths.py`, `app/formslot.py`, `app/android_files.py`, `app/agent_programs.py`, `app/claude_code.py`, `app/terminal.py`, `app/writer.py`, `app/config.py`, `formweb_android.py`, `requirements_android.txt`

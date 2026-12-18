@@ -14,7 +14,13 @@ Keep visual values in one place. Tokens are exported as CSS custom properties, s
 | Action | MCP (tool plus command) | CLI or REST | Editor |
 | --- | --- | --- | --- |
 | Read tokens, presets, breakpoints | resource `formweb://tokens` | `GET /api/substrate` for the catalogue | Window > Design system (`window.tokens`) |
-| Set a CSS token | `edit_styles` `token.set` | `./formweb run token.set name=accent value='#f97316'` | Design system dialog, Add token (`window.tokens`) |
+| Set a CSS token (CSS variable) | `edit_styles` `token.set` | `./formweb run token.set name=accent value='#f97316'` | Design system dialog, CSS variables, Add CSS variable (`window.tokens`) |
+| Make a reusable style token (style source) | `edit_style_sources` `stylesource.create` `{name, node?, styles?}` | `./formweb run stylesource.create '{"name":"Card","node":"[node-id]"}'` | Design tab, Style sources: type a name, then Create |
+| Put a token on an element, take it off, reorder | `edit_style_sources` `stylesource.apply` `{node, id}`, `stylesource.remove`, `stylesource.reorder` `{node, ids}` | `./formweb run stylesource.apply '{"node":"[node-id]","id":"token-1"}'` | Style sources bar: pick a token, the chip's x, chip menu Move left or right |
+| Change a token, or one of its states | `edit_style_sources` `stylesource.update` `{id, state?, patch:{styles?, breakpoints?}}` | `./formweb run stylesource.update '{"id":"token-1","state":":hover","patch":{"styles":{"color":"#fff"}}}'` | Pick the token chip (and a state in its menu), then edit any Design field |
+| Rename, duplicate, lock, delete a token | `edit_style_sources` `stylesource.rename`, `duplicate`, `lock`, `delete` | `./formweb run stylesource.lock '{"id":"token-1","locked":true}'` | Token chip menu |
+| Turn an element's styles into a token, or a token back into the element's styles | `edit_style_sources` `stylesource.convert` `{node, name}`, `stylesource.detach` `{node, id}` | `./formweb run stylesource.convert '{"node":"[node-id]","name":"Hero title"}'` | Local menu, Convert to token; token menu, Detach |
+| An element's own hover, focus or active styles | `edit_style_sources` `stylesource.local` `{node, state, patch}` | `./formweb run stylesource.local '{"node":"[node-id]","state":":hover","patch":{"styles":{"opacity":"0.8"}}}'` | Local menu, States |
 | Define a typed token | `edit_styles` `token.define` | `./formweb run token.define '{"name":"space-m","type":"length","value":"16px"}'` | none |
 | Define a text preset | `edit_styles` `textpreset.set` | `./formweb run textpreset.set` with name and styles | none |
 | Apply a text preset | `edit_styles` `textpreset.apply` | `./formweb run textpreset.apply id=[node-id] name=body` | none |

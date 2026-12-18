@@ -17,7 +17,7 @@ INSTRUCTIONS = (
     'FormWeb is a local visual website builder. Use these tools to read, edit, check, save, export and publish '
     'the site that is open in the FormWeb editor; the person sees every change live and can undo it.\n'
     'Start: read formweb://site/tree (page and element outline with IDs) or call get_site with detail "summary". '
-    'Edit with the domain tools (edit_nodes, edit_pages, edit_styles, edit_components, edit_cms, edit_locales, edit_site, edit_creative) '
+    'Edit with the domain tools (edit_nodes, edit_pages, edit_styles, edit_components, edit_cms, edit_locales, edit_site, edit_creative, edit_style_sources) '
     'or apply_commands for a multi-command batch. Pass expected_revision from your last read; on a revision conflict, '
     're-read and apply only what is still needed. Edits return a compact summary; pass detail "site" only when you need the whole document.\n'
     'Brand: style with var(--brand-...) or a linked team library\'s var(--lib-...) tokens (list_team_libraries, use_team_library); run brand_check before delivery.\n'
@@ -87,6 +87,19 @@ COMMAND_DOCS = {
     'layout.convert': '{id, mode: flex|grid, direction?, columns?, gap?, padding?} sets display, gap and padding, defaulting to the site settings layoutGap, layoutPadding and layoutColumns',
     'text.script': '{id, mode?: super|sub|none|keep, shift?: "-0.2em"|null, trueGlyphs?} makes a span a real sup or sub element and sets a baseline shift (vertical-align)',
     'form.steps': '{form, steps:[{title, nodes:[childId]}]} groups direct children of a form into steps (Back, Next, per-step validation); steps [] removes them',
+    'stylesource.create': '{name, id?, node?, styles?, breakpoints?, states?} new token (unique name, 1-64 chars); node appends it to that element',
+    'stylesource.rename': '{id, name}',
+    'stylesource.duplicate': '{id, name?, node?} copies a token ("<name> copy"); node swaps the copy in for the original on that element',
+    'stylesource.delete': '{id} removes the token from the site and every element',
+    'stylesource.lock': '{id, locked} a locked token refuses edits, rename, clear and delete',
+    'stylesource.apply': '{node, id, index?} adds a token to an element; later tokens win, the element\'s own styles win over all',
+    'stylesource.remove': '{node, id} takes a token off an element',
+    'stylesource.reorder': '{node, ids} the element\'s tokens in their new order',
+    'stylesource.detach': '{node, id} copies the token\'s styles the element lacks into its own styles, then drops the token',
+    'stylesource.convert': '{node, name, id?} moves the element\'s own styles and state styles into a new token on it',
+    'stylesource.update': '{id, state?, patch:{styles?, breakpoints?}} merges into a token or one state (:hover, :focus-visible, :focus-within, :active, ::before, ::after); null removes',
+    'stylesource.local': '{node, state, patch:{styles?, breakpoints?}} the element\'s own state styles (base styles go through node.update)',
+    'stylesource.clear': '{id|node, state?} clears a token or an element\'s own styles, or one state of either',
 }
 
 DOMAINS = [
@@ -98,6 +111,7 @@ DOMAINS = [
     ('edit_locales', 'Edit translations', 'Set translated text for a locale.', ['locale.set']),
     ('edit_site', 'Edit site settings', 'Change site name, locales and settings (icons, hidden scrollbars), or replace extension groups.', ['site.update', 'extension.set', 'extension.remove', 'site.replace']),
     ('edit_creative', 'Edit tables, sliders, layout and forms', 'Insert and edit semantic tables, CMS sliders, flex or grid layout with site defaults, superscript and subscript, and multi-step forms.', ['table.insert', 'table.row.add', 'table.row.remove', 'table.col.add', 'table.col.remove', 'slider.create', 'layout.convert', 'text.script', 'form.steps']),
+    ('edit_style_sources', 'Edit style sources', 'Reusable style tokens (classes in the export) with states and breakpoint values, and the ordered tokens each element uses. Not CSS variables: those are token.set.', ['stylesource.create', 'stylesource.rename', 'stylesource.duplicate', 'stylesource.delete', 'stylesource.lock', 'stylesource.apply', 'stylesource.remove', 'stylesource.reorder', 'stylesource.detach', 'stylesource.convert', 'stylesource.update', 'stylesource.local', 'stylesource.clear']),
 ]
 
 DETAIL = {'type': 'string', 'enum': ['summary', 'site'], 'default': 'summary', 'description': 'summary (default) returns revision, undo state and an outline of pages; site returns the whole document.'}

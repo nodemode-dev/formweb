@@ -180,8 +180,8 @@ fn design_collections(site:&Site,value:&Value)->Result<(),String>{let collection
     for(id,choice)in maps(value,"modes")?{node(site,id)?;for(collection,mode)in object(choice)?{let mode=mode.as_str().ok_or("a mode choice is a mode id")?;if !collections.iter().any(|(c,v)|c.as_str()==collection.as_str()&&mode_ids(v).contains(&mode)){return Err("a mode choice names an unknown collection or mode".into());}}}
     Ok(())}
 fn design(site:&Site,value:&Value)->Result<(),String> {
-    keys(value,&["tokens","textPresets","applications","properties","themes","fonts","collections","modes"])?;
-    design_properties(value)?;design_themes(site,value)?;design_fonts(value)?;design_collections(site,value)?;
+    keys(value,&["tokens","textPresets","applications","properties","themes","fonts","collections","modes","sources","uses","localStates"])?;
+    design_properties(value)?;design_themes(site,value)?;design_fonts(value)?;design_collections(site,value)?;crate::style_sources::validate(site,value)?;
     for (name,token) in maps(value,"tokens")? {
         keys(token,&["type","value"])?;
         let kind=string(token,"type")?;let raw=string(token,"value")?;
