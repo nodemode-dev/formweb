@@ -15,6 +15,7 @@
       "edit_locales",
       "edit_site",
       "edit_creative",
+      "edit_style_sources",
       "audit_site",
       "save_project",
       "list_projects",

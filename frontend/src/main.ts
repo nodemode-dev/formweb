@@ -55,6 +55,8 @@ import { installPageBackground, startChoices, startCommands } from './features/i
 import { installCanvasMenu } from './features/canvas-menu';
 import { installInspectorSearch, sectionId } from './features/inspector/search';
 import { installControls } from './features/inspector/controls';
+import { installDesign } from './features/inspector/design';
+import { installStyleSources } from './features/style-sources';
 import { installKeywords } from './features/inspector/keywords';
 import { installEffectLayers } from './features/inspector/effect-layers';
 import { readFonts } from './features/inspector/context';
@@ -254,12 +256,10 @@ function setStyle(name: string, content: string): Promise<EditorState> {
   if (lastState && readBrand(lastState).restricted && entered && (BRAND_COLOR_PROPS.has(name) || name === 'font-family')
     && !/^var\(--(?:brand|lib)-[a-z0-9-]+\)$/.test(entered) && !['inherit', 'transparent', 'currentcolor', 'none'].includes(entered.toLowerCase())) {
     const field = styleFields.get(name);
-    const node = currentNode();
-    if (field) field.value = (breakpoint === 'desktop' ? node.styles : node.breakpoints[breakpoint] || {})[name] || '';
+    if (field) field.value = sourceKit.own(name);
     return Promise.reject(new Error('Brand restriction is on: pick a brand or team library value from the list (var(--brand-...) or var(--lib-...)), or ask a project manager to turn it off in Window > Brand kit.'));
   }
-  const next = { [name]: entered || null };
-  return controlKit.track(name, entered, nodePatch(breakpoint === 'desktop' ? { styles: next } : { breakpoints: { [breakpoint]: next } }));
+  return controlKit.track(name, entered, sourceKit.write({ [name]: entered || null }));
 }
 function setAttribute(name: string, content: string): Promise<EditorState> {
   return nodePatch({ attrs: { [name]: content.trim() || null } });
@@ -668,6 +668,10 @@ function addSegments(container: HTMLElement, label: string, key: string, choices
   wrapper.append(head, group);
   container.append(wrapper);
 }
+const sourceKit = installStyleSources({
+  pane: designPane, section, overlay, state: () => lastState, node: currentNode, breakpoint: () => breakpoint, run, status, nodePatch,
+  refresh: () => { if (lastState) update(lastState); }
+});
 const elementSection = section(designPane, 'Element');
 const elementGrid = element('div', 'form-grid');
 addInspectorInput(elementGrid, 'Name', 'name', name => nodePatch({ name }).then(() => status(t('Renamed to "{0}".', [name]))), undefined, true);
@@ -680,62 +684,17 @@ const scopeLabel = element('span', 'micro', 'Desktop base');
 breakpointBadge.append(scopeLabel);
 elementGrid.append(breakpointBadge);
 elementSection.append(elementGrid);
-const layoutSection = section(designPane, 'Layout', 'CSS values');
-const layoutGrid = element('div', 'form-grid');
-addSegments(layoutGrid, 'Display', 'display', [['block', 'Block'], ['flex', 'Flex'], ['grid', 'Grid'], ['inline-flex', 'Inline flex'], ['inline-block', 'Inline'], ['none', 'Hidden']]);
-addSegments(layoutGrid, 'Direction', 'flex-direction', [['row', 'Row'], ['column', 'Column'], ['row-reverse', 'Row rev.'], ['column-reverse', 'Col. rev.']]);
-addSegments(layoutGrid, 'Align', 'align-items', [['stretch', 'Stretch'], ['flex-start', 'Start'], ['center', 'Center'], ['flex-end', 'End'], ['baseline', 'Baseline']]);
-addSegments(layoutGrid, 'Justify', 'justify-content', [['flex-start', 'Start'], ['center', 'Center'], ['flex-end', 'End'], ['space-between', 'Between'], ['space-around', 'Around'], ['space-evenly', 'Evenly']]);
-addSegments(layoutGrid, 'Wrap', 'flex-wrap', [['nowrap', 'No wrap'], ['wrap', 'Wrap'], ['wrap-reverse', 'Reverse']]);
-addStyle(layoutGrid, 'Width', 'width');
-addStyle(layoutGrid, 'Height', 'height');
-addStyle(layoutGrid, 'Gap', 'gap');
-addStyle(layoutGrid, 'Padding', 'padding');
-addStyle(layoutGrid, 'Grid columns', 'grid-template-columns', undefined, true);
-addStyle(layoutGrid, 'Order', 'order');
-addStyle(layoutGrid, 'Grid rows', 'grid-template-rows', undefined, true);
-addStyle(layoutGrid, 'Grid column', 'grid-column');
-addStyle(layoutGrid, 'Grid row', 'grid-row');
-addStyle(layoutGrid, 'Align self', 'align-self', ['', 'auto', 'stretch', 'center', 'start', 'end']);
-addStyle(layoutGrid, 'Justify self', 'justify-self', ['', 'auto', 'stretch', 'center', 'start', 'end']);
-addStyle(layoutGrid, 'Flex', 'flex');
-addStyle(layoutGrid, 'Max width', 'max-width');
-addStyle(layoutGrid, 'Margin', 'margin');
-layoutSection.append(layoutGrid);
-const appearanceSection = section(designPane, 'Appearance');
-const appearanceGrid = element('div', 'form-grid');
-addStyle(appearanceGrid, 'Background', 'background', undefined, true);
-addStyle(appearanceGrid, 'Color', 'color');
-addStyle(appearanceGrid, 'Radius', 'border-radius');
-addStyle(appearanceGrid, 'Border', 'border', undefined, true);
-addStyle(appearanceGrid, 'Opacity', 'opacity');
-addStyle(appearanceGrid, 'Object fit', 'object-fit', ['', 'cover', 'contain', 'fill']);
-addStyle(appearanceGrid, 'Shadow', 'box-shadow', undefined, true);
-appearanceSection.append(appearanceGrid);
-const typeSection = section(designPane, 'Typography');
-const typeGrid = element('div', 'form-grid');
-addStyle(typeGrid, 'Font size', 'font-size');
-addStyle(typeGrid, 'Weight', 'font-weight', ['', '400', '500', '600', '700', '800', '900']);
-addStyle(typeGrid, 'Line height', 'line-height');
-addStyle(typeGrid, 'Letter spacing', 'letter-spacing');
-addSegments(typeGrid, 'Text alignment', 'text-align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['justify', 'Justify']]);
-addStyle(typeGrid, 'Family', 'font-family');
-addStyle(typeGrid, 'Capitals', 'font-variant-caps', ['', 'normal', 'small-caps', 'all-small-caps', 'petite-caps', 'all-petite-caps', 'unicase', 'titling-caps']);
-addStyle(typeGrid, 'Kerning', 'font-kerning', ['', 'auto', 'normal', 'none']);
-addStyle(typeGrid, 'Ligatures', 'font-variant-ligatures', undefined, true);
-addStyle(typeGrid, 'Numbers', 'font-variant-numeric', undefined, true);
-typeSection.append(typeGrid);
-const positionSection = section(designPane, 'Position');
-const positionGrid = element('div', 'form-grid');
-addStyle(positionGrid, 'Position', 'position', ['', 'static', 'relative', 'absolute', 'sticky', 'fixed']);
-addStyle(positionGrid, 'Overflow', 'overflow', ['', 'visible', 'hidden', 'auto', 'scroll']);
-addStyle(positionGrid, 'Top', 'top');
-addStyle(positionGrid, 'Left', 'left');
-positionSection.append(positionGrid);
-const resetOverrides = button('Clear breakpoint overrides', undefined, () => {
-  return nodePatch({ breakpoints: { [breakpoint]: null } });
+const designKit = installDesign({
+  pane: designPane, section, addStyle, addSegments, overlay, run,
+  read: key => sourceKit.read(key),
+  write: styles => sourceKit.write(styles),
+  parent: key => sourceKit.parent(key),
+  computed: key => { const found = canvas.frame.contentDocument?.querySelector(`[data-fw-id="${CSS.escape(currentNode().id)}"]:not([data-fw-key$=":list"])`); return found?.ownerDocument.defaultView?.getComputedStyle(found).getPropertyValue(key) ?? ''; },
+  live: (key, content) => tryKit.live(key, content),
+  settled: key => tryKit.settled(key)
 });
-positionSection.append(element('div', 'micro', 'Use px, %, rem, CSS functions or var(--token). Empty fields inherit. Tablet and mobile overrides cascade from wider breakpoints.'), resetOverrides);
+const resetOverrides = button('Clear breakpoint overrides', undefined, () => sourceKit.clearBreakpoint());
+designKit.position.append(element('div', 'micro', 'Use px, %, rem, CSS functions or var(--token). Empty fields inherit. Tablet and mobile overrides cascade from wider breakpoints.'), resetOverrides);
 resetOverrides.style.marginTop = 'var(--space-3)';
 resetOverrides.style.width = '100%';
 
@@ -1394,8 +1353,8 @@ const tokensList = element('div');
 const tokenGrid = element('div', 'form-grid');
 const tokenName = input('accent');
 const tokenValue = input('#f97316');
-tokenGrid.append(field('New token name', tokenName), field('CSS value', tokenValue));
-tokensPane.append(element('p', 'empty-note', 'Site tokens are exported as CSS custom properties. Use var(--token-name) in element style fields.'), tokensList, tokenGrid, button('Add token', 'plus', () => command('token.set', { name: tokenName.value.trim(), value: tokenValue.value.trim() }).then(() => status(t('Token --{0} added.', [tokenName.value.trim().replace(/^--/, '')])))));
+tokenGrid.append(field('Variable name', tokenName), field('CSS value', tokenValue));
+tokensPane.append(element('h3', 'fw-ext-head', 'CSS variables'), element('p', 'empty-note', 'CSS variables are exported as CSS custom properties. Use var(--name) in any style field. Reusable style tokens are made in the Design tab, under Style sources.'), tokensList, tokenGrid, button('Add CSS variable', 'plus', () => command('token.set', { name: tokenName.value.trim(), value: tokenValue.value.trim() }).then(() => status(t('CSS variable --{0} added.', [tokenName.value.trim().replace(/^--/, '')])))));
 const inspectorExt = installInspector({
   section, field, select, input, button, addStyle, addSegments, setStyle, nodePatch, run, status, insertionParent, makeNode, selectNode, canvas,
   showLayers: () => setSidebar('pages'),
@@ -1404,22 +1363,23 @@ const inspectorExt = installInspector({
   panes: { design: designPane, content: contentPane, tokens: tokensPane, motion: motionPane },
   anchors: { afterAttributes: attributesSection, stageBefore: viewportReadout }
 });
+designPane.insertBefore(sourceKit.block, designPane.querySelector(':scope > .inspector-section'));
 const tryKit = installTry({
   canvas, overlay, fields: styleFields, segments: segmentFields,
-  scope: () => `${currentNode().id}|${breakpoint}|${pageId}`,
+  scope: () => `${sourceKit.scope()}|${pageId}`,
   node: () => currentNode().id,
   exists: id => !!lastState?.site.nodes[id],
-  stored: key => { const node = currentNode(); return (breakpoint === 'desktop' ? node.styles : node.breakpoints[breakpoint] || {})[key] || ''; },
-  inherited: key => breakpoint === 'desktop' ? '' : currentNode().styles[key] || '',
+  stored: key => sourceKit.own(key),
+  inherited: key => sourceKit.inherited(key),
   editing: () => !preview && !fullPreview.isOpen && !!scrim.hidden && !demoPreview.isOpen && !featureStudio.opened && !!home.root.hidden,
   setStyle,
   status: (message, error) => status(message, error)
 });
 const controlKit = installControls({
-  fields: styleFields, overlay, state: () => lastState, setStyle, scope: key => `${currentNode().id}|${breakpoint}|${key}`,
-  setStyles: styles => { const next = Object.fromEntries(Object.entries(styles).map(([name, content]) => [name, content.trim() || null])); return nodePatch(breakpoint === 'desktop' ? { styles: next } : { breakpoints: { [breakpoint]: next } }); },
+  fields: styleFields, overlay, state: () => lastState, setStyle, scope: key => `${sourceKit.scope()}|${key}`,
+  setStyles: styles => sourceKit.write(Object.fromEntries(Object.entries(styles).map(([name, content]) => [name, content.trim() || null]))),
   status: (message, error) => status(message, error),
-  values: key => { const node = currentNode(); return { value: (breakpoint === 'desktop' ? node.styles : node.breakpoints[breakpoint] || {})[key] || '', inherited: node.styles[key] || '' }; },
+  values: key => ({ value: sourceKit.own(key), inherited: sourceKit.read(key).shown }),
   changed: () => { value(designFieldsSelect, controlKit.defaultRaw() ? 'css' : 'controls'); designFieldsAll.disabled = !controlKit.own(); },
   trial: { live: (key, value) => tryKit.live(key, value), settled: key => tryKit.settled(key) }
 });
@@ -1452,7 +1412,7 @@ designFieldsSelect.value = controlKit.defaultRaw() ? 'css' : 'controls';
 designFieldsSelect.addEventListener('change', () => controlKit.setDefaultRaw(designFieldsSelect.value === 'css'));
 const designFieldsAll = button('Use for all fields', undefined, () => { controlKit.clearRaw(); status('Every Design field now follows this setting.'); });
 designFieldsAll.disabled = !controlKit.own();
-const designFieldsNote = element('p', 'micro', 'Controls puts sliders, color swatches and choosers next to the Design fields; CSS text shows the typed value only. The switch in a field\'s label changes that field alone.');
+const designFieldsNote = element('p', 'micro', 'Controls puts color swatches, gradient and grid editors next to the Design fields; CSS text shows the typed value only. The switch in a field\'s label changes that field alone. Number fields change when you drag their label.');
 const tryChoices = element('input');
 tryChoices.type = 'checkbox';
 tryChoices.checked = tryKit.enabled();
@@ -1780,17 +1740,20 @@ function update(next: EditorState): void {
   tagSelect.disabled = vectorTag;
   inspectorFields.forEach((control, key) => value(control, inspectorValues[key] || ''));
   text(scopeLabel, breakpoint === 'desktop' ? 'Desktop base' : breakpoint + ' override');
-  const override = breakpoint === 'desktop' ? node.styles : node.breakpoints[breakpoint] || {};
+  sourceKit.sync();
+  const override = sourceKit.ownMap();
   styleFields.forEach((control, name) => {
     value(control, controlKit.shown(name, override[name] || ''));
-    if (control instanceof HTMLInputElement) control.placeholder = node.styles[name] || 'Auto / inherit';
+    const hint = sourceKit.inherited(name) || t('Auto / inherit');
+    if (control instanceof HTMLInputElement && control.placeholder !== hint) control.placeholder = hint;
   });
+  designKit.sync();
   effectLayers.sync();
   controlKit.sync();
   tryKit.sync();
   segmentFields.forEach((buttons, name) => {
     const own = override[name] || '';
-    const inherited = breakpoint === 'desktop' ? '' : node.styles[name] || '';
+    const inherited = sourceKit.inherited(name);
     for (const node of buttons) {
       const on = node.dataset.value === own, ghost = !own && node.dataset.value === inherited;
       if (node.classList.contains('is-on') !== on) node.classList.toggle('is-on', on);
@@ -1804,7 +1767,7 @@ function update(next: EditorState): void {
   aiWriter.update(node.id);
   removeBackgroundButton.hidden = node.tag !== 'img';
   editInFormvisButton.hidden = updateFromFormvisButton.hidden = node.tag !== 'img';
-  resetOverrides.disabled = breakpoint === 'desktop' || !Object.keys(node.breakpoints[breakpoint] || {}).length;
+  resetOverrides.disabled = !sourceKit.canClearBreakpoint();
   options(bindingCollection, [{ id: '', name: 'No collection' }, ...Object.values(site.collections).map(collection => ({ id: collection.id, name: collection.name }))]);
   const cmsGroup = site.extensions?.cms as { bindings?: Record<string, { collection: string; field?: string }>; lists?: Record<string, { collection: string }> } | undefined;
   const advancedBinding = cmsGroup?.bindings?.[node.id] || cmsGroup?.lists?.[node.id];
@@ -2626,7 +2589,7 @@ registerCommands(vector.commands);
 const wishlist = installWishlist({ state, commands: batch => commands(batch), selected: () => selectedId, select: selectNode, notify: status, audit: () => request<{ issues: AuditIssue[] }>('/api/audit') });
 registerCommands(wishlist.commands);
 registerCommands(pageBackground.commands);
-registerCommands(installCanvasMenu({ frame: canvas.frame, loaded: canvas.loaded(), overlay, ready, run, status, selected: () => selectedId, select: selectNode, selectionIds: selectedIds, topMost, selectNodes, pageRoot: () => currentPage().root, breakpoint: () => breakpoint, canDuplicate, copy: copySelection, cut: cutSelection, paste: pasteFromClipboard, duplicate: duplicateSelection, inspector: tab => { openDock('right'); setInspector(tab); }, field: (kind, key) => (kind === 'style' ? styleFields : attrsFields).get(key) }).commands);
+registerCommands(installCanvasMenu({ frame: canvas.frame, loaded: canvas.loaded(), overlay, ready, run, status, selected: () => selectedId, select: selectNode, selectionIds: selectedIds, topMost, selectNodes, pageRoot: () => currentPage().root, breakpoint: () => breakpoint, canDuplicate, copy: copySelection, cut: cutSelection, paste: pasteFromClipboard, duplicate: duplicateSelection, inspector: tab => { openDock('right'); setInspector(tab); }, field: (kind, key) => kind === 'style' ? designKit.field(key) ?? styleFields.get(key) : attrsFields.get(key) }).commands);
 subscribe(() => wishlist.refresh());
 const bottomBar = installBottomBar({ panel: stagePanel, editing: () => !!lastState && !preview && !fullPreview.isOpen });
 registerCommands(bottomBar.commands);

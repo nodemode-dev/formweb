@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import type { LayerFrame, LayerName } from '../features/try/types';
 import { pictureSizes } from '../features/convert/snapshot';
 import { modeAttributes, modeCss } from '../features/variable-modes';
+import { stateCss, tokenStyles } from '../features/style-sources/model';
 
 type ItemContext = { collection: string; item: Collection['items'][number]; ids: Record<string, string>; suffix: string };
 
@@ -80,6 +81,7 @@ export class Canvas {
   private tokenNames = new Set<string>();
   private faceCss = '';
   private modeStyle: HTMLStyleElement | null = null;
+  private stateStyle: HTMLStyleElement | null = null;
   private faceStyle?: HTMLStyleElement;
   private motionFrame: Record<string, Record<string, string>> | null = null;
   private layers: Record<LayerName, LayerFrame | null> = { play: null, trial: null };
@@ -286,6 +288,11 @@ export class Canvas {
       if (!this.modeStyle) { this.modeStyle = this.doc.createElement('style'); this.doc.head.append(this.modeStyle); }
       if (this.modeStyle.textContent !== modes) this.modeStyle.textContent = modes;
     }
+    const states = stateCss(site, scope, (name, content) => safeStyle(name, content));
+    if (states || this.stateStyle) {
+      if (!this.stateStyle) { this.stateStyle = this.doc.createElement('style'); this.doc.head.append(this.stateStyle); }
+      if (this.stateStyle.textContent !== states) this.stateStyle.textContent = states;
+    }
     const visited = new Set<string>();
     const root = this.patch(site, page.root, selected, scope, locale, visited);
     if (root && root.parentNode !== this.doc.body) this.doc.body.append(root);
@@ -481,7 +488,7 @@ export class Canvas {
 
   private restyle(node: HTMLElement, key: string, site: Site, id: string, scope: string, only?: Set<string>): void {
     const data = site.nodes[id];
-    const effective: Record<string, string> = { ...data.styles };
+    const effective: Record<string, string> = { ...tokenStyles(site, data, scope), ...data.styles };
     const picked = site.breakpoints.find(breakpoint => breakpoint.id === scope);
     const matching = [...site.breakpoints].filter(breakpoint => breakpoint.maxWidth === 100000 || (picked !== undefined && breakpoint.maxWidth >= picked.maxWidth)).sort((a, b) => b.maxWidth - a.maxWidth);
     matching.forEach(breakpoint => Object.assign(effective, data.breakpoints?.[breakpoint.id]));
@@ -491,7 +498,7 @@ export class Canvas {
         for (const own of Object.keys(effective)) if (cssName(own) === cssName(name)) delete effective[own];
         if (content !== null) { effective[name] = content; continue; }
         if (base) continue;
-        const wider: Record<string, string> = { ...data.styles };
+        const wider: Record<string, string> = { ...tokenStyles(site, data, scope), ...data.styles };
         matching.forEach(breakpoint => { if (breakpoint.id !== scope) Object.assign(wider, data.breakpoints?.[breakpoint.id]); });
         const found = Object.keys(wider).filter(own => cssName(own) === cssName(name)).pop();
         if (found !== undefined) effective[found] = wider[found];
