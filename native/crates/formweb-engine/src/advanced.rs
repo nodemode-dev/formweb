@@ -268,6 +268,10 @@ pub fn fragment(site:&Site,id:&str)->Result<Value,String>{
     out.as_object_mut().unwrap().insert("design".into(),fragment_design(site,&used,&entries));
     let fonts=fragment_fonts(site,&out);if !fonts.is_empty(){out["design"].as_object_mut().unwrap().insert("fonts".into(),Value::Object(fonts));}
     out.as_object_mut().unwrap().insert("collections".into(),collections);
+    let sources=site.extensions.get("design").and_then(|d|d.get("sources")).and_then(Value::as_object);
+    let mut carried=serde_json::Map::new();
+    for(g,f,_,v)in &entries{if g=="design"&&f=="uses"{for token in v.as_array().into_iter().flatten().filter_map(Value::as_str){if let Some(source)=sources.and_then(|s|s.get(token)){carried.insert(token.to_string(),source.clone());}}}}
+    if !carried.is_empty(){out.as_object_mut().unwrap().insert("styleSources".into(),Value::Object(carried));}
     if !collection_warnings.is_empty(){out.as_object_mut().unwrap().insert("warnings".into(),json!(collection_warnings));}
     let mut found=BTreeSet::new();asset_ids(&out.to_string(),&mut found);
     out.as_object_mut().unwrap().insert("assets".into(),json!(found));
@@ -311,6 +315,43 @@ fn paste_design(site:&mut Site,design:Option<&Value>)->Result<(),String>{
         set_path(site,"design","fonts",id,font.clone())?;
     }}
     Ok(())
+}
+fn same_style_set(a:&Value,b:&Value)->bool{["styles","breakpoints","states"].iter().all(|k|a.get(*k).cloned().unwrap_or(json!({}))==b.get(*k).cloned().unwrap_or(json!({})))}
+fn known_breakpoints(set:&mut serde_json::Map<String,Value>,have:&BTreeSet<String>)->usize{let Some(map)=set.get_mut("breakpoints").and_then(Value::as_object_mut)else{return 0};let before=map.len();map.retain(|id,_|have.contains(id));let gone=before-map.len();if map.is_empty(){set.remove("breakpoints");}gone}
+// The tokens (style sources) the copied elements use, mapped to this site's ids: a token with the same name and values is
+// reused, one with the same name and other values is reused (choice "existing", the default, with a warning) or added
+// under a free name (choice "new"), and any other is added. Ids that are taken here get a fresh token-N id.
+fn paste_style_sources(site:&mut Site,carried:Option<&Value>,choices:Option<&Value>)->Result<BTreeMap<String,String>,String>{
+    let here=|site:&Site|site.extensions.get("design").and_then(|d|d.get("sources")).and_then(Value::as_object).cloned().unwrap_or_default();
+    let mut map:BTreeMap<String,String>=here(site).keys().map(|id|(id.clone(),id.clone())).collect();
+    let Some(carried)=carried else{return Ok(map)};
+    let carried=carried.as_object().ok_or("fragment styleSources must be an object")?;
+    let choices=match choices{Some(v)=>Some(v.as_object().ok_or("styleSources must map token ids to existing or new")?),None=>None};
+    let breakpoints:BTreeSet<String>=site.breakpoints.iter().map(|b|b.id.clone()).collect();
+    for(id,source)in carried{
+        let name=source.get("name").and_then(Value::as_str).ok_or("a carried token needs a name")?.to_string();
+        let choice=choices.and_then(|c|c.get(id)).map(|v|v.as_str().ok_or("a token choice is existing or new")).transpose()?.unwrap_or("existing");
+        if choice!="existing"&&choice!="new"{return Err("a token choice is existing or new".into());}
+        let sources=here(site);
+        let lower=name.to_lowercase();
+        let named=sources.iter().find(|(_,v)|v.get("name").and_then(Value::as_str).map(|n|n.to_lowercase()==lower).unwrap_or(false)).map(|(k,v)|(k.clone(),v.clone()));
+        if let Some((have,value))=&named{
+            let same=same_style_set(value,source);
+            if same||choice=="existing"{if !same{warn(format!("token {name} already exists here with different values; the pasted elements use this site's"));}map.insert(id.clone(),have.clone());continue;}
+        }
+        let mut copy=serde_json::Map::new();
+        for key in ["styles","breakpoints","states","locked"]{if let Some(v)=source.get(key){copy.insert(key.into(),v.clone());}}
+        let mut dropped=known_breakpoints(&mut copy,&breakpoints);
+        if let Some(states)=copy.get_mut("states").and_then(Value::as_object_mut){for set in states.values_mut(){if let Some(set)=set.as_object_mut(){dropped+=known_breakpoints(set,&breakpoints);}}}
+        if dropped>0{warn(format!("token {name} had values for breakpoints this site does not have; they were left out"));}
+        let taken:BTreeSet<String>=sources.values().filter_map(|v|v.get("name").and_then(Value::as_str)).map(str::to_lowercase).collect();
+        let fresh_name=if named.is_none(){name.clone()}else{let stem:String=name.chars().take(56).collect::<String>().trim().to_string();(2..).map(|n|format!("{stem} {n}")).find(|n|!taken.contains(&n.to_lowercase())).unwrap()};
+        copy.insert("name".into(),json!(fresh_name));
+        let new_id=if sources.contains_key(id)||!formweb_model::identifier(id){(1..).map(|n|format!("token-{n}")).find(|n|!sources.contains_key(n)).unwrap()}else{id.clone()};
+        set_path(site,"design","sources",&new_id,Value::Object(copy))?;
+        map.insert(id.clone(),new_id);
+    }
+    Ok(map)
 }
 // Adds the collections (with items) the destination lacks; an existing collection keeps its own definition, gains only items it lacks, and warns on a difference.
 fn paste_collections(site:&mut Site,collections:Option<&Value>)->Result<(),String>{
@@ -362,6 +403,13 @@ fn paste_fragment(site:&mut Site,params:&Value)->Result<(),String>{
     if let Some(defs)=fragment.get("codeComponents"){for(id,definition)in defs.as_object().ok_or("fragment codeComponents must be an object")?{let existing=site.extensions.get("code").and_then(|g|g.get("components")).and_then(|m|m.get(id)).cloned();match existing{None=>set_path(site,"code","components",id,definition.clone())?,Some(existing)=>if &existing!=definition{warn(format!("code component {id} already exists here with a different definition; the pasted instances use this site's"));}}}}
     if let Some(kinds)=fragment.get("variables"){for(kind,found)in kinds.as_object().ok_or("fragment variables must be an object")?{if !VALUE_KINDS.contains(&kind.as_str()){return Err(format!("fragment variables hold unknown kind {kind}"));}for(name,definition)in found.as_object().ok_or("fragment variables must map names to definitions")?{match variable_of(site,name){None=>set_path(site,"variables",kind,name,definition.clone())?,Some((have,existing))=>if have!=kind||&existing!=definition{warn(format!("variable {name} already exists here with a different definition; the pasted inputs and outputs use this site's"));}}}}}
     paste_design(site,fragment.get("design"))?;paste_collections(site,fragment.get("collections"))?;
+    let tokens=paste_style_sources(site,fragment.get("styleSources"),params.get("styleSources"))?;
+    for entry in entries.iter_mut().filter(|(g,f,_,_)|g=="design"&&f=="uses"){
+        let mut list:Vec<String>=vec![];
+        for id in entry.3.as_array().ok_or("fragment design uses must be lists")?.iter().filter_map(Value::as_str){if let Some(mapped)=tokens.get(id){if !list.contains(mapped){list.push(mapped.clone());}}}
+        entry.3=json!(list);
+    }
+    entries.retain(|(g,f,_,v)|!(g=="design"&&f=="uses"&&v.as_array().map(Vec::is_empty).unwrap_or(false)));
     let mut map=BTreeMap::new();let new_root=import_node(site,&source,&root,&mut map)?;
     site.nodes.get_mut(&parent).unwrap().children.insert(index,new_root.clone());
     if let Some(font)=fragment.get("inheritedFont").and_then(Value::as_str){
