@@ -1,4 +1,4 @@
-import { label, labelAttr, t } from '../../i18n';
+import { label, labelAttr } from '../../i18n';
 import { element, keyed, text } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { SYNONYMS } from './search-terms';
@@ -42,7 +42,6 @@ function shown(node: HTMLElement, stop: HTMLElement): boolean {
 }
 
 function labelOf(node: HTMLElement): string {
-  if (node.dataset.search) return clean(t(node.dataset.search));
   if (node.tagName === 'BUTTON') return clean(node.textContent || node.getAttribute('aria-label'));
   const head = node.matches('.checkbox-field') ? node.querySelector(':scope > span:not(.icon)') : node.querySelector(':scope > .field-label');
   if (!head) return '';

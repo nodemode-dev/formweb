@@ -2,7 +2,6 @@
 .fw-dz-row:first-of-type { margin-top: 0; }
 .fw-dz-row.form-grid { display: grid; }
 .fw-dz-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-2); }
-.fw-dz-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .fw-dz-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .fw-dz-inline > .field { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 .fw-dz-inline > .field > .field-label { justify-self: start; min-height: 0; }
@@ -16,8 +15,6 @@
 .fw-dz-subtitle { font-size: var(--fs-11); font-weight: 600; color: var(--text-primary); }
 .fw-dz-order { flex-direction: row; align-items: flex-end; gap: var(--space-2); }
 .fw-dz-order > .fw-cf-toggles { flex: 1 1 auto; }
-.fw-dz-order > .fw-dz-bare { width: 56px; flex: none; }
-.fw-dz-order > .fw-dz-bare > .field-label { visibility: hidden; }
 
 .fw-cf { position: relative; gap: var(--space-1); }
 .fw-cf-label { align-self: flex-start; justify-content: flex-start; padding: 0 var(--space-1); margin-left: calc(-1 * var(--space-1)); border-radius: var(--radius-sm); color: var(--text-secondary); cursor: ew-resize; user-select: none; white-space: nowrap; touch-action: none; }
@@ -72,7 +69,6 @@ select.fw-cf-input { height: var(--ctl-md); border: 1px solid var(--line-1); bor
 .fw-dz-grid-cells > span { background: var(--surface-field); }
 .fw-dz-grid-count { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-secondary); font-size: var(--fs-11); font-variant-numeric: tabular-nums; pointer-events: none; }
 .fw-dz-configure { width: 100%; height: var(--ctl-md); min-height: 0; }
-.fw-dz-tracks[hidden] { display: none; }
 .fw-dz-place .fw-seg { flex-wrap: nowrap; }
 
 .fw-dz-adv { margin-top: var(--space-3); }
