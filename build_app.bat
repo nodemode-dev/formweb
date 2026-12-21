@@ -33,7 +33,7 @@ call setup\freeze_backend.bat || goto :failed
 echo.
 echo [formweb] == building the desktop app (the first build compiles several hundred Rust crates)
 pushd src-tauri
-call npx --yes @tauri-apps/cli@2 build --config "{\"bundle\":{\"externalBin\":[\"binaries/formweb-engine\"]}}" || ( popd & goto :failed )
+call npx --yes @tauri-apps/cli@2 build --config "{\"bundle\":{\"externalBin\":[\"binaries/formweb-engine\"],\"resources\":{\"binaries/formweb-engine-files\":\"formweb-engine-files\"}}}" || ( popd & goto :failed )
 popd
 
 echo.
