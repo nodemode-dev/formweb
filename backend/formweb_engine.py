@@ -42,7 +42,7 @@ def serve() -> int:
         return 5
     startup.keep_errors(logs)
     starting = engine_start.watch_start('formweb')
-    log =logging.getLogger('formweb')
+    log = logging.getLogger('formweb')
     if startup.alone():
         beside = startup.app_beside(Path(sys.executable))
         if beside is not None and startup.open_app(beside):
@@ -86,8 +86,17 @@ def serve() -> int:
 def mcp() -> int:
     from app import startup, stdio_mcp
 
+    program = Path(sys.executable)
+
+    def image() -> Path | None:
+        """The AppImage this engine runs from: an app opened from inside the mount would lose its files when this engine leaves."""
+        kept, inside = os.environ.get('APPIMAGE', ''), os.environ.get('APPDIR', '')
+        if not kept or not inside or not os.path.isfile(kept):
+            return None
+        return Path(kept) if os.path.realpath(inside) in map(str, program.resolve().parents) else None
+
     def open_app() -> bool:
-        beside = startup.app_beside(Path(sys.executable)) if getattr(sys, 'frozen', False) else None
+        beside = (image() or startup.app_beside(program)) if getattr(sys, 'frozen', False) else None
         return beside is not None and startup.open_app(beside)
 
     return stdio_mcp.main(open_app)
