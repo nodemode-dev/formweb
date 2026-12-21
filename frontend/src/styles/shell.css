@@ -9,7 +9,8 @@
 .fw-home-main { grid-column: -2 / -1; }
 .fw-home-resizer { position: relative; min-width: 0; background: var(--surface-0); cursor: col-resize; touch-action: none; }
 .fw-home-resizer::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: var(--line-0); transform-origin: right center; transition: background-color var(--transition-fast), transform var(--transition-fast); }
-.fw-home-resizer:hover::after, .fw-home-resizer.is-dragging::after { background: var(--accent-color); transform: scaleX(2); }
+.fw-home-resizer:focus-visible { outline: none; }
+.fw-home-resizer:hover::after, .fw-home-resizer.is-dragging::after, .fw-home-resizer:focus-visible::after { background: var(--accent-color); transform: scaleX(2); }
 .fw-home-nav-hide, .fw-home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; min-height: 0; margin-top: -28px; padding: 0; border: 1px solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; }
 .fw-home-nav-hide > .icon, .fw-home-nav-hide svg, .fw-home-nav-show > .icon, .fw-home-nav-show svg { width: 14px; height: 14px; }
 .fw-home-nav-hide { left: calc(var(--fw-home-nav-w, 232px) + 6px); }
@@ -21,7 +22,8 @@
 .fw-home-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; padding: 14px 10px 12px; background: var(--surface-0); border-right: 1px solid var(--line-0); overflow-y: auto; }
 .fw-home-brand { display: flex; align-items: center; gap: 10px; flex: none; min-height: 36px; margin-bottom: 14px; padding: 0 8px; color: var(--text-primary); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
 .fw-home-brand .fw-mark { display: block; flex: none; }
-.fw-home-brand-words { min-width: 0; line-height: 18px; overflow-wrap: anywhere; }
+.fw-home-brand-words { display: flex; flex-direction: column; min-width: 0; line-height: 18px; }
+.fw-home-brand-words > b { font-weight: 600; }
 .fw-home-brand-words > span { color: var(--text-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .fw-home-nav-title { padding: 12px 10px 6px; color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .fw-home-nav-item { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex: none; height: 34px; min-height: 0; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
@@ -33,9 +35,14 @@
 .fw-home-nav-item:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .fw-home-nav-item > span:not(.fw-home-count):not(.icon) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fw-home-count { min-width: 28px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
+.fw-home-nav-item.fw-home-nav-agents { height: auto; min-height: 34px; padding: 7px 10px; line-height: 18px; }
+.fw-home-nav-item.fw-home-nav-agents > span:not(.icon) { white-space: normal; }
+.fw-home-backrow { display: flex; height: 32px; margin-bottom: 14px; }
+.fw-home-back { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-left: -10px; padding: 0 10px; }
+.fw-home-back:disabled { opacity: 0.45; cursor: default; }
 .fw-home-nav-sep { flex: none; height: 1px; margin: 10px 8px; background: var(--line-1); }
 .fw-home-nav-foot { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 10px; }
-.fw-home-main { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 32px 40px 56px; container: fw-home / inline-size; }
+.fw-home-main { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 40px 56px; container: fw-home / inline-size; }
 .fw-home-main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .fw-home-page[hidden] { display: none; }
 .fw-home-narrow { display: none; }

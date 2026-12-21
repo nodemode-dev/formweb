@@ -7,6 +7,7 @@ import { element, text } from './ui/dom';
 import { onAndroid } from './ui/android';
 import { termuxTab } from './dock-termux';
 import { ollamaTab, providersTab } from './dock-providers';
+import { setDockTourSeen } from './dock-tour';
 import './styles/dock-tokens.css';
 
 export const DOCK_KEY = 'formweb.dock';
@@ -225,7 +226,13 @@ export function formwebDock(deps: DockDeps): FormwebDock {
       app: 'FormWeb', noun: 'site', example: 'add a pricing section with three plans', start: './formweb boot',
       lead: "Ask Claude to build or change this site. It works through FormWeb's own tools, and every change appears in the editor.",
     },
+    firstRun: () => {
+      if (document.querySelector('.dialog-scrim:not([hidden])') || document.body.classList.contains('nm-home')) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     strings: {
+      tourClose: 'Skip',
       get chatAbout(): string { return `Chat with Claude about your site (${deps.chatChord()})`; },
       endedTab: 'This session has ended. Close this tab and start a new one.',
       empty: 'No sessions are running. Use + for a shell, or the Claude Code and Chat buttons.',

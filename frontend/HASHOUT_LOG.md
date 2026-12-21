@@ -1,5 +1,21 @@
 # Frontend context map
 
+## The family's gear, 26 themes, Home panel, dock tour, Preferences keys and one list for every select · v0.49.0 (2026-12-21)
+
+- refers-to: `src/ui/icons.ts` gear, lock; `src/ui/themes.ts` FAMILY, OWN_LOOKS; `index.html` PROFILES; `src/dock-tour.ts`; `src/dock-adapter.ts` firstRun; `src/ui/home.ts` sidePanel, back row; `src/ui/prefs-move.ts`; `src/ui/select-list.ts`; `src/main.ts` prefsNav keys, expandGears, tourAgain; `../src-tauri/src/window_store.rs`
+
+Gear. One solid gear, FormDeck's, at the right end of the title bar, in the rail, Home and the Preferences head. Every opener with `data-prefs-open` gets `aria-expanded` from openDialog and closeDialog. The tooltips say Preferences because the window does.
+
+Themes. FAMILY is the family's 26 in the family's order; OWN_LOOKS keeps FormWeb's 13 below them in the group "More looks", so no saved choice is lost. Graphite, Dusk, Fjord, Aurora and Cocoa are new here; the head script has the same values for the first paint.
+
+Dock tour. The shared dock sets its flag only when the tour ends, so closing the dock half way brought it back. `firstRun` sets it as the tour starts, and holds the tour back while a dialog or Home is in front. `formweb.dock` stays the key. The page's address changes with the port, and localStorage with it, so the desktop shell now keeps localStorage in `window-store.json` and puts it back before the page's first script; theme, panel widths and Preferences choices gain from it too.
+
+Home. The seam takes the keyboard and a double-click, hiding the panel by dragging keeps its old width, Agents opens Agent Connect, and Back to Editor is a row at the top that is always there, so nothing moves when a site finishes loading.
+
+Lists. A native select draws the system's own list on Windows and Linux, in the system's colors. `installSelectLists` answers the press and the keys that would open it and shows the same card as the try lists; the select stays the truth and still fires input and change. The Design pane's own selects keep their try list (`aria-controls="fw-tlist"`), and a select with `data-native` opts out.
+
+Left as they were: the menu bar and the splash page. `SPLASH_MIN` stays at 500 ms (0.32.0) while the bar fills over 2.6 s: the bar shows the usual wait and is completed from wherever it is when the editor is ready.
+
 ## Design pane follow-ups: Weight names, the flex picker's spread values, tokens across sites, overridden token fields, search that goes to a field · v0.48.1 (2026-12-18)
 
 - refers-to: `src/features/inspector/design/typography.ts` nameWeights; `src/features/try/choice-list.ts` Row.hint, the row's `.fw-tlist-hint`, nameAt, tryAt; `src/styles/try-list.css`; `src/features/inspector/design/layout.ts` SPREAD, JUSTIFY, ALIGN, axisMenu, the picker's sync; `src/features/inspector/design/glyphs.ts` spaceBetween, spaceAround, spaceEvenly; `src/features/inspector/design/field.ts` FieldRead.over, DesignHost.removeFromElement, describe, overRow, overMark; `src/features/inspector/design/space.ts`; `src/features/style-sources/index.ts` read, readTarget, removeFromElement; `src/features/style-sources/paste.ts` (new) tokenClashes; `src/features/selection-actions.ts` pasteMany, SelectionActionsHost.askTokens; `src/main.ts` overButton, the update loop's overButtons, the paste-tokens dialog pane, askTokens, closeDialog, performDialogAction, pasteFragmentText; `src/features/inspector/search.ts` Entry.node, the row's `.inspector-result-go`, goTo; `src/styles/design-pane.css`, `src/styles/inspector-search.css`; `src/i18n/keys.ts` and the 23 locales (12 strings each, appended as one block)

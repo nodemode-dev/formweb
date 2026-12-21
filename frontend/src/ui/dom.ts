@@ -71,7 +71,7 @@ export function keyed<T>(container: HTMLElement, items: T[], key: (item: T) => s
   }
   nodes.forEach(node => node.remove());
 }
-export function options(select: HTMLSelectElement, items: { id: string; name: string }[]): void {
+export function options(select: HTMLSelectElement | HTMLOptGroupElement, items: { id: string; name: string }[]): void {
   keyed(select, items, item => item.id, () => element('option'), (node, item) => {
     (node as HTMLOptionElement).value = item.id;
     text(node, item.name);
