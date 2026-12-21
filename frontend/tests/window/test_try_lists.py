@@ -529,7 +529,7 @@ def test_a_program_that_sets_the_field_and_fires_change_still_writes_at_once(log
     expect(field).to_have_value("center")
 
 
-def test_with_trying_switched_off_the_field_is_the_browsers_own_select_and_a_pick_writes_at_once(logo):
+def test_with_trying_switched_off_the_field_opens_the_plain_list_and_a_pick_writes_at_once(logo):
     field = choice(logo, "align-self")
     field.scroll_into_view_if_needed()
     field.click()
@@ -540,8 +540,8 @@ def test_with_trying_switched_off_the_field_is_the_browsers_own_select_and_a_pic
     assert logo.page.evaluate("localStorage.getItem('formweb.try-choices')") == "0"
     before = logo.site()
     field.click()
-    logo.eventually(lambda: browser_popup_open(field), "the browser's own popup to open")
-    expect(listbox(logo)).to_be_hidden()
+    expect(logo.page.locator(".fw-slist")).to_be_visible()
+    expect(logo.page.locator("#fw-tlist")).to_be_hidden()
     logo.page.keyboard.press("Escape")
     field.select_option("stretch")
     logo.until(lambda site: stored(logo, "align-self", site) == "stretch", "the pick to be stored")
