@@ -1,5 +1,11 @@
 # Backend context
 
+## Preferences no longer opens the keychain to say which keys are saved · v0.49.0 (2026-12-21)
+
+- refers-to: `app/llm/providers.py` _index, _note, _adopted, _read_key, _key, _ring_set, key_set, key_views
+
+The AI providers rows ask for every provider's key state as the editor starts, and each answer read the keychain, so macOS could ask for access several times at a start that used no key. `provider-keys.json` (0600, in the data folder) now records which keys are saved, where, and their last four characters, never a key. The first look after the update reads the old keys once to fill it. A key read for a request is held for the session. A keychain that refuses or loses a save no longer fails it: the key goes to the AES-GCM file that computers without a keychain already use, and that file is read first.
+
 ## formweb run mcp, a Windows start that never asks WMI, a one-folder Windows engine · v0.49.0 (2026-12-21)
 
 - refers-to: `engine_start.py` (new, shared across the family), `app/stdio_mcp.py` (new), `formweb_engine.py` prepare, mcp, watch_start, `app/runtime.py` write_port, read_port, `../setup/mcp_stdio.py`, `../setup/agents.py` mcp_launch, `../setup/freeze_backend.bat`, `../build_app.bat`
