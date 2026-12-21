@@ -1,5 +1,15 @@
 # Backend context
 
+## formweb run mcp, a Windows start that never asks WMI, a one-folder Windows engine · v0.49.0 (2026-12-21)
+
+- refers-to: `engine_start.py` (new, shared across the family), `app/stdio_mcp.py` (new), `formweb_engine.py` prepare, mcp, watch_start, `app/runtime.py` write_port, read_port, `../setup/mcp_stdio.py`, `../setup/agents.py` mcp_launch, `../setup/freeze_backend.bat`, `../build_app.bat`
+
+`prepare()` runs before the first import that asks `platform` for the Windows version, because Python 3.12 and later answer that through WMI, which can hang for minutes on some computers. `watch_start` writes where a slow start stands to stderr.
+
+The installed app had no MCP entry at all: agents were pointed at a Python script of the source folder. `run mcp`, `mcp` and `--mcp` on the engine now serve MCP on stdio. FormWeb's tools are an MCP SDK server, so `stdio_mcp` answers the lists in its own process and passes every call to the running app's `/mcp`; a call with the app closed gets a sentence that says so, never a second engine on the same projects. The engine writes its port to `engine.port` in the data folder, since the app takes the first free one of 8240 to 8279.
+
+On Windows the engine is frozen as one folder and shipped as a resource, not as one file that unpacks itself at every start. The resource list sits in `build_app.bat`'s own `--config`, so a development run needs no frozen engine.
+
 ## The paste's token choice · v0.48.1 (2026-12-18)
 
 - refers-to: `app/fragment_routes.py` `_finish`, `app/authoring_tools.py` `paste_element`

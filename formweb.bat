@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if /i "%~1 %~2"=="run mcp" shift
 set "FORMWEB_COMMAND=%~1"
 if "%FORMWEB_COMMAND%"=="" set "FORMWEB_COMMAND=boot"
 if /i "%FORMWEB_COMMAND%"=="install" goto install
@@ -54,7 +55,7 @@ exit /b %errorlevel%
 call setup\serve.bat
 exit /b %errorlevel%
 :mcp
-backend\venv\Scripts\python.exe setup\mcp_stdio.py
+backend\venv\Scripts\python.exe setup\mcp_stdio.py %2
 exit /b %errorlevel%
 :agents
 backend\venv\Scripts\python.exe setup\agents.py %2 %3 %4 %5
@@ -84,5 +85,5 @@ exit /b %errorlevel%
 call setup\test.bat %2 %3 %4 %5 %6 %7 %8 %9
 exit /b %errorlevel%
 :help
-echo formweb: install, install-core, install-backend, install-frontend, boot, backend, frontend, build, serve, mcp, agents sync, agents install, comparisons status, comparisons build, comparisons embed, run, library check/build/list/insert/preset/starter, render, desktop, doctor, test [unit^|engine^|native]
+echo formweb: install, install-core, install-backend, install-frontend, boot, backend, frontend, build, serve, run mcp, mcp, agents sync, agents install, comparisons status, comparisons build, comparisons embed, run, library check/build/list/insert/preset/starter, render, desktop, doctor, test [unit^|engine^|native]
 exit /b 0

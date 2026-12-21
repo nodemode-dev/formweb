@@ -10,6 +10,8 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, 'w', encoding='utf-8')
 
+import engine_start
+
 
 def watch_shell(data) -> None:
     from app import runtime, startup
@@ -39,7 +41,8 @@ def serve() -> int:
         print(f'formweb cannot use its data folder: {error}', file=sys.stderr)
         return 5
     startup.keep_errors(logs)
-    log = logging.getLogger('formweb')
+    starting = engine_start.watch_start('formweb')
+    log =logging.getLogger('formweb')
     if startup.alone():
         beside = startup.app_beside(Path(sys.executable))
         if beside is not None and startup.open_app(beside):
@@ -71,6 +74,8 @@ def serve() -> int:
         print(window_key.LINE + window_key.KEY, flush=True)
     server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=PORT, timeout_graceful_shutdown=2))
     runtime.start_logging(DATA_DIR)
+    runtime.write_port(DATA_DIR, PORT)
+    starting.set()
     try:
         server.run()
     finally:
@@ -78,7 +83,19 @@ def serve() -> int:
     return 0 if server.started else 3
 
 
+def mcp() -> int:
+    from app import startup, stdio_mcp
+
+    def open_app() -> bool:
+        beside = startup.app_beside(Path(sys.executable)) if getattr(sys, 'frozen', False) else None
+        return beside is not None and startup.open_app(beside)
+
+    return stdio_mcp.main(open_app)
+
+
 def main() -> int:
+    if engine_start.prepare():
+        return mcp()
     try:
         return serve()
     except Exception:
