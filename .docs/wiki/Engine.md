@@ -13,7 +13,27 @@ The engine owns the website document independently of the browser. It accepts a 
 
 A request is `{id, method, params}`. A reply carries `{id, ok, result, rev}` or an error. Methods are `hello`, `state`, `new`, `load`, `validate`, `checkpoint`, `restore`, `exec`, `batch`, `export` and `audit`. `state` contains `site`, `revision`, `canUndo` and `canRedo`; `hello` supplies the actual command list. Checkpoints preserve bounded undo/redo snapshots; restore validates every document and restores acknowledged history. `validate` checks a candidate without mutating the active site.
 
-Commands cover node and page editing, tokens, component creation/insertion, collection creation and item changes, locales, site settings and history. Obtain the live command list from `formweb://commands` or the core's `hello` response before extending clients.
+The engine has 91 commands (v0.48.1). Obtain the live list, with parameters, from `formweb://commands` or the core's `hello` response before extending clients.
+
+| Family | Commands |
+| --- | --- |
+| `node` | `add`, `update`, `remove`, `move`, `duplicate`, `paste` |
+| `page` | `add`, `update`, `remove`, `duplicate`, `bulk`, `move` |
+| `token`, `textpreset`, `design` | `token.set`, `token.define`, `textpreset.set`, `textpreset.apply`, `design.set` |
+| `stylesource` | `create`, `rename`, `duplicate`, `delete`, `lock`, `apply`, `remove`, `reorder`, `detach`, `convert`, `update`, `local`, `clear` |
+| `variables` | `set`, `remove` |
+| `breakpoint` | `set`, `remove` |
+| `component` | `create`, `insert`, `detach`, `configure`, `props`, `reset`, `variant`, `slot` |
+| `library` | `import`, `update`, `detach` |
+| `collection`, `cms` | `collection.create`, `collection.update`; `cms.upsert`, `remove`, `query`, `binding`, `localize`, `replace`, `reorder`, `move`, `folder`, `list` |
+| `locale` | `set` |
+| `motion` | `set`, `remove`, `track` |
+| `timeline` | `create`, `update`, `delete`, `track.add`, `track.remove`, `key.set`, `key.remove`, `keys.move`, `label.set`, `label.remove` |
+| `code` | `instance.set`, `instance.remove`, `section.set`, `section.remove`, `sections.allow` |
+| `table` | `insert`, `row.add`, `row.remove`, `col.add`, `col.remove` |
+| Other content | `slider.create`, `layout.convert`, `text.script`, `form.steps` |
+| `site`, `extension` | `site.update`, `site.replace`, `extension.set`, `extension.remove` |
+| `history` | `undo`, `redo` |
 
 ## Creative commands (v0.7.0)
 
@@ -64,4 +84,4 @@ Undo and redo change the authoritative document and revision. They must remain u
 
 ## Wider vocabulary (0.19.3)
 
-`native/crates/formweb-model/src/css.rs` holds the value checks for the properties added in 0.19.3: logical margins, paddings, insets, sizes and borders, `background-clip` (text included) with `-webkit-text-fill-color`, `writing-mode`, `text-orientation`, the scrollbar properties, text underline and decoration properties, `overflow-wrap`, `hyphens`, `appearance`, `resize`, `text-rendering`, `-webkit-user-select`, `fill`, `stroke` and `stroke-width`. Each runs after the shared safety check and accepts only its keywords, lengths, colours, `var(--ident)` and, where lengths are allowed, `calc()`, `min()`, `max()` and `clamp()`. `lib.rs` adds the attributes `enterkeyhint`, `inputmode`, `spellcheck`, `autocomplete` and svg `focusable`; `vector.rs` adds the svg tags `rect`, `circle`, `ellipse`, `line`, `polyline` and `polygon` with numeric geometry. A scene `offset` may be `var(--token)` or a `calc()` of lengths and tokens; `motion.js` reads the stage's computed `top`. The exact rules are in [ADVANCED_SCHEMA.md](../../docs/ADVANCED_SCHEMA.md).
+`native/crates/formweb-model/src/css.rs` holds the value checks for the properties added in 0.19.3: logical margins, paddings, insets, sizes and borders, `background-clip` (text included) with `-webkit-text-fill-color`, `writing-mode`, `text-orientation`, the scrollbar properties, text underline and decoration properties, `overflow-wrap`, `hyphens`, `appearance`, `resize`, `text-rendering`, `-webkit-user-select`, `fill`, `stroke` and `stroke-width`. Each runs after the shared safety check and accepts only its keywords, lengths, colours, `var(--ident)` and, where lengths are allowed, `calc()`, `min()`, `max()` and `clamp()`. `lib.rs` adds the attributes `enterkeyhint`, `inputmode`, `spellcheck`, `autocomplete` and svg `focusable`; `vector.rs` adds the svg tags `rect`, `circle`, `ellipse`, `line`, `polyline` and `polygon` with numeric geometry. A scene `offset` may be `var(--token)` or a `calc()` of lengths and tokens; `motion.js` reads the stage's computed `top`. The exact rules are in [ADVANCED_SCHEMA.md](https://github.com/nodemode-dev/formweb/blob/main/docs/ADVANCED_SCHEMA.md).

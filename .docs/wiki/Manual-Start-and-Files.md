@@ -1,6 +1,6 @@
-# Manual: Start, demos and files
+# Start, demos and files
 
-How to start a site, open the demos, save your work and bring files in. Full rules: the sections "Home and the demos" and "Save, reopen and import" of `docs/MANUAL.md`, and `docs/guide/01-first-site.md` and `docs/guide/09-importing.md`.
+How to start a site, open the demos, save your work and bring files in.
 
 ## Home
 
@@ -8,7 +8,7 @@ How to start a site, open the demos, save your work and bring files in. Full rul
 
 | Home page | What it shows |
 | --- | --- |
-| Start | Start a website (New site..., Open..., Generate from a description, New to FormWeb? Read the guide), recent sites, the Demos row and the New site tiles |
+| Start | Start a website (New site..., Open..., Generate from a description, New to FormWeb? Read the guide), recent sites, the Demos row and the New site tiles (Blank site, Business site with 3 pages, Product launch with 2 and Portfolio with 3) |
 | Recent | Sites you opened lately |
 | Projects | Projects saved in FormWeb's project library |
 
@@ -49,6 +49,9 @@ Keep a `.fweb` as well as your exports: the exported zip is the finished website
 | **File > Import HTML files...** | One or several `.html` files | Opens Library > Import HTML: add them as new pages, or one file as a section of the open page |
 | **File > Import site from zip...** | A `.zip` of a static site (or loose `.html` files) | A review lists pages, addresses, assets and skipped files, then imports them in one undo step |
 | **File > Import .fig file...** | A `.fig` design file | Tick its pages; each becomes a design board page (see [[Manual-Vector-and-Boards]]) |
+| **File > Import SVG, image or font...** | An SVG, a PNG, JPEG, WebP, GIF, AVIF, BMP or ICO image, or a WOFF2 font | An SVG comes in as vector, with editable paths, or as an image; scripts and outside links in it are removed and the dialog says how many. Images are inserted at their own size. A font joins the project's fonts, named from its file name |
+
+You can also drop or paste any of these on the window. TTF, OTF and WOFF fonts must be converted to WOFF2 first; PDF pages and Lottie animations cannot be imported.
 
 FormWeb reads `.fig` files but never writes them. On Android, `.fig` files compressed with Zstandard cannot be read (see [[Manual-Android]]).
 
@@ -61,10 +64,10 @@ FormWeb reads `.fig` files but never writes them. On Android, `.fig` files compr
 | `.zip` from Export static site | The finished website: HTML, CSS, JavaScript and assets |
 | `.fig` | A design file, read only |
 | `.html` | Pages to import |
-| `.svg` | Vector art: Vector > Import SVG... and Export selection as SVG |
+| `.svg` | Vector art or an image: File > Import SVG, image or font..., Vector > Import SVG... and Export selection as SVG |
 
 In the desktop app, a double-clicked `.fweb` or `.fpub` opens in the running FormWeb window.
 
 ## Related
 
-[[User-Manual]] · [[Manual-Preview-Audit-and-Export]] · [[Project-Format]]
+[[User-Manual]] · [[Manual-Preview-Audit-and-Export]] · [[Project-Format]] · [Guide: your first site](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/01-first-site.md) · [Guide: importing](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/09-importing.md) · [Full reference](https://github.com/nodemode-dev/formweb/blob/main/docs/MANUAL.md)

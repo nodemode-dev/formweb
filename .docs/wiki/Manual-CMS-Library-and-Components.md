@@ -1,6 +1,6 @@
-# Manual: CMS, Library and components
+# CMS, Library and components
 
-Content collections, translations, ready-made sections, reusable components, stock pictures and the Website studio. Full rules: "CMS and translations", "Library" and "Components and tokens" in `docs/MANUAL.md`, `docs/LIBRARY.md`, `docs/ADVANCED_GUIDE.md` and `docs/guide/10-components-and-library.md`.
+Content collections, translations, ready-made sections, reusable components, stock pictures and the Website studio.
 
 ## CMS collections
 
@@ -17,11 +17,22 @@ A template page makes one page per item, from the item's slug. Draft and archive
 
 The language list in the top bar picks which language the canvas shows. All-language output, translated page addresses, the base URL and SEO rules are in Website studio > Localization & SEO.
 
+## The Insert panel
+
+**Insert** in the left rail, or **Insert > Elements and components**, lists what you can put on a page. Every insert is one undo step.
+
+| Group | What is in it |
+| --- | --- |
+| Elements | Section, Heading, Paragraph, Button, Image, Grid, Form, Link, Embed and Video. They go into the selected container |
+| Sections | Navigation bar, Hero, Feature grid, Testimonial, Pricing, FAQ, Call to action, Contact form and Footer. They go after the selected section |
+| Starter pages | Landing page, Pricing page and Contact page. Each adds a new page with its sections |
+| Components | Your own components, and **Capture selection**, which makes one from what is selected |
+
 ## The Library
 
 The Library (left rail, or **Window > Library**) has three views:
 
-- **Sections**: category chips (Product site, Scroll story, Portfolio hero, Prompt hero, Support, Not found, Chrome), a search, and cards. Open a card to re-cast its fields (tint, text, links, pictures) and insert it. An inserted section is built from your site's tokens, so changing a token restyles it.
+- **Sections**: 37 ready sections, with category chips (Product site, Scroll story, Portfolio hero, Prompt hero, Support, Not found, Chrome), a search, and cards. Open a card to re-cast its fields (tint, text, links, pictures) and insert it. An inserted section is built from your site's tokens, so changing a token restyles it.
 - **Kits**: presets and starters. **Apply preset** sets every value the preset defines, in one undo step. **Use starter** asks for a product name and a tint, then adds the starter's pages.
 - **Import HTML**: HTML files (Choose .html files...), A whole site in a .zip (Choose a .zip file...) and Paste HTML code.
 
@@ -47,8 +58,8 @@ A component is a reusable part, such as a header or a card. The starters share S
 
 ## Website studio
 
-**Window > Website studio...** opens the advanced workflows by category: Layout & design, Components & libraries, CMS & content, Motion & forms, Localization & SEO, Publishing & delivery, Review & access, Connected providers, and Visitors & insights. Each workflow shows an example, runs the operation and shows the engine's or service's real answer. **Load current configuration** reads a saved group before you edit it. See [[Advanced-Studio]] and `docs/ADVANCED_GUIDE.md`.
+**Window > Website studio...** opens the advanced workflows by category: Layout & design, Components & libraries, CMS & content, Motion & forms, Localization & SEO, Publishing & delivery, Review & access, Connected providers, and Visitors & insights. Each workflow shows an example, runs the operation and shows the engine's or service's real answer. **Load current configuration** reads a saved group before you edit it.
 
 ## Related
 
-[[User-Manual]] · [[Library]] · [[Manual-Design-and-Inspector]]
+[[User-Manual]] · [[Library]] · [[Advanced-Studio]] · [[Manual-Design-and-Inspector]] · [Guide: components and the Library](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/10-components-and-library.md) · [Website studio guide](https://github.com/nodemode-dev/formweb/blob/main/docs/ADVANCED_GUIDE.md) · [The section library](https://github.com/nodemode-dev/formweb/blob/main/docs/LIBRARY.md)
