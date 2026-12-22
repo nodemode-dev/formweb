@@ -1,6 +1,6 @@
-# Manual: Timeline (anime.js)
+# Timeline (anime.js)
 
-The Timeline is a Flash-style panel under the canvas (0.48.0, issue #66 part 3). Each page has one main timeline; a group or a component can hold its own nested timeline that plays inside it as one row, like a movie clip. Exported pages play timelines with anime.js. FormWeb's other motion (reveals, scenes, loops, counters and the rest in the Motion tab) is unchanged and needs no plugin.
+The Timeline is a panel under the canvas for animating a page over time, frame by frame. Each page has one main timeline; a group or a component can hold its own nested timeline that plays inside it as one row, like a movie clip. Exported pages play timelines with anime.js. FormWeb's other motion (reveals, scenes, loops, counters and the rest in the Motion tab) is unchanged and needs no plugin.
 
 ## The plugin
 
@@ -51,4 +51,8 @@ A page with a timeline gets `assets/vendor/anime-<version>.umd.min.js`, the exac
 
 ## For agents
 
-`edit_timelines` and `apply_commands` take ten commands: `timeline.create`, `timeline.update`, `timeline.delete`, `timeline.track.add`, `timeline.track.remove`, `timeline.key.set`, `timeline.key.remove`, `timeline.keys.move`, `timeline.label.set` and `timeline.label.remove`. See `docs/AGENT_QUICKSTART.md` and `docs/ADVANCED_SCHEMA.md`. Agents cannot install the plugin.
+`edit_timelines` and `apply_commands` take ten commands: `timeline.create`, `timeline.update`, `timeline.delete`, `timeline.track.add`, `timeline.track.remove`, `timeline.key.set`, `timeline.key.remove`, `timeline.keys.move`, `timeline.label.set` and `timeline.label.remove`. Agents cannot install the plugin.
+
+## Related
+
+[[User-Manual]] · [[Manual-Design-and-Inspector]] · [[Engine]] · [Agent quick start](https://github.com/nodemode-dev/formweb/blob/main/docs/AGENT_QUICKSTART.md) · [Command parameters](https://github.com/nodemode-dev/formweb/blob/main/docs/ADVANCED_SCHEMA.md)

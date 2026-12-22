@@ -14,6 +14,7 @@
 - [[Manual-CMS-Library-and-Components]]
 - [[Manual-Preview-Audit-and-Export]]
 - [[Manual-Agents-and-AI]]
+- [[Manual-Menus]]
 - [[Manual-Settings-and-Shortcuts]]
 - [[Manual-Android]]
 

@@ -1,6 +1,6 @@
-# Manual: FormWeb on Android
+# On Android
 
-FormWeb for Android is the same editor and engine as the desktop app, on Android 14 or later with a 64-bit ARM processor (arm64). It is new in v0.45.0 and is still in testing: it is built and signed by the release pipeline, but it had not been run on a physical device when this page was written. For how it is built, see [[Android]].
+FormWeb for Android is the same editor and engine as the desktop app, on Android 14 or later with a 64-bit ARM processor (arm64). For how it is built and how far it has been tested, see [[Android]].
 
 ## Install
 

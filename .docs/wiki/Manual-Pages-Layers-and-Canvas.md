@@ -1,6 +1,6 @@
-# Manual: Pages, layers and the canvas
+# Pages, layers and the canvas
 
-How to add and arrange pages, work with the layer tree, select and move elements on the canvas, and what the Edit, Insert, Page and Arrange menus do. Full rules: "Pages and elements" in `docs/MANUAL.md`, and `docs/guide/02-pages-and-layers.md` and `docs/guide/03-canvas.md`.
+How to add and arrange pages, work with the layer tree, select and move elements on the canvas, and what the Edit, Insert, Page and Arrange menus do.
 
 ## The PAGES list
 
@@ -61,4 +61,4 @@ Move layer up, Move layer down, Wrap in container, and Default layout gap and pa
 
 ## Related
 
-[[User-Manual]] · [[Manual-Design-and-Inspector]] · [[Manual-Settings-and-Shortcuts]]
+[[User-Manual]] · [[Manual-Menus]] · [[Manual-Design-and-Inspector]] · [[Manual-Settings-and-Shortcuts]] · [Guide: pages and layers](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/02-pages-and-layers.md) · [Guide: working on the canvas](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/03-canvas.md)

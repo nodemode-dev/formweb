@@ -1,6 +1,6 @@
-# Manual: Settings, shortcuts and the desktop app
+# Settings, shortcuts and the desktop app
 
-Preferences, themes, languages, every keyboard shortcut, and what is different in the desktop app. The generated shortcut tables are in `docs/guide/11-keyboard-shortcuts.md`.
+Preferences, themes, languages, every keyboard shortcut, and what is different in the desktop app.
 
 ## Preferences
 
@@ -10,7 +10,7 @@ Preferences, themes, languages, every keyboard shortcut, and what is different i
 | --- | --- |
 | General | Startup: Show the Home screen at launch, and on a Linux AppImage, Add to the applications menu (AppImage). Where exports are saved: in the desktop app, The Downloads folder, A folder you choose or Ask each time. Reset: **Reset All Preferences...** |
 | Interface | Theme: Editor theme (26 themes, FORM-DARK by default). Window (Linux desktop app only): hand the titlebar back to the desktop. Interface size: presets of 75, 90, 100, 110, 125 and 150%, and Custom size (50 to 200%). Language: Editor language. Design fields: Show in Design fields (Controls or CSS text) and trying choices before keeping them |
-| Plugins | AI providers (see [[Manual-Agents-and-AI]]). Server access: Server access token, for a server started with `FORMWEB_AUTH_TOKEN`; it is kept only for this browser tab |
+| Plugins | Timeline (anime.js): check for, install, update or remove the optional plugin (see [[Manual-Timeline]]). AI providers (see [[Manual-Agents-and-AI]]). Server access: Server access token, for a server started with `FORMWEB_AUTH_TOKEN`; it is kept only for this browser tab |
 | About | The version, and Licences and notices |
 
 **Save & reconnect** keeps the changes. Reset All Preferences forgets this computer's editor choices (for example folded lists, audit markers and the export folder) but never changes a site.
@@ -30,7 +30,7 @@ Ctrl is Cmd on a Mac and Alt is Option.
 | Home | Ctrl+Alt+H | Save | Ctrl+S |
 | Undo | Ctrl+Z | Redo | Ctrl+Shift+Z |
 | Copy element | Ctrl+C | Cut element | Ctrl+X |
-| Paste element | Ctrl+V | Duplicate element | Ctrl+D |
+| Paste element | Ctrl+V | Duplicate element | Ctrl+D or Ctrl+Shift+D |
 | Delete element | Delete, Backspace | Settings... | Ctrl+, |
 | Quick insert | Ctrl+Shift+L | Frame... (board page) | F |
 | Preview as published | Ctrl+Shift+P | Play prototype | Ctrl+Alt+Enter |
@@ -38,12 +38,12 @@ Ctrl is Cmd on a Mac and Alt is Option.
 | Search properties | Ctrl+Alt+F | Variables... | Ctrl+Alt+K |
 | Assets | Ctrl+Alt+A | Inspect | Ctrl+Alt+I |
 | Left panel | Ctrl+[ | Right panel | Ctrl+] |
-| Terminal | Ctrl+` | Toggle agent dock | Ctrl+J |
+| Terminal | Ctrl+\` | Toggle agent dock | Ctrl+J |
 | Claude Code | Ctrl+Shift+J | Chat with Claude | Ctrl+Alt+J |
-| Zoom In | Ctrl+= | Zoom Out | Ctrl+- |
-| Actual Size | Ctrl+0 | | |
+| Timeline | Ctrl+Alt+L | Zoom In | Ctrl+= or Ctrl+Shift+= |
+| Zoom Out | Ctrl+- | Actual Size | Ctrl+0 |
 
-In lists and menus: F2 renames, Alt+Up and Alt+Down move a row, Shift+Up and Shift+Down extend the selection, the Menu key or Shift+F10 opens the right-click menu, and Escape cancels a drag or closes a dialog. The vector tools' one-key shortcuts are on [[Manual-Vector-and-Boards]]. Shortcuts do nothing while you type in a field, except Ctrl ones that are marked global.
+In lists and menus: F2 renames, Alt+Up and Alt+Down move a row, Shift+Up and Shift+Down extend the selection, the Menu key or Shift+F10 opens the right-click menu, and Escape cancels a drag or closes a dialog. The vector shortcuts are in [[Manual-Vector-and-Boards]] and the Timeline's own keys in [[Manual-Timeline]]. Shortcuts do nothing while you type in a field, except Ctrl ones that are marked global.
 
 ## The desktop app
 
@@ -59,4 +59,4 @@ The browser version (run from source) is the same editor at http://localhost:524
 
 ## Related
 
-[[User-Manual]] · [[Manual-Android]] · [[Troubleshooting]]
+[[User-Manual]] · [[Manual-Menus]] · [[Manual-Android]] · [[Troubleshooting]] · [Guide: keyboard shortcuts](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/11-keyboard-shortcuts.md)

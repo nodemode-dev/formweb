@@ -14,7 +14,7 @@ Before the final version commit, build all three layers, inspect actual editor b
 
 Verify clean Git status, commit identity `nodemode-ai <mackin@nodemode.ai>`, branch and tag, and `git fsck`. Re-extract the source archive into a temporary folder and confirm `.git`, executable launchers, all source/config files and the sidecar's document inventory.
 
-The local release process does not push a Git remote, create a GitHub release or deploy a website. FormWeb's own GitHub Actions only run the checks, on main, on pull requests and on `compile_vX.Y.Z` branches; they never build installable packages or create releases. The manual wiki workflow is separate and requires an initialized wiki target.
+The local release process does not push a Git remote, create a GitHub release or deploy a website. FormWeb's own GitHub Actions only run the checks, on main, on pull requests and on `compile_vX.Y.Z` branches; they never build installable packages or create releases. The wiki workflow is separate: it publishes `.docs/wiki/` after a push to main that changes it, and needs a GitHub wiki that has one page already. A release changes `Home.md`, so every release publishes the wiki.
 
 ## The version sites
 

@@ -16,16 +16,17 @@ Release version: 0.48.1. The same number is in `VERSION`, `src-tauri/tauri.conf.
 | AI providers, OpenCode and Ollama in the dock (v0.45.0) | **In testing**: no live provider calls or real installs were run · see [[Agents-and-MCP]] |
 | `.fig` import | Working, read only; some gradients and nested instances are approximate |
 | Prototype flows | Play only; the exported site does not run them |
+| Timeline (anime.js) | Working; anime.js is an optional plugin a person installs · see [[Manual-Timeline]] |
 | Outside hosting | **Not built**: no external hosting account is provisioned |
 
 ## Surfaces
 
 | Surface | Current boundary |
 | --- | --- |
-| Visual editor | 93 Studio workflows, stable design canvas and isolated compiled Preview |
-| Rust engine | Validated advanced groups, 54 atomic commands, persistent history, compiler and audit |
+| Visual editor | 303 commands behind the menus, shortcuts and search, 94 Website studio workflows, stable design canvas and isolated compiled Preview |
+| Rust engine | Validated advanced groups, 91 atomic commands, persistent history, compiler and audit |
 | Python service | Scoped projects/branches, releases/forms/delivery, visitor services and configured adapters |
-| MCP | 104 official SDK tools (`TOOLS` in `backend/app/mcp_server.py`), resources and 5 prompts over HTTP and stdio, with attributed project roles |
+| MCP | 106 official SDK tools (`TOOLS` in `backend/app/mcp_server.py`), 17 resources and 5 prompts over HTTP and stdio, with attributed project roles |
 | Hosting | Versioned local publication; no external hosting account provisioned |
 | Desktop | Browser application, plus desktop packages for macOS, Windows and Linux that formcompiler builds and releases (the README's Download table links them; the macOS build is signed there). `./build_app` builds the same desktop app locally with a frozen engine; this repository's checks do not launch a package, and the Windows launchers and native bundles stay unverified here |
 | Editor | Agent dock (terminal, Claude Code, Chat, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama, AI providers), vector tools, one command registry with real shortcuts, 26 interface languages ([[Languages]]) |
@@ -34,8 +35,8 @@ Release version: 0.48.1. The same number is in `VERSION`, `src-tauri/tauri.conf.
 
 ## Where to go
 
-- Using the app: [[User-Manual]], then [[Manual-Start-and-Files]] · [[Manual-Pages-Layers-and-Canvas]] · [[Manual-Design-and-Inspector]] · [[Manual-Vector-and-Boards]] · [[Manual-CMS-Library-and-Components]] · [[Manual-Preview-Audit-and-Export]] · [[Manual-Agents-and-AI]] · [[Manual-Settings-and-Shortcuts]] · [[Manual-Android]]
-- The pictured step by step guide: [[Guide]] (source in `docs/guide/`); the full reference is `docs/MANUAL.md`
+- Using the app: [[User-Manual]], then [[Manual-Start-and-Files]] · [[Manual-Pages-Layers-and-Canvas]] · [[Manual-Design-and-Inspector]] · [[Manual-Timeline]] · [[Manual-Vector-and-Boards]] · [[Manual-CMS-Library-and-Components]] · [[Manual-Preview-Audit-and-Export]] · [[Manual-Agents-and-AI]] · [[Manual-Menus]] · [[Manual-Settings-and-Shortcuts]] · [[Manual-Android]]
+- The pictured step by step guide: [[Guide]] (source in `docs/guide/`); the full reference is [docs/MANUAL.md](https://github.com/nodemode-dev/formweb/blob/main/docs/MANUAL.md)
 - New machine or new contributor: [[Getting-Started]]
 - How the parts fit: [[Architecture]]
 - Subsystems: [[Engine]] · [[Advanced-Studio]] · [[Library]] · [[Agents-and-MCP]] · [[Languages]] · [[Project-Format]] · [[Publishing]] · [[Android]]
@@ -43,11 +44,15 @@ Release version: 0.48.1. The same number is in `VERSION`, `src-tauri/tauri.conf.
 - Cutting a release: [[Releasing]]
 - Something broke: [[Troubleshooting]]
 
-The [agent quick start](../../docs/AGENT_QUICKSTART.md) connects the operating skill with real MCP; the [Studio guide](../../docs/ADVANCED_GUIDE.md) describes the consuming editor workflows.
+The [agent quick start](https://github.com/nodemode-dev/formweb/blob/main/docs/AGENT_QUICKSTART.md) connects the operating skill with real MCP; the [Studio guide](https://github.com/nodemode-dev/formweb/blob/main/docs/ADVANCED_GUIDE.md) describes the consuming editor workflows.
 
 ## Editing this wiki
 
-The source of truth for the wiki is `.docs/wiki/` in this code repository. Edit these files on a `docs/*` branch in a reviewed pull request. The `wiki` workflow (`.github/workflows/wiki.yml`) copies `.docs/wiki/*.md` into the GitHub wiki, commits as nodemode-ai and pushes. Known gap: in this repository that workflow runs only by hand (`workflow_dispatch`), not on every push to main as the family's standard workflow does, so run it after a wiki change merges. Direct edits in the GitHub wiki UI are overwritten by the next publish. The GitHub wiki must have one page created by hand once before the first publish, because the workflow clones the wiki repository and that repository does not exist until then.
+The source of truth for the wiki is `.docs/wiki/` in this code repository. Edit these files on a `docs/*` branch in a reviewed pull request. The `wiki` workflow (`.github/workflows/wiki.yml`) publishes the folder to the GitHub wiki on every push to main that changes `.docs/wiki/`, and can be run by hand from the Actions tab. It mirrors the folder, so a page removed here is removed there, and direct edits in the GitHub wiki UI are overwritten by the next publish. The GitHub wiki must have one page created by hand once before the first publish, because the workflow clones the wiki repository and that repository does not exist until then.
+
+The User Manual pages are also the FormWeb manual on [formai.tools](https://formai.tools/manuals/formweb/), which reads this wiki about every ten minutes. It shows the pages listed under User Manual in `_Sidebar.md`, in that order, and names each chapter after its page's first heading. A page's Related section is left out there when it holds only links.
+
+Links from a page into the repository are full `https://github.com/nodemode-dev/formweb/blob/main/...` addresses: a relative path works in the repository and breaks in the wiki.
 
 Changing a subsystem's contract means updating its page in the same pull request.
 

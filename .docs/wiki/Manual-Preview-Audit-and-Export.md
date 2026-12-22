@@ -1,6 +1,6 @@
-# Manual: Preview, audit and export
+# Preview, audit and export
 
-How to see the site as visitors will, check it, and get it out of FormWeb. Full rules: "Responsive design" and "Audit and export" in `docs/MANUAL.md`, and `docs/guide/06-preview.md`, `docs/guide/07-audit.md` and `docs/guide/08-export-and-publish.md`.
+How to see the site as visitors will, check it, and get it out of FormWeb.
 
 ## Preview
 
@@ -54,4 +54,4 @@ A page with a password cannot be exported: a static site cannot protect anything
 
 ## Related
 
-[[User-Manual]] · [[Publishing]] · [[Manual-Start-and-Files]]
+[[User-Manual]] · [[Publishing]] · [[Manual-Start-and-Files]] · [Guide: preview](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/06-preview.md) · [Guide: audit](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/07-audit.md) · [Guide: export and publishing](https://github.com/nodemode-dev/formweb/blob/main/docs/guide/08-export-and-publish.md)
