@@ -1124,7 +1124,7 @@ dependencies = [
 
 [[package]]
 name = "formweb"
-version = "0.48.1"
+version = "0.49.0"
 dependencies = [
  "formweb-render",
  "objc2",
