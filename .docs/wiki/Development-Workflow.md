@@ -16,7 +16,7 @@ After a DOM change, verify a cold reload with CPU/network throttling and exercis
 
 Update the manual, wiki contract, subsystem log and parity evidence in the same coherent change as behavior. Research establishes target requirements; implemented behavior determines grades. Do not raise a parity grade merely because a field or button exists.
 
-New test code requires the owner's explicit request. Tests live in `native/crates/*/tests` (cargo), `backend/tests` (pytest) and `frontend/tests/unit` (vitest); `./formweb test` runs them all and [docs/TESTING.md](../../docs/TESTING.md) says what a test must do to be accepted. Intended independent checks live in the planning sidecar's TEST_PLAN.md. Manual exercises and compiler checks may be run without inventing a matching test suite.
+New test code requires the owner's explicit request. Tests live in `native/crates/*/tests` (cargo), `backend/tests` (pytest) and `frontend/tests/unit` (vitest); `./formweb test` runs them all and [docs/TESTING.md](https://github.com/nodemode-dev/formweb/blob/main/docs/TESTING.md) says what a test must do to be accepted. Intended independent checks live in the planning sidecar's TEST_PLAN.md. Manual exercises and compiler checks may be run without inventing a matching test suite.
 
 ## Conventions
 
@@ -39,5 +39,17 @@ New test code requires the owner's explicit request. Tests live in `native/crate
 | `window` | Playwright with Chromium, and the window smoke tests in `frontend/tests/window` split into eight parts |
 
 The Android APK and the desktop packages are not built by CI; formcompiler builds them.
+
+`.github/workflows/wiki.yml` publishes `.docs/wiki/` to the GitHub wiki after a push to main that changes it.
+
+## When a check or a build fails
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| CI fails at "Audit frontend packages" | `npm audit --audit-level=low` found an advisory, such as GHSA-p4f5-76q4-ffq7 in Vite 8.3.0 to 8.3.6 | Move the package to a fixed version by hand in `frontend/package.json`, let npm write the lock, and log it in `frontend/HASHOUT_LOG.md` |
+| Skill mirror check fails | `.claude/skills` and `.agents/skills` differ | Run `./formweb agents sync`, then `./formweb agents sync --check` |
+| Temporary files pile up in the data folder | A paste, load or save was killed | The backend removes its own temporaries older than 10 minutes at start and logs how many |
+| An Intel Mac build does not start its engine | The frozen engine loaded an older OpenSSL than `cryptography` needs, as in v0.42.0 | Intel Macs use cryptography 48.0.1 (since v0.42.1), whose wheel carries its own OpenSSL |
+| `setup/build_android` stops at once | A missing prerequisite | Its STOP line names it: `ANDROID_SDK_ROOT`, `python3.13`, npm, cargo, or an NDK |
 
 Use the branch and release conventions in `.docs/BRANCHING.md`. Do not push, tag remotely, publish a wiki or change global client settings as a side effect of local authoring.
