@@ -156,7 +156,14 @@
     "transports": [
       "stdio",
       "http"
-    ]
+    ],
+    "launch": {
+      "binary": "formweb-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

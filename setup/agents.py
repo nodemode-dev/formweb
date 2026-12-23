@@ -143,7 +143,17 @@ def mcp() -> dict:
         "read_only": [name for name, item in by_name.items() if item["annotations"].get("readOnlyHint")],
         "approval_gated": [name for name, item in by_name.items() if name in WINDOW_GATED or (asks_by_default and (name in REMOVE_GATED or item["annotations"].get("destructiveHint")))],
         "transports": transports,
+        "launch": mcp_launch(),
     }
+
+
+def mcp_launch() -> dict:
+    import re
+
+    program = re.search(r"--onefile --name ([a-z-]+-engine)\b", (ROOT / "setup" / "freeze_backend").read_text(encoding="utf-8"))
+    from engine_start import MCP_WORDS
+
+    return {"binary": program.group(1), "args": list(MCP_WORDS[0])}
 
 
 def manifest_text() -> str:

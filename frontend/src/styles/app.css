@@ -145,8 +145,8 @@ a { color: var(--accent-text); }
 .dialog.fw-prefs-dlg { position: relative; width: min(840px, calc(100vw - 280px)); height: min(86vh, 780px); max-height: none; margin-left: 240px; }
 .fw-prefs-dlg .dialog-body { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; flex: 1 1 auto; }
 .fw-prefs-dlg .dialog-body > div:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.fw-prefs-dlg .dialog-head { display: flex; }
-.fw-prefs-dlg .dialog-title { flex: 1 1 auto; }
+.fw-prefs-dlg .dialog-head { display: flex; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fw-prefs-plain { align-self: flex-start; }.fw-prefs-dlg .dialog-title { flex: 1 1 auto; }
 .fw-prefs-headicon { display: none; flex: none; color: var(--text-secondary); }
 .fw-prefs-dlg .fw-prefs-headicon { display: inline-flex; }
 .fw-prefs-dlg .dialog-head > button { width: 30px; min-height: 30px; height: 30px; border: 1px solid var(--border-light); border-radius: var(--radius); background: transparent; color: var(--text-secondary); }
@@ -197,6 +197,13 @@ a { color: var(--accent-text); }
 .fw-prefs-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .fw-prefs-confirm[hidden] { display: none; }
 .fw-prefs-confirm .micro { flex: 1 1 100%; }
+@media (max-width: 899px) {
+  .dialog.fw-prefs-dlg { width: calc(100vw - 140px); margin-left: 108px; }
+  .fw-prefs-dlg .fw-prefs-rail { width: 76px; }
+  .fw-prefs-dlg .fw-prefs-nav { align-items: center; }
+  .fw-prefs-dlg .fw-prefs-tablabel, .fw-prefs-dlg .fw-prefs-fold { display: none; }
+  .fw-prefs-dlg .fw-prefs-railtab { justify-content: center; width: 44px; height: 44px; padding: 0; }
+}
 .fw-provider-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .fw-provider-actions [hidden], .fw-prefs-group .field[hidden] { display: none; }
 .project-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); border-bottom: 1px solid var(--border-color); min-height: 60px; }

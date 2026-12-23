@@ -3,11 +3,14 @@ import type { AuditIssue, Collection, EditorState, Page, SiteNode } from './type
 import { Canvas } from './ui/canvas';
 import { element, keyed, options, pieces, revealApp, text, value } from './ui/dom';
 import { icon, type Icon } from './ui/icons';
-import { DEFAULT_THEME, THEMES, applyTheme, pickerThemes, readChoice, setTheme } from './ui/themes';
+import { DEFAULT_THEME, FAMILY, OWN_LOOKS, THEMES, applyTheme, readChoice, setTheme } from './ui/themes';
+import { movePrefs } from './ui/prefs-move';
+import { installSelectLists } from './ui/select-list';
+import { setDockTourSeen } from './dock-tour';
 import { BRAND_MARK, CommandSearch, Menubar, exposeToAgents, registerCommands, runCommand, setRunner } from './ui/shell';
 import { commands as commandRegistry } from './commands/registry';
 import { NativeMenus, wantsNativeMenus } from './ui/native-menu';
-import { startAndroid } from './ui/android';
+import { onAndroid, startAndroid } from './ui/android';
 import { desktopTitlebarRow, linuxDesktop,setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
@@ -320,9 +323,12 @@ themeButton.title = 'Switch light or dark theme';
 themeButton.setAttribute('aria-label', themeButton.title);
 const settingsButton = button('', 'gear', undefined, 'fw-tt-btn');
 settingsButton.dataset.cmd = 'edit.settings';
-settingsButton.title = 'Settings';
-settingsButton.setAttribute('aria-label', 'Settings');
-titleTools.append(undoButton, redoButton, element('span', 'fw-tt-sep'), settingsButton, themeButton, commandSearch.button, commandSearch.popup);
+settingsButton.title = 'Preferences';
+settingsButton.setAttribute('aria-label', 'Preferences');
+settingsButton.dataset.prefsOpen = '';
+settingsButton.setAttribute('aria-haspopup', 'dialog');
+settingsButton.setAttribute('aria-expanded', 'false');
+titleTools.append(undoButton, redoButton, element('span', 'fw-tt-sep'), themeButton, commandSearch.button, commandSearch.popup, settingsButton);
 const viewportActions = element('div', 'toolbar-group');
 const viewportButtons = new Map<string, HTMLButtonElement>();
 for (const [id, symbol] of [['desktop', 'desktop'], ['tablet', 'tablet'], ['mobile', 'mobile']] as [string, Icon][]) {
@@ -582,7 +588,7 @@ const rail = new Rail([
   { command: 'window.agents', label: 'Agent Connect', icon: 'bolt', active: () => activeSidebar === 'agents' && layout.state.left === 'open' },
   { command: 'view.terminal', label: 'Terminal', icon: 'code', active: () => agentDock?.isOpen() === true }
 ], [
-  { command: 'edit.settings', label: 'Settings', icon: 'gear' }
+  { command: 'edit.settings', label: 'Preferences', icon: 'gear' }
 ], { command: 'window.toggle-rail', label: 'Show or hide rail labels', icon: 'chevronsRight' });
 workspace.append(rail.element, sidebar, stagePanel, inspector);
 const layout = new WorkspaceLayout(workspace);
@@ -1399,6 +1405,7 @@ const inspectorExt = installInspector({
   anchors: { afterAttributes: attributesSection, stageBefore: viewportReadout }
 });
 designPane.insertBefore(sourceKit.block, designPane.querySelector(':scope > .inspector-section'));
+installSelectLists(overlay);
 const tryKit = installTry({
   canvas, overlay, fields: styleFields, segments: segmentFields,
   scope: () => `${sourceKit.scope()}|${pageId}`,
@@ -1425,7 +1432,13 @@ installKeywords({
 const effectLayers = installEffectLayers({ fields: styleFields, overlay });
 const settingsPane = dialogPane('settings');
 applyTheme();
-const themeSelect = select(pickerThemes().map(id => ({ id, name: THEMES[id]?.label ?? id })));
+const themeSelect = select(FAMILY.map(id => ({ id, name: THEMES[id].label })));
+const moreLooks = element('optgroup');
+options(moreLooks, OWN_LOOKS.map(id => ({ id, name: THEMES[id].label })));
+const nameMoreLooks = (): void => { moreLooks.label = t('More looks'); };
+nameMoreLooks();
+onLanguage(nameMoreLooks);
+themeSelect.append(moreLooks);
 themeSelect.value = readChoice().theme;
 themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
 const authToken = input('Optional server token');
@@ -1459,6 +1472,20 @@ const prefsIcons: Record<string, Icon> = { General: 'pfGeneral', Interface: 'pfI
 const prefsPages = element('div', 'fw-prefs-pages');
 const prefsNav = element('div', 'fw-prefs-nav');
 prefsNav.setAttribute('role', 'tablist');
+prefsNav.setAttribute('aria-orientation', 'vertical');
+prefsNav.setAttribute('aria-label', 'Preference sections');
+prefsNav.addEventListener('keydown', event => {
+  const names = Array.from(prefsSections.keys());
+  const at = names.indexOf(prefsCurrent);
+  const to = event.key === 'ArrowDown' ? at + 1 : event.key === 'ArrowUp' ? at - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? names.length - 1 : -2;
+  if (to === -2) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const name = names[(to + names.length) % names.length];
+  prefsMark(name);
+  prefsScrollTo(name, 'smooth');
+  prefsNav.querySelector<HTMLElement>('.is-active')?.focus({ preventScroll: true });
+});
 const prefsSections = new Map<string, HTMLElement>();
 let prefsCurrent = '';
 let prefsSpyRaf = 0;
@@ -1507,6 +1534,7 @@ function prefsMark(name: string): void {
     const on = tab.dataset.section === name;
     tab.classList.toggle('is-active', on);
     tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
   }
   prefsQueueWire();
 }
@@ -1609,6 +1637,20 @@ dialog.append(prefsRail, prefsWire, prefsPort);
 prefsPages.addEventListener('scroll', prefsQueueSpy, { passive: true });
 new ResizeObserver(prefsQueueWire).observe(dialog);
 window.addEventListener('resize', prefsQueueWire);
+const prefsSpot = movePrefs(dialog, dialogHead, () => dialogMode === 'settings');
+const expandGears = (on: boolean): void => {
+  for (const node of Array.from(document.querySelectorAll('[data-prefs-open]'))) if (node.getAttribute('aria-expanded') !== String(on)) node.setAttribute('aria-expanded', String(on));
+};
+const tourNote = element('p', 'micro', '\u00a0');
+tourNote.setAttribute('aria-live', 'polite');
+const tourAgain = button('Show agent dock tour again', undefined, () => {
+  setDockTourSeen(false);
+  if (!agentDock?.isOpen() || home.isShown) { text(tourNote, 'The tour starts the next time you open the agent dock.'); return; }
+  closeDialog();
+  setDockTourSeen(true);
+  void agentDock.guide();
+});
+tourAgain.classList.add('fw-prefs-plain');
 const resetPrefs = button('Reset All Preferences...', 'trash', undefined, 'fw-prefs-danger');
 const resetNote = element('p', 'micro', 'Every FormWeb preference on this device goes back to its default and the editor reloads. Your sites and projects are kept.');
 const resetConfirm = button('Reset', undefined, () => {
@@ -1630,7 +1672,7 @@ const timeline = installTimeline({
   panel: stagePanel, overlay, canvas, page: () => currentPage().id, selected: () => selectedId, select: id => pickNode(id), ready: () => ready(), run, status,
   notify: (message, action) => notice.show(message, { action })
 });
-prefsAdd('Plugins', prefsGroup('Timeline (anime.js)', timeline.pluginCard()), prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
+prefsAdd('Plugins', ...(onAndroid() ? [] : [prefsGroup('Agent dock', tourAgain, tourNote)]), prefsGroup('Timeline (anime.js)', timeline.pluginCard()), prefsGroup('AI providers', ...providerRows()), prefsGroup('Server access', tokenNote, field('Server access token', authToken), endpointNote));
 const aboutVersion = element('p', 'micro fw-about-version', '\u00a0');
 prefsAdd('About', prefsGroup('FormWeb', aboutVersion), prefsGroup('Licences and notices', aboutRows()));
 settingsPane.append(prefsPages);
@@ -2045,7 +2087,8 @@ function openDialog(id: string): void {
   text(dialogStatus, '');
   if (!dialogStatusAction.hidden) dialogStatusAction.hidden = true;
   scrim.hidden = false;
-  if (id === 'settings') { prefsPages.scrollTop = 0; prefsQueueWire(); }
+  if (id === 'settings') { prefsPages.scrollTop = 0; prefsSpot.place(); text(tourNote, '\u00a0'); prefsQueueWire(); } else prefsSpot.clear();
+  expandGears(id === 'settings');
   if (id === 'projects') void run(updateProjects);
   if (id === 'cms') { updateCms(); fillCmsItem(); }
   if (id === 'locales') { localeEditing = locale; updateLocales(); fillLocale(); }
@@ -2073,6 +2116,7 @@ function closeDialog(): void {
   if (pasteTokensDone) { const done = pasteTokensDone; pasteTokensDone = null; done(null); }
   scrim.hidden = true;
   dialogMode = '';
+  expandGears(false);
   lastFocus?.focus();
   const active = document.activeElement;
   if (!active || active === document.body || scrim.contains(active)) {
@@ -2388,7 +2432,7 @@ importer.addEventListener('change', () => void run(async () => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !scrim.hidden) { closeDialog(); event.preventDefault(); return; }
   if (!scrim.hidden && event.key === 'Tab') {
-    const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')).filter(node => !node.closest('[hidden]') && !(node as HTMLButtonElement).disabled);
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')).filter(node => node.tabIndex >= 0 && node.getClientRects().length > 0 && !(node as HTMLButtonElement).disabled);
     const first = controls[0];
     const last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) { last?.focus(); event.preventDefault(); }
@@ -2555,7 +2599,7 @@ registerCommands([
   { id: 'image.remove-background', label: 'Remove background...', menu: 'Edit', group: 1, run: () => openDialog('background'), enabled: () => ready() && currentNode().tag === 'img' && /\/api\/assets\//.test(currentNode().attrs['data-fw-original-src'] || currentNode().attrs.src || '') },
   { id: 'image.edit-in-formvis', label: 'Edit in formvis', menu: 'Edit', group: 1, run: () => run(async () => { const result = await request<{ message: string }>('/api/formvis/send', { node: currentNode().id }); status(result.message); }), enabled: () => ready() && currentNode().tag === 'img' && /\/api\/assets\/[0-9a-f]{64}\.(png|jpg|gif|webp)/.test(currentNode().attrs.src || '') },
   { id: 'image.update-from-formvis', label: 'Update from formvis', menu: 'Edit', group: 1, run: () => run(async () => { const result = await mutateVia<{ message: string; state: EditorState }>('/api/formvis/update', { node: currentNode().id }); status(result.message); }), enabled: () => ready() && currentNode().tag === 'img' },
-  { id: 'edit.settings', label: 'Settings...', menu: 'Edit', keys: ['Mod+,'], group: 2, run: () => openDialog('settings') },
+  { id: 'edit.settings', label: 'Settings...', menu: 'Edit', keys: ['Mod+,'], group: 2, run: () => (dialogMode === 'settings' ? closeDialog() : openDialog('settings')) },
   ...insertKinds.map(([kind, label]) => ({ id: `insert.${kind}`, label, menu: 'Insert', run: () => insertElement(kind), enabled: ready })),
   { id: 'insert.quick', label: 'Quick insert', menu: 'Insert', keys: ['Mod+Shift+L'], group: 1, run: () => { home.dismiss(); openDock('left'); setSidebar('pages'); insertFlyout.toggle(layersAdd); }, enabled: ready },
   { id: 'insert.panel', label: 'Elements and components', menu: 'Insert', group: 1, run: () => setSidebar('insert') },
@@ -2702,7 +2746,11 @@ const home = new HomeScreen(app, {
     })
   },
   templates: STARTER_SITES.map(entry => ({ id: entry.id, name: entry.label, pages: entry.pages.length })),
-  run: id => { runCommand(id); },
+  run: id => {
+    if (id !== 'window.agents') { runCommand(id); return; }
+    home.dismiss();
+    if (layout.state.left !== 'open' || activeSidebar !== 'agents') runCommand(id);
+  },
   create: id => void run(async () => {
     if (!(await mayReplace())) return;
     await createSite(id ? STARTER_SITES.find(entry => entry.id === id)?.label || 'Untitled website' : 'Untitled website', id);

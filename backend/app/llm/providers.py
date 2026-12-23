@@ -185,12 +185,24 @@ def key_set(pid: str, key: str) -> str:
     key = key.strip()
     if not key or any(c.isspace() for c in key) or len(key) > 4096:
         raise ProviderError('That does not look like a key.')
+    kept = 'keychain' if _ring_set(pid, key) else 'file'
+    held = _vault_read()
+    if kept == 'file' or pid in held:
+        held.pop(pid, None)
+        _vault_write({**held, pid: key} if kept == 'file' else held)
+    _note(pid, key, kept)
+    return kept
+
+
+def _ring_set(pid: str, key: str) -> bool:
     ring = _keyring()
     if ring is None:
-        _vault_write({**_vault_read(), pid: key})
-        return 'file'
-    ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
-    return 'keychain'
+        return False
+    try:
+        ring.set_password(KEYCHAIN_SERVICE, key_ref(pid), key)
+        return ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) == key
+    except Exception:
+        return False
 
 
 def key_clear(pid: str) -> None:
@@ -203,26 +215,86 @@ def key_clear(pid: str) -> None:
         try:
             ring.delete_password(KEYCHAIN_SERVICE, key_ref(pid))
         except Exception:
-            return
+            pass
+    _note(pid, '', '')
 
 
-def _key(pid: str) -> tuple[str | None, str | None]:
-    ring = _keyring()
-    if ring is None:
-        value = _vault_read().get(pid)
-        return (value, 'file') if isinstance(value, str) and value else (None, None)
+_session: dict[str, tuple[str, str]] = {}
+
+
+def _index_path():
+    from ..config import DATA_DIR
+    return DATA_DIR / 'provider-keys.json'
+
+
+def _index() -> dict | None:
+    """Which keys are saved, where, and their last four characters. Never a key."""
     try:
-        value = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid))
-    except Exception:
-        value = None
+        data = json.loads(_index_path().read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _note(pid: str, key: str, kept: str) -> None:
+    index = _index()
+    if index is None:
+        return
+    before = dict(index)
+    if key:
+        _session[pid] = (key, kept)
+        index[pid] = {'last4': key[-4:] if len(key) >= 8 else '', 'kept': kept}
+    else:
+        _session.pop(pid, None)
+        index.pop(pid, None)
+    if index != before:
+        _private_write(_index_path(), json.dumps(index).encode())
+
+
+def _read_key(pid: str) -> tuple[str | None, str | None]:
+    value = _vault_read().get(pid)
+    if isinstance(value, str) and value:
+        return value, 'file'
+    ring = _keyring()
+    value = ring.get_password(KEYCHAIN_SERVICE, key_ref(pid)) if ring is not None else None
     return (value, 'keychain') if value else (None, None)
 
 
+def _key(pid: str) -> tuple[str | None, str | None]:
+    if pid in _session:
+        return _session[pid]
+    try:
+        key, kept = _read_key(pid)
+    except Exception:
+        return None, None
+    _note(pid, key or '', kept or '')
+    return key, kept
+
+
+def _adopted(ids: list[str]) -> dict:
+    """Keys saved before 0.49.0 are looked up once; every later look at the settings reads the index alone."""
+    index = _index()
+    if index is not None:
+        return index
+    found = {}
+    for pid in ids:
+        try:
+            key, kept = _read_key(pid)
+        except Exception:
+            return found
+        if key:
+            _session[pid] = (key, kept)
+            found[pid] = {'last4': key[-4:] if len(key) >= 8 else '', 'kept': kept}
+    _private_write(_index_path(), json.dumps(found).encode())
+    return found
+
+
 def key_views(data: dict) -> list[dict]:
+    index = _adopted([p['id'] for p in data['list']])
     out = []
     for p in data['list']:
-        key, kept = _key(p['id'])
-        out.append({'id': p['id'], 'present': bool(key), 'last4': key[-4:] if key and len(key) >= 8 else None, 'kept': kept})
+        entry = index.get(p['id']) if isinstance(index.get(p['id']), dict) else {}
+        out.append({'id': p['id'], 'present': bool(entry), 'last4': entry.get('last4') or None, 'kept': entry.get('kept')})
     return out
 
 

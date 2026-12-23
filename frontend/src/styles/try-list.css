@@ -13,3 +13,11 @@
 .fw-tlist-hint::after { content: attr(data-hint); }
 .fw-tlist[aria-busy='true'] .fw-tlist-row { cursor: progress; }
 .fw-tlist[aria-busy='true'] .fw-tlist-row:not([data-trying]) { opacity: 0.55; }
+
+.fw-slist { overflow: hidden; }
+.fw-slist-rows { display: flex; flex-direction: column; flex: 1 1 auto; gap: 1px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; }
+.fw-slist-find { flex: none; min-width: 0; height: var(--ctl-md); min-height: 0; margin-bottom: var(--space-1); }
+.fw-slist-find[hidden] { display: none; }
+.fw-slist-head { flex: none; padding: var(--space-2) var(--space-2) var(--space-1); color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; }
+.fw-slist .fw-tlist-row.is-active { background: var(--bg-hover); color: var(--text-primary); }
+.fw-slist .fw-tlist-row[aria-disabled='true'] { opacity: 0.45; }

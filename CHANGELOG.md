@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.49.0 · 2026-12-21
+
+- `formweb run mcp` starts the MCP server, from the source folder and from the installed app (`formweb-engine run mcp`). `mcp` alone and `--mcp` still work, and `run mcp --check` prints the version and the number of tools. The tool list answers with the app closed; a tool call then says that FormWeb is not open.
+- Windows: two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormWeb. The engine ships as one folder, so it does not unpack itself at each start.
+- All 26 family themes are in Preferences > Interface: Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green, High Contrast, Graphite, Dusk, Fjord, Aurora and Cocoa join the list. FormWeb's own looks follow under More looks.
+- The agent dock's tour shows once. Skip, Done or closing the dock ends it for good, and Preferences > Plugins has Show agent dock tour again.
+- The desktop app keeps your theme, panel widths and other choices when its engine gets another address at the next start.
+- Home: the side panel's edge can be dragged, moved with the arrow keys and reset with a double-click; Agents opens Agent Connect; Back to Editor has a fixed row at the top.
+- Preferences: arrow keys, Home and End move through the sections, and the window can be dragged by its title and remembers its place. The gear is the family's, at the right end of the title bar.
+- Every drop-down list now looks like FormWeb's menus in every theme, with a search field in long lists.
+- Preferences shows which AI provider keys are saved without opening the system keychain. A keychain that refuses a new key no longer loses it: it goes to FormWeb's encrypted key file.
+- Not run here: the desktop app, Windows and macOS, Android, a real keychain and a screen reader.
+
 ## 0.48.1 · 2026-12-18
 
 - Issue #66 follow-ups on the compact Design pane. Weight shows its names again: "400 Normal" and "700 Bold" in the list and in the try list, and the try bar says "Trying: 400 Normal". Search properties finds 700 under "bold".

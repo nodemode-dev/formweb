@@ -39,6 +39,7 @@ mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
 mod win_job;
+mod window_store;
 
 const DEFAULT_PORT: u16 = 8240;
 const LAST_PORT: u16 = 8279;
@@ -369,6 +370,7 @@ fn open_editor(handle: &tauri::AppHandle) {
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND);
     let origin = format!("http://127.0.0.1:{}", ENGINE_PORT.load(Ordering::SeqCst));
+    let builder = builder.initialization_script(window_store::script(handle, &origin));
     let builder = match WINDOW_KEY.lock().unwrap().clone() {
         Some(key) => builder.initialization_script(format!("if (window.location.origin === {origin:?}) {{ window.__FORMWEB_WINDOW_KEY = {key:?}; }}")),
         None => builder,
@@ -433,7 +435,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
+        .invoke_handler(tauri::generate_handler![render::render_probe, render::render_thumbnail, render::render_diff, reveal::app_ready, traffic_lights::set_window_title, text_edit::text_edit, take_opened_file, downloads::reveal_download, downloads::set_export_place, downloads::choose_export_folder, downloads::ask_export_place, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set])
         .setup(|app| {
             #[cfg(target_os = "linux")]
             desktop_entry::sync(app.handle(), &DESKTOP);

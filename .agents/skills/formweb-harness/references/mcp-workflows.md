@@ -2,7 +2,7 @@
 
 ## Connect and discover
 
-From the repository root, install and build with the documented launcher before starting the backend on loopback port 8240. The project MCP configuration launches `./formweb mcp` on Unix; the Windows dispatcher is `formweb.bat mcp`. The stdio process forwards to the running backend and does not start a separate Rust document engine. Use the repository's current setup documentation if a command or path has changed.
+From the repository root, install and build with the documented launcher before starting the backend on loopback port 8240. The project MCP configuration launches `./formweb mcp` on Unix; the Windows dispatcher is `formweb.bat mcp`. `run mcp` is the same command in every Form app, and `./formweb run mcp --check` prints the version and the number of tools. The stdio process lists its tools at any time, forwards every call to the running backend and does not start a separate Rust document engine. Use the repository's current setup documentation if a command or path has changed.
 
 The backend also exposes its SDK Streamable HTTP transport. Obtain the actual endpoint from project configuration and backend documentation. Agents is initially disabled; the authorized user enables it in the editor or starts the service with `FORMWEB_AGENTS=1`. Once the service is running, only the FormWeb window can change that switch or the approval choices; an outside agent asks the person and retries. Check actual connection status rather than assuming configuration means connection.
 

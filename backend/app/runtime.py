@@ -13,6 +13,7 @@ LOG_KEEP = 3
 LOGGERS = ('formweb', 'uvicorn', 'uvicorn.access')
 FORMAT = '%(asctime)s %(levelname)s %(name)s %(message)s'
 HANDLER = 'formweb-file'
+PORT_NAME = 'engine.port'
 AlreadyRunning = startup.Busy
 
 
@@ -55,7 +56,27 @@ def claim(data: Path) -> Path:
     return lock
 
 
+def write_port(data: Path, port: int) -> None:
+    try:
+        (data / PORT_NAME).write_text(json.dumps({'pid': os.getpid(), 'port': port}), encoding='utf-8')
+    except OSError as error:
+        logging.getLogger('formweb').warning('the port could not be written down: %s', error)
+
+
+def read_port(data: Path) -> int:
+    try:
+        port = int(json.loads((data / PORT_NAME).read_text(encoding='utf-8'))['port'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+    return port if 0 < port < 65536 else 0
+
+
 def release(data: Path) -> None:
+    try:
+        if json.loads((data / PORT_NAME).read_text(encoding='utf-8')).get('pid') == os.getpid():
+            (data / PORT_NAME).unlink()
+    except (OSError, ValueError, AttributeError):
+        pass
     path = data / startup.LOCK_NAME
     try:
         if int(json.loads(path.read_text(encoding='utf-8')).get('pid', 0)) == os.getpid():

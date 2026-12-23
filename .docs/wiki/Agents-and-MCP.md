@@ -6,7 +6,8 @@ FormWeb's MCP server uses the official Python SDK. Streamable HTTP and stdio rea
 | --- | --- |
 | `backend/app/mcp_catalog.py` | Tool descriptions and schemas |
 | `backend/app/` | SDK server and shared service calls |
-| `setup/mcp_stdio.py` | stdio proxy into the running HTTP server |
+| `backend/app/stdio_mcp.py` | MCP on stdio: lists its tools itself, and sends every call to the running HTTP server |
+| `setup/mcp_stdio.py`, `backend/formweb_engine.py` | start it: `./formweb run mcp` from a checkout, `formweb-engine run mcp` in the installed app; `--check` prints the version and the number of tools |
 | `setup/agents.py` | Exact skill mirror and project wiring guidance |
 | `.mcp.json` | Claude project configuration |
 | `.codex/config.toml` | Codex project configuration |

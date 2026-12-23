@@ -34,10 +34,16 @@ export const THEMES: Record<string, ThemeProfile> = {
   'ocean': { label: 'Deep Ocean', vars: { '--bg-primary': '#06131c', '--bg-secondary': '#0a1c29', '--bg-tertiary': '#10293c', '--border-color': '#1d425e', '--border-light': '#285578', '--text-primary': '#e2eef7', '--text-secondary': '#96b6cc', '--text-muted': '#5b7d94', '--canvas-bg': '#06131c', '--grid-color': 'rgba(150,210,255,0.06)', '--node-shadow': '0 8px 22px rgba(0,10,20,0.6)' } },
   'rose': { label: 'Rose Noir', vars: { '--bg-primary': '#170b10', '--bg-secondary': '#211117', '--bg-tertiary': '#301a22', '--border-color': '#4d2b38', '--border-light': '#653a49', '--text-primary': '#f5e7ec', '--text-secondary': '#cfa5b3', '--text-muted': '#966b7b', '--canvas-bg': '#170b10', '--grid-color': 'rgba(255,190,215,0.05)', '--node-shadow': '0 6px 18px rgba(25,0,10,0.55)' } },
   'terminal': { label: 'Terminal Green', vars: { '--bg-primary': '#050d05', '--bg-secondary': '#0a140a', '--bg-tertiary': '#102010', '--border-color': '#1f3d1f', '--border-light': '#2b522b', '--text-primary': '#d8f5d8', '--text-secondary': '#8fce8f', '--text-muted': '#568a56', '--canvas-bg': '#050d05', '--grid-color': 'rgba(120,255,120,0.06)', '--node-shadow': '0 6px 18px rgba(0,10,0,0.6)' } },
-  'contrast': { label: 'High Contrast', vars: { '--bg-primary': '#000000', '--bg-secondary': '#0a0a0a', '--bg-tertiary': '#161616', '--border-color': '#555555', '--border-light': '#777777', '--text-primary': '#ffffff', '--text-secondary': '#d8d8d8', '--text-muted': '#9a9a9a', '--canvas-bg': '#000000', '--grid-color': 'rgba(255,255,255,0.10)', '--node-shadow': '0 0 0 1px #666' } }
+  'contrast': { label: 'High Contrast', vars: { '--bg-primary': '#000000', '--bg-secondary': '#0a0a0a', '--bg-tertiary': '#161616', '--border-color': '#555555', '--border-light': '#777777', '--text-primary': '#ffffff', '--text-secondary': '#d8d8d8', '--text-muted': '#9a9a9a', '--canvas-bg': '#000000', '--grid-color': 'rgba(255,255,255,0.10)', '--node-shadow': '0 0 0 1px #666' } },
+  'graphite': { label: 'Graphite', vars: { '--bg-primary': '#16171a', '--bg-secondary': '#1c1d21', '--bg-tertiary': '#26282d', '--bg-node': '#202226', '--border-color': '#30333a', '--border-light': '#3d4048', '--text-primary': '#eceef1', '--text-secondary': '#a3a7af', '--text-muted': '#71757d', '--canvas-bg': '#1a1b1f', '--grid-color': '#3a3d44' } },
+  'dusk': { label: 'Dusk', vars: { '--bg-primary': '#15121c', '--bg-secondary': '#1c1826', '--bg-tertiary': '#272236', '--bg-node': '#211c2e', '--border-color': '#352e4a', '--border-light': '#443b5c', '--text-primary': '#f0ecf7', '--text-secondary': '#aaa2bd', '--text-muted': '#776f8c', '--canvas-bg': '#19151f', '--grid-color': '#3d3552' } },
+  'fjord': { label: 'Fjord', vars: { '--bg-primary': '#1b212b', '--bg-secondary': '#222936', '--bg-tertiary': '#2c3544', '--bg-node': '#27303e', '--border-color': '#384356', '--border-light': '#465268', '--text-primary': '#e9eef5', '--text-secondary': '#a7b2c2', '--text-muted': '#76839a', '--canvas-bg': '#1f2531', '--grid-color': '#414c60' } },
+  'aurora': { label: 'Aurora', vars: { '--bg-primary': '#0a1716', '--bg-secondary': '#0f1f1e', '--bg-tertiary': '#172d2b', '--bg-node': '#132625', '--border-color': '#21403d', '--border-light': '#2c524e', '--text-primary': '#e7f5f3', '--text-secondary': '#9dbdb8', '--text-muted': '#6a8c87', '--canvas-bg': '#0d1b1a', '--grid-color': '#284a46' } },
+  'cocoa': { label: 'Cocoa', vars: { '--bg-primary': '#1a1411', '--bg-secondary': '#221a16', '--bg-tertiary': '#2e241f', '--bg-node': '#281f1b', '--border-color': '#3d3029', '--border-light': '#4d3d34', '--text-primary': '#f4ece7', '--text-secondary': '#b9a89e', '--text-muted': '#87766c', '--canvas-bg': '#1e1714', '--grid-color': '#46382f' } }
 };
 
-export const PICKER: readonly string[] = ['form-dark', 'studio', 'nodemode-dark', 'light', 'github-dark', 'midnight', 'forest', 'sand', 'amoled', 'paper', 'mist', 'sage', 'blossom', 'nineties', 'duck', 'pro-dark', 'pro-medium-grey', 'pro-light-grey', 'pro-light', 'classic', 'solarized-dark', 'adwaita-light', 'adwaita-dark', 'breeze-dark', 'soft-light', 'soft-dark'];
+export const FAMILY: readonly string[] = ['form-dark', 'studio', 'nodemode-dark', 'light', 'github-dark', 'midnight', 'forest', 'ember', 'violet', 'slate', 'mono', 'sand', 'ocean', 'rose', 'terminal', 'contrast', 'amoled', 'paper', 'mist', 'sage', 'blossom', 'graphite', 'dusk', 'fjord', 'aurora', 'cocoa'];
+export const OWN_LOOKS: readonly string[] = ['nineties','duck', 'pro-dark', 'pro-medium-grey', 'pro-light-grey', 'pro-light', 'classic', 'solarized-dark', 'adwaita-light', 'adwaita-dark', 'breeze-dark', 'soft-light', 'soft-dark'];
 
 export const DEFAULT_THEME = 'form-dark';
 export const DEFAULT_ACCENT = '#36d3f5';
@@ -53,7 +59,6 @@ export function accentInk(hex: string): '#000000' | '#ffffff' {
   return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
 }
 
-export const pickerThemes = (current: string = readChoice().theme): string[] => (PICKER.includes(current) || !THEMES[current] ? [...PICKER] : [...PICKER, current]);
 export const STORAGE_KEY = 'nodemode_ui_settings';
 export const APPEARANCE = 3;
 

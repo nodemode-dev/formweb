@@ -1,4 +1,4 @@
-import { label, onLanguage, tn, type Value } from '../i18n';
+import { label, labelAttr, onLanguage, tn, type Value } from '../i18n';
 import { DEMOS, onDemoOpening } from './demos';
 import { element, text } from './dom';
 import { HomeFiles, sourced, type HomeFilesDeps } from './home-files';
@@ -26,6 +26,10 @@ const FORMATS = ['FWEB', 'FPUB', 'JSON', 'HTML', 'CSS', 'SVG', 'PNG', 'JPEG', 'W
 const PREF_KEY = 'formweb.homePrefs';
 const NAV_W_KEY = 'formweb.homeNav';
 const NAV_HIDDEN_KEY = 'formweb.homeNavHidden';
+const NAV_MIN = 180;
+const NAV_MAX = 420;
+const NAV_DEFAULT = 232;
+const NAV_COLLAPSE = 120;
 const START_CARDS = 5;
 export const GUIDE_URL = 'https://github.com/nodemode-dev/formweb/tree/main/docs/guide';
 
@@ -55,7 +59,7 @@ export class HomeScreen {
   private forced = false;
   private launch = homePref();
   private siteId: string | null = null;
-  private readonly backs: HTMLElement[];
+  private readonly back: HTMLButtonElement;
   private readonly openBox: HTMLElement;
   private readonly openName: HTMLElement;
   private readonly confirmRow: HTMLElement;
@@ -70,24 +74,28 @@ export class HomeScreen {
     const glyph = (name: Icon): string => icon(name).outerHTML;
     const navItem = (v: Page, ic: Icon, label: string): string => `<button class="fw-home-nav-item" type="button" data-v="${v}">${glyph(ic)}<span data-t>${label}</span>${v === 'start' ? '' : '<span class="fw-home-count" data-no-i18n>0</span>'}</button>`;
     const cmdItem = (cmd: string, ic: Icon, label: string): string => `<button class="fw-home-nav-item" type="button" data-run="${cmd}" title="${label}" data-ta>${glyph(ic)}<span data-t>${label}</span></button>`;
-    const backItem = `<button class="fw-home-nav-item fw-home-back" type="button" data-back hidden>${glyph('chevronLeft')}<span data-t>Back to Editor</span></button>`;
+    const prefs = `<button class="fw-home-nav-item" type="button" data-run="edit.settings" data-prefs-open aria-haspopup="dialog" aria-expanded="false" title="Preferences" data-ta>${glyph('gear')}<span data-t>Preferences</span></button>`;
     const formats = FORMATS.map(f => `<span class="fw-home-format">${f}</span>`).join('');
     const tiles = [{ id: '', name: 'Blank site', pages: 1 }, ...d.templates].map(t => `<button class="fw-card" type="button" data-template="${t.id}"><span class="fw-card-preview is-blank">${glyph(t.id ? 'page' : 'plus')}</span><span class="fw-card-body"><span class="fw-card-name" data-t>${t.name}</span><span class="fw-card-meta" data-pages="${t.pages}">&nbsp;</span></span></button>`).join('');
     const demos = DEMOS.length ? `<section class="fw-home-section" data-section="demos"><div class="fw-home-section-head"><h2 class="fw-home-section-title" data-t>Demos</h2><span class="fw-card-meta" data-t>Each opens as a new, unsaved site. Saved projects are not changed.</span></div><div class="fw-card-grid fw-demo-grid">${DEMOS.map(x => `<div class="fw-demo"><button class="fw-card" type="button" data-demo="${escapeHtml(x.id)}" aria-busy="false"><span class="fw-card-preview" aria-hidden="true"><img alt="" width="320" height="180" decoding="async" draggable="false" src="${escapeHtml(x.picture)}"></span><span class="fw-card-body"><span class="fw-card-name" id="fw-demo-name-${escapeHtml(x.id)}" translate="no" data-no-i18n>${escapeHtml(x.title)}</span><span class="fw-card-meta" title="${escapeHtml(x.line)}" data-t data-ta>${escapeHtml(x.line)}</span></span></button><button class="fw-home-btn fw-demo-preview" type="button" data-demo-preview="${escapeHtml(x.id)}" aria-labelledby="fw-demo-see-${escapeHtml(x.id)} fw-demo-name-${escapeHtml(x.id)}">${glyph('eye')}<span id="fw-demo-see-${escapeHtml(x.id)}" data-t>Preview</span></button></div>`).join('')}</div></section>` : '';
     this.root.innerHTML = `<nav class="fw-home-nav" aria-label="Home">
-      <div class="fw-home-brand" data-no-i18n><img class="fw-mark" src="/formweb-logo.png" width="26" height="26" alt="" draggable="false"><span class="fw-home-brand-words">FormWeb <span translate="no">by nodemode.ai</span></span></div>
+      <div class="fw-home-brand" data-no-i18n><img class="fw-mark" src="/formweb-logo.png" width="26" height="26" alt="" draggable="false"><span class="fw-home-brand-words" translate="no"><b>FormWeb</b><span>by nodemode.ai</span></span></div>
       ${navItem('start', 'image', 'Start')}${navItem('recent', 'history', 'Recent')}${navItem('projects', 'folder', 'Projects')}
       <div class="fw-home-open" hidden><div class="fw-home-nav-sep"></div><div class="fw-home-nav-title" data-t>Open site</div><div class="fw-home-open-list"><button class="fw-home-nav-item" type="button" data-back>${glyph('globe')}<span class="fw-home-open-name" data-no-i18n></span></button></div></div>
       <div class="fw-home-nav-sep"></div>
       <div class="fw-home-nav-title" data-t>Create</div>
       ${cmdItem('file.new', 'plus', 'New site')}${cmdItem('file.projects', 'folder', 'Open project')}${cmdItem('file.import', 'upload', 'Import .fweb or .fpub file')}${cmdItem('page.generate', 'wand', 'Generate pages')}
-      <div class="fw-home-nav-foot">${backItem}${cmdItem('edit.settings', 'gear', 'Preferences')}${cmdItem('help.guide', 'info', 'Help')}</div>
+      <div class="fw-home-nav-sep"></div>
+      <div class="fw-home-nav-title" data-t>Agents</div>
+      <button class="fw-home-nav-item fw-home-nav-agents" type="button" data-run="window.agents" data-no-i18n translate="no">${glyph('bolt')}<span>Claude Code, Codex, Cursor, Antigravity, Grok Build</span></button>
+      <div class="fw-home-nav-foot">${cmdItem('help.guide', 'info', 'Help')}<button class="fw-home-nav-item" type="button" data-a="local" title="Your sites stay on this computer" data-ta>${glyph('lock')}<span data-t>Local only</span></button>${prefs}</div>
     </nav>
-    <div class="fw-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" data-ta></div>
+    <div class="fw-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" title="Drag to resize, double-click to reset" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" aria-valuenow="${NAV_DEFAULT}" data-ta></div>
     <button class="fw-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel" data-ta>${glyph('chevronLeft')}</button>
     <button class="fw-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel" data-ta>${glyph('chevron')}</button>
     <div class="fw-home-main">
-      <div class="fw-home-narrow">${navItem('start', 'image', 'Start')}${navItem('recent', 'history', 'Recent')}${navItem('projects', 'folder', 'Projects')}${backItem}${cmdItem('edit.settings', 'gear', 'Preferences')}${cmdItem('help.guide', 'info', 'Help')}</div>
+      <div class="fw-home-backrow"><button class="fw-home-btn is-ghost fw-home-back" type="button" data-back disabled>${glyph('chevronLeft')}<span data-t>Back to Editor</span></button></div>
+      <div class="fw-home-narrow">${navItem('start', 'image', 'Start')}${navItem('recent', 'history', 'Recent')}${navItem('projects', 'folder', 'Projects')}${cmdItem('help.guide', 'info', 'Help')}${prefs}</div>
       <div class="fw-home-confirm" role="alertdialog" aria-live="assertive" hidden><span class="fw-home-confirm-text"></span><button class="fw-home-btn" type="button" data-a="confirm-no"></button><button class="fw-home-btn is-danger" type="button" data-a="confirm-yes"></button></div>
       <div class="fw-home-page" data-page="start">
         <div class="fw-home-head"><div><h1 class="fw-home-title"></h1><p class="fw-home-sub" data-t>Open a website, or start a new one.</p></div><div class="fw-home-head-actions"><button class="fw-home-btn" type="button" data-run="file.projects">${glyph('folder')}<span data-t>Open project...</span></button><button class="fw-home-btn" type="button" data-template="">${glyph('plus')}<span data-t>Blank site</span></button></div></div>
@@ -111,7 +119,7 @@ export class HomeScreen {
       <div class="fw-home-page" data-page="projects" hidden><div class="fw-home-head"><div><h1 class="fw-home-title" data-t>Projects</h1><p class="fw-home-sub" data-t>Every saved project snapshot.</p></div></div><div class="fw-home-slot" data-slot="projects"></div></div>
     </div>`;
     sourced(this.root);
-    this.backs = Array.from(this.root.querySelectorAll<HTMLElement>('.fw-home-back'));
+    this.back = part(this.root, '.fw-home-back');
     this.openBox = part(this.root, '.fw-home-open');
     this.openName = part(this.root, '.fw-home-open-name');
     this.confirmRow = part(this.root, '.fw-home-confirm');
@@ -134,6 +142,7 @@ export class HomeScreen {
       const v = target.closest<HTMLElement>('[data-v]')?.dataset.v as Page | undefined;
       if (v) { this.show(v); return; }
       const answer = target.closest<HTMLElement>('[data-a]')?.dataset.a;
+      if (answer === 'local') { void this.ask('Your sites stay on this computer', [], null); return; }
       if (answer === 'confirm-no' || answer === 'confirm-yes') { this.askClose(answer === 'confirm-yes'); return; }
       const see = target.closest<HTMLElement>('[data-demo-preview]');
       if (see) { this.d.preview(see.dataset.demoPreview ?? '', see); return; }
@@ -159,29 +168,47 @@ export class HomeScreen {
   private sidePanel(): void {
     const root = this.root;
     const bar = part(root, '.fw-home-resizer');
+    const hideTab = part(root, '.fw-home-nav-hide');
+    const showTab = part(root, '.fw-home-nav-show');
+    let width = NAV_DEFAULT;
+    const paint = (next: number): void => {
+      width = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, next)));
+      if (root.style.getPropertyValue('--fw-home-nav-w') !== `${width}px`) root.style.setProperty('--fw-home-nav-w', `${width}px`);
+      if (bar.getAttribute('aria-valuenow') !== String(width)) bar.setAttribute('aria-valuenow', String(width));
+    };
     const save = (): void => {
       try {
-        localStorage.setItem(NAV_W_KEY, root.style.getPropertyValue('--fw-home-nav-w') || '232px');
+        localStorage.setItem(NAV_W_KEY, `${width}px`);
         localStorage.setItem(NAV_HIDDEN_KEY, root.classList.contains('is-nav-hidden') ? '1' : '0');
       } catch { return; }
     };
     try {
-      const width = (localStorage.getItem(NAV_W_KEY) ?? '').trim();
-      if (/^\d{3}px$/.test(width)) root.style.setProperty('--fw-home-nav-w', width);
+      const kept = parseFloat(localStorage.getItem(NAV_W_KEY) ?? '');
+      if (Number.isFinite(kept)) paint(kept);
       if (localStorage.getItem(NAV_HIDDEN_KEY) === '1') root.classList.add('is-nav-hidden');
     } catch { }
-    part(root, '.fw-home-nav-hide').addEventListener('click', () => { root.classList.add('is-nav-hidden'); save(); });
-    part(root, '.fw-home-nav-show').addEventListener('click', () => { root.classList.remove('is-nav-hidden'); save(); });
+    hideTab.addEventListener('click', () => { root.classList.add('is-nav-hidden'); save(); showTab.focus({ preventScroll: true }); });
+    showTab.addEventListener('click', () => { root.classList.remove('is-nav-hidden'); save(); hideTab.focus({ preventScroll: true }); });
+    bar.addEventListener('dblclick', () => { paint(NAV_DEFAULT); save(); });
+    bar.addEventListener('keydown', event => {
+      const step = event.shiftKey ? 32 : 8;
+      const to = event.key === 'ArrowRight' ? width + step : event.key === 'ArrowLeft' ? width - step : event.key === 'Home' ? NAV_MIN : event.key === 'End' ? NAV_MAX : event.key === 'Enter' ? NAV_DEFAULT : NaN;
+      if (Number.isNaN(to)) return;
+      event.preventDefault();
+      paint(to);
+      save();
+    });
     bar.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
       event.preventDefault();
       const x0 = event.clientX;
-      const start = part(root, '.fw-home-nav').getBoundingClientRect().width || 232;
+      const start = width;
       bar.classList.add('is-dragging');
       const move = (ev: PointerEvent): void => {
         const raw = start + ev.clientX - x0;
-        const collapse = raw < 120;
+        const collapse = raw < NAV_COLLAPSE;
         if (root.classList.contains('is-nav-hidden') !== collapse) root.classList.toggle('is-nav-hidden', collapse);
-        if (!collapse) root.style.setProperty('--fw-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+        paint(collapse ? start : raw);
       };
       const up = (): void => {
         bar.classList.remove('is-dragging');
@@ -264,7 +291,8 @@ export class HomeScreen {
     if (this.root.hidden === on) this.root.hidden = !on;
     document.body.classList.toggle('nm-home', on);
     const noSite = this.siteId === null;
-    for (const back of this.backs) if (back.hidden !== noSite) back.hidden = noSite;
+    if (this.back.disabled !== noSite) this.back.disabled = noSite;
+    labelAttr(this.back, 'title', noSite ? 'No site is open yet' : 'Back to Editor');
     if (this.openBox.hidden !== noSite) this.openBox.hidden = noSite;
   }
 }

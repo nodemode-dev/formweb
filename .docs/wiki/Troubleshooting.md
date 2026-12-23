@@ -35,7 +35,7 @@ What can go wrong, why, and what to do. If you run FormWeb from source, start wi
 | An agent is refused, or connects and can do nothing | Agents are off until you allow them | Turn on Window > Allow agents (MCP and terminal) |
 | An agent that worked before no longer connects to the desktop app | The app started on another port | Press Write config again in Window > Agent Connect |
 | An agent's change waits and nothing happens | "Ask me before an agent deletes..." is on, and the change needs your answer | Open Agent Connect and press Allow, or refuse it |
-| `./formweb mcp` connects but sees no site | It passes calls on to the running service and does not start an engine | Run `./formweb boot` or `./formweb serve` first and turn Agents on in the window |
+| `./formweb run mcp` connects and lists its tools, but every call says FormWeb is not open or Agents are disabled | It works through the running HTTP service and does not start an engine from a checkout | Run `./formweb boot` or `./formweb serve` first and turn Agents on in the window |
 
 ## Related
 
