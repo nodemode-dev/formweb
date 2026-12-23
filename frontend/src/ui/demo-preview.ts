@@ -1,4 +1,5 @@
 import { label, labelAttr, t } from '../i18n';
+import { hideBrowserMenu } from './browser-menu';
 import { DEMOS, DEMO_PREVIEW } from './demos';
 import { element, text } from './dom';
 import { icon } from './icons';
@@ -140,7 +141,10 @@ export class DemoPreview {
       this.watch.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
       this.shown();
       const hook = (inner: Window | null): void => {
-        try { inner?.addEventListener('keydown', this.onInnerKey); } catch { return; }
+        try {
+          inner?.addEventListener('keydown', this.onInnerKey);
+          if (inner) hideBrowserMenu(inner.document);
+        } catch { return; }
       };
       hook(frame.contentWindow);
       for (const page of Array.from(doc.querySelectorAll('iframe'))) hook(page.contentWindow);

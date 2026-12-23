@@ -2,7 +2,7 @@
 
 FormWeb is the form family's visual website authoring application. A Rust engine owns editable sites and exports browser-native HTML, CSS and JavaScript. A Python/FastAPI service supplies projects, local publications, forms and MCP. A vanilla TypeScript/Vite window displays and changes the same engine state.
 
-Release version: 0.49.0. The same number is in `VERSION`, `src-tauri/tauri.conf.json` and every other version site in [[Releasing]].
+Release version: 0.49.1. The same number is in `VERSION`, `src-tauri/tauri.conf.json` and every other version site in [[Releasing]].
 
 **Stack:** Rust engine, Python 3.12 and FastAPI service, vanilla TypeScript and Vite window, Tauri 2 desktop shell, Kotlin and Chaquopy Android shell · **Platforms:** web (from source), macOS, Windows, Linux, Android (in testing) · **Author:** nodemode-ai
 

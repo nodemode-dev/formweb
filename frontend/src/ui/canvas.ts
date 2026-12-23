@@ -4,6 +4,7 @@ import type { LayerFrame, LayerName } from '../features/try/types';
 import { pictureSizes } from '../features/convert/snapshot';
 import { modeAttributes, modeCss } from '../features/variable-modes';
 import { stateCss, tokenStyles } from '../features/style-sources/model';
+import { hideBrowserMenu } from './browser-menu';
 
 type ItemContext = { collection: string; item: Collection['items'][number]; ids: Record<string, string>; suffix: string };
 
@@ -199,6 +200,7 @@ export class Canvas {
     this.frame.title = 'Website canvas';
     // WebKit runs no event listener, not even the editor's, in a frame sandboxed without scripts. The document's CSP blocks every script, and the frame never leaves that document: links carry data-fw-href, forms are refused, and bindEvents cancels any navigation.
     this.frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+    this.frame.addEventListener('load', () => { const page = this.frame.contentDocument; if (page) hideBrowserMenu(page); });
     this.shell.append(this.frame);
     this.outer.append(this.label, this.shell);
     stage.append(this.outer);
