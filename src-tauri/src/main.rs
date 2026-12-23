@@ -24,6 +24,7 @@ use std::time::Instant;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
+mod browser_menu;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
 mod downloads;
@@ -367,6 +368,7 @@ fn open_editor(handle: &tauri::AppHandle) {
         .center()
         .decorations(titlebar::decorated(handle))
         .initialization_script(format!("window.__FORMWEB_TITLEBAR = {:?};", if titlebar::decorated(handle) { "desktop" } else { "own" }))
+        .initialization_script_for_all_frames(browser_menu::FRAMES)
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND);
     let origin = format!("http://127.0.0.1:{}", ENGINE_PORT.load(Ordering::SeqCst));
