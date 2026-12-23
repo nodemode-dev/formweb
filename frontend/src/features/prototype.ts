@@ -1,4 +1,5 @@
 import type { Command, Page, Site } from '../types';
+import { hideBrowserMenu } from '../ui/browser-menu';
 import { element, text } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { labelAttr, t } from '../i18n';
@@ -88,6 +89,7 @@ export class Player {
     bar.append(this.title, restart, close);
     this.frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
     labelAttr(this.frame, 'title', 'Prototype');
+    this.frame.addEventListener('load', () => { const page = this.frame.contentDocument; if (page) hideBrowserMenu(page); });
     this.ready = new Promise(resolve => this.frame.addEventListener('load', () => resolve(), { once: true }));
     this.frame.srcdoc = `<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"><style id="fw-copied"></style><style>*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}#deck{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}#deck>.screen,#layer>.screen{position:absolute;left:0;top:0;overflow:hidden}#layer{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4)}#layer.open{display:flex}#layer>.screen{position:relative}a,button{cursor:pointer}</style></head><body><div id="deck"></div><div id="layer"></div></body></html>`;
     this.stage.append(this.frame);

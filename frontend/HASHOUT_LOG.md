@@ -1,5 +1,15 @@
 # Frontend context map
 
+## Right-click no longer opens the browser's menu · v0.49.1 (2026-12-23)
+
+- refers-to: `src/ui/browser-menu.ts` (new, the family's file, byte-identical in every Form app); `src/main.ts` first call; `src/ui/canvas.ts`, `src/features/prototype.ts`, `src/ui/demo-preview.ts` hook; `public/splash.html`
+
+Why. FormWeb is a web page in a desktop window, so a right-click no code answered opened the browser's menu (Back, Refresh, Save as, Print). One listener on `document`, in the bubble phase, now cancels it; the app's own menus run first and are not affected. The name is browser-menu because "page menu" here is the menu of a site's page (`features/panel`).
+
+Where it stays. The browser's menu is kept only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and color swatches, so those types are left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists.
+
+Frames. A frame is a page of its own, so the parent attaches the listener on every load: the canvas, the Play window, and the demo preview with the pages inside it. It is never written into a site's html, because right-click in an exported or published site belongs to its visitors. The live previews (`features/compiled-frames.ts`) are sandboxed without `allow-same-origin`, so the editor cannot reach into them and they keep the browser's menu; the sandbox was not loosened for this.
+
 ## The family's gear, 26 themes, Home panel, dock tour, Preferences keys and one list for every select · v0.49.0 (2026-12-21)
 
 - refers-to: `src/ui/icons.ts` gear, lock; `src/ui/themes.ts` FAMILY, OWN_LOOKS; `index.html` PROFILES; `src/dock-tour.ts`; `src/dock-adapter.ts` firstRun; `src/ui/home.ts` sidePanel, back row; `src/ui/prefs-move.ts`; `src/ui/select-list.ts`; `src/main.ts` prefsNav keys, expandGears, tourAgain; `../src-tauri/src/window_store.rs`

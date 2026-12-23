@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.49.1 · 2026-12-23
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print), and neither does the canvas, the Play window or a demo's preview. Text fields and the terminal keep Cut, Copy and Paste, and FormWeb's own right-click menus work as before. Exported and published sites are unchanged.
+- Not done: the live responsive preview and Preview as published run the site sealed off from the editor, so a right-click inside them still opens the browser's menu.
+- Not run here: the desktop app, Windows and macOS.
+
 ## 0.49.0 · 2026-12-21
 
 - `formweb run mcp` starts the MCP server, from the source folder and from the installed app (`formweb-engine run mcp`). `mcp` alone and `--mcp` still work, and `run mcp --check` prints the version and the number of tools. The tool list answers with the app closed; a tool call then says that FormWeb is not open.

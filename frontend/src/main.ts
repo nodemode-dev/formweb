@@ -89,9 +89,11 @@ import { isLang, label, labelAttr, labelText, language, languages, onLanguage, s
 import './styles/features.css';
 import './styles/stage-head.css';
 import './styles/lang-stable.css';
+import { hideBrowserMenu } from './ui/browser-menu';
 import { bootScale, zoomIn, zoomOut, zoomReset } from './ui/ui-scale';
 import { interfaceSizeRows } from './ui/interface-size';
 
+hideBrowserMenu();
 bootScale();
 await startLanguage();
 
