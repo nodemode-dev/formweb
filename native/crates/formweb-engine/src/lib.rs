@@ -8,7 +8,7 @@ mod style_sources;
 mod timelines;
 mod wishlist;
 
-pub const COMMANDS: &[&str] = &["node.add", "node.update", "node.remove", "node.move", "page.add", "page.update", "page.remove", "token.set", "component.create", "component.insert", "collection.create", "collection.update", "cms.upsert", "cms.remove", "locale.set", "site.update", "history.undo", "history.redo", "page.duplicate", "node.duplicate", "breakpoint.set", "breakpoint.remove", "extension.set", "extension.remove", "token.define", "textpreset.set", "textpreset.apply", "component.detach", "component.configure", "component.props", "component.reset", "component.variant", "component.slot", "library.import", "library.update", "library.detach", "cms.query", "cms.binding", "cms.localize", "cms.replace", "site.replace", "page.bulk", "table.insert", "table.row.add", "table.row.remove", "table.col.add", "table.col.remove", "cms.reorder", "cms.move", "cms.folder", "cms.list", "slider.create", "layout.convert", "text.script", "form.steps", "motion.set", "motion.remove", "design.set", "motion.track", "variables.set", "variables.remove", "code.instance.set", "code.instance.remove", "code.section.set", "code.section.remove", "code.sections.allow", "node.paste", "page.move", "stylesource.create", "stylesource.rename", "stylesource.duplicate", "stylesource.delete", "stylesource.lock", "stylesource.apply", "stylesource.remove", "stylesource.reorder", "stylesource.detach", "stylesource.convert", "stylesource.update", "stylesource.local", "stylesource.clear", "timeline.create", "timeline.update", "timeline.delete", "timeline.track.add", "timeline.track.remove", "timeline.key.set", "timeline.key.remove", "timeline.keys.move", "timeline.label.set", "timeline.label.remove"];
+pub const COMMANDS: &[&str] = &["node.add", "node.update", "node.remove", "node.move", "page.add", "page.update", "page.remove", "token.set", "component.create", "component.insert", "collection.create", "collection.update", "cms.upsert", "cms.remove", "locale.set", "site.update", "history.undo", "history.redo", "page.duplicate", "node.duplicate", "breakpoint.set", "breakpoint.remove", "extension.set", "extension.remove", "token.define", "textpreset.set", "textpreset.apply", "component.detach", "component.configure", "component.props", "component.reset", "component.variant", "component.slot", "component.remove", "library.import", "library.update", "library.detach", "cms.query", "cms.binding", "cms.localize", "cms.replace", "site.replace", "page.bulk", "table.insert", "table.row.add", "table.row.remove", "table.col.add", "table.col.remove", "cms.reorder", "cms.move", "cms.folder", "cms.list", "slider.create", "layout.convert", "text.script", "form.steps", "motion.set", "motion.remove", "design.set", "motion.track", "variables.set", "variables.remove", "code.instance.set", "code.instance.remove", "code.section.set", "code.section.remove", "code.sections.allow", "node.paste", "page.move", "stylesource.create", "stylesource.rename", "stylesource.duplicate", "stylesource.delete", "stylesource.lock", "stylesource.apply", "stylesource.remove", "stylesource.reorder", "stylesource.detach", "stylesource.convert", "stylesource.update", "stylesource.local", "stylesource.clear", "timeline.create", "timeline.update", "timeline.delete", "timeline.track.add", "timeline.track.remove", "timeline.key.set", "timeline.key.remove", "timeline.keys.move", "timeline.label.set", "timeline.label.remove"];
 
 const HISTORY_BYTES: usize = 31 * 1024 * 1024;
 
@@ -280,7 +280,7 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
             let ids = descendants(site, id)?;
             let parent = parent_of(site, id).ok_or("node has no parent")?;
             guard_structure(site, &[&parent])?;
-            if site.components.values().any(|c| ids.contains(&c.root)) { return Err("component source cannot be removed".into()); }
+            if let Some(c) = site.components.values().find(|c| ids.contains(&c.root)) { return Err(format!("This element holds the original of the component {}. Delete that component first (Insert panel, or component.remove), then the element.", c.name)); }
             site.nodes.get_mut(&parent).unwrap().children.retain(|c| c != id);
             for id in ids { site.nodes.remove(&id); }
         }
@@ -351,7 +351,7 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
             if site.pages.len() < 2 { return Err("the final page cannot be removed".into()); }
             let page = site.pages.iter().find(|p| p.id == id).ok_or("unknown page")?;
             let ids = descendants(site, &page.root)?;
-            if site.components.values().any(|c| ids.contains(&c.root)) { return Err("page contains a component source".into()); }
+            if let Some(c) = site.components.values().find(|c| ids.contains(&c.root)) { return Err(format!("This page holds the original of the component {}. Delete that component first (Insert panel, or component.remove), then the page.", c.name)); }
             site.pages.retain(|p| p.id != id);
             for id in ids { site.nodes.remove(&id); }
         }

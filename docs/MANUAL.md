@@ -150,7 +150,7 @@ While it is open the editor underneath cannot be clicked or reached with Tab, it
 
 ## Components and tokens
 
-Capture a subtree as a source component, then insert a linked instance through the Components list. Studio > Components & libraries defines typed properties, variants and slots using source element IDs. Instance operations address the instance root: set properties, apply a variant, fill slots with existing elements, reset inherited fields or detach while keeping its materialized content.
+Capture a subtree as a source component, then insert a linked instance through the Components list. Studio > Components & libraries defines typed properties, variants and slots using source element IDs. Instance operations address the instance root: set properties, apply a variant, fill slots with existing elements, reset inherited fields or detach while keeping its materialized content. The bin beside a component in the Components list (`component.remove`) deletes a component that has no linked instances left; its original stays on the page as an ordinary element, which can then be deleted, and so can its page.
 
 Save an immutable component library with a stable ID and semantic version. Initial import needs a parent element. For an existing pin, review the target version, inspect added/removed/changed sources, then explicitly acknowledge its returned digest when updating. Detach retains local copies. Studio > Layout & design defines typed CSS tokens and reusable text presets; apply a preset to an element and inspect its resulting styles.
 

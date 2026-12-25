@@ -30,6 +30,7 @@ The whole serialized site is limited to 48 MiB (8 MiB before 0.42.0) and 60,000 
 | `component.reset` | `{id,fields?:[fieldGroup]}` | Clears local overrides. Without fields, resets instance data and releases supplied slot content to the instance parent's children. A subset preserves unrelated prop/variant/slot data and suppresses that category's managed patches. |
 | `component.slot` | `{id,slot,nodes:[nodeID]}` | Moves independent nodes into a typed slot. Replacement releases previous supplied content to the instance parent. Cycles and duplicate ownership are rejected. |
 | `component.detach` | `{id}` | Keeps the materialized subtree and clears its linked metadata. |
+| `component.remove` | `{component}` | Deletes a component and its definition; the source elements stay as ordinary elements, so they and their page can be removed afterwards. Refused while an instance is linked or a library pin imported it. |
 | `collection.update` | `{id,patch:{name?,fields?}}` | Changes an existing schema with final whole-document validation. Fields still in use cannot become invalid silently. |
 | `cms.replace` | `{collection,items:[Item]}` | Replaces up to 10,000 items atomically, validating relations and all consumers against the final item set. |
 | `cms.query` | `{node,query}` | Stores a validated list query consumed by the CMS compiler. `node` is the repeating element: export renders that node itself once per matching published item, so it goes on the card or row, not on the container that holds the cards. |

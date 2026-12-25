@@ -1,5 +1,11 @@
 # Native context
 
+## A component can be deleted · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/advanced.rs` remove_component; `formweb-engine/src/lib.rs` COMMANDS, node.remove, page.remove; `../backend/app/mcp_domains.py` edit_components; `../frontend/src/main.ts` componentList; `../frontend/src/features/authoring.ts` component-remove
+
+`node.remove` and `page.remove` refuse the source of a component, and nothing could remove the component, so neither could ever be deleted. `component.remove {component}` drops the entry and its definition and leaves the source as ordinary elements. It refuses while an instance is linked, and while a library pin lists the component as imported, because validation needs both. The two older refusals stay; they now name the component and say what to do. The project format is unchanged.
+
 ## Links follow a page to its new address, and the audit reports the ones that lead nowhere · v0.50.0 (2026-12-25)
 
 - refers-to: `formweb-engine/src/addresses.rs` (new) follow, audit, Known; `formweb-engine/src/lib.rs` page.update, audit; `../backend/app/mcp_domains.py` page.update; `../frontend/src/features/wishlist/quality.ts`

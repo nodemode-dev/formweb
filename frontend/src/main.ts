@@ -1812,14 +1812,16 @@ function update(next: EditorState): void {
     paintLayerRow(row, item.node.id);
   });
   keyed(componentList, Object.values(site.components), item => item.id, () => {
-    const row = button('', undefined, undefined, 'list-row');
-    row.append(icon('component'), element('span', 'row-label'), icon('plus'));
-    row.addEventListener('click', () => void run(async () => {
-      await command('component.insert', { component: row.dataset.key, parent: insertionParent() });
-      status('Component instance inserted.');
+    const row = element('div', 'fw-component-row');
+    const insert = button('', undefined, () => insertComponent(row.dataset.key!), 'list-row');
+    insert.append(icon('component'), element('span', 'row-label'), icon('plus'));
+    row.append(insert, iconButton('Delete component', 'trash', async () => {
+      await command('component.remove', { component: row.dataset.key });
+      (componentList.querySelector<HTMLElement>('.list-row') ?? componentName).focus({ preventScroll: true });
+      status('Component deleted. Its original stays on the page as an ordinary element.');
     }));
     return row;
-  }, (row, item) => text(row.children[1] as HTMLElement, item.name));
+  }, (row, item) => text(row.querySelector<HTMLElement>('.row-label')!, item.name));
   text(inspectorName, selectionTitle() ?? node.name);
   text(inspectorTag, selectionNote(node.name) ?? `<${node.tag}> · ${node.id}`);
   const inspectorValues: Record<string, string> = {
