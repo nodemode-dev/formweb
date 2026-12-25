@@ -894,13 +894,16 @@ passwordRow.append(passwordSet, passwordClear);
 passwordSection.append(field('Visitors must enter', passwordInput, true), passwordRow, passwordState, element('p', 'micro', 'Enforced when FormWeb serves your published site (Publish, then the /sites or /published link), for this page and pages under its path. A static export cannot protect pages, so export is refused while a password is set. Agents: set_page_password.'));
 let passwordGates: string[] = [];
 let passwordGatesFor = '';
+let passwordGatesAsked = '';
 const gateRoute = (page: { slug: string }): string => '/' + page.slug.replace(/^\/+|\/+$/g, '');
 const passwordGatesKey = (site: Site): string => [site.id, ...site.pages.map(page => page.id + gateRoute(page))].join(' ');
 async function loadPasswordGates(key: string): Promise<void> {
-  passwordGatesFor = key;
-  const result = await request<{ gates: { route: string }[] }>('/api/page-passwords');
-  if (passwordGatesFor !== key) return;
-  passwordGates = result.gates.map(gate => gate.route);
+  passwordGatesFor = passwordGatesAsked = key;
+  try {
+    const result = await request<{ gates: { route: string }[] }>('/api/page-passwords');
+    if (passwordGatesFor !== key) return;
+    passwordGates = result.gates.map(gate => gate.route);
+  } finally { if (passwordGatesAsked === key) passwordGatesAsked = ''; }
   updatePasswordState();
 }
 function gateFor(slug: string): string | undefined {
@@ -1907,7 +1910,7 @@ function update(next: EditorState): void {
   faviconClear.disabled = !favicon && !site.settings.faviconDark;
   const gatesKey = passwordGatesKey(site);
   if (passwordGatesFor !== gatesKey) void loadPasswordGates(gatesKey).catch(updatePasswordState);
-  else updatePasswordState();
+  else if (!passwordGatesAsked) updatePasswordState();
   canvas.mark(selectedIds());
   canvas.render(site, page, selectedId, isBoardPage(site, page.id) ? canvasSize(site, page).w : widths[breakpoint], locale, breakpoint);
   boards.refresh();
