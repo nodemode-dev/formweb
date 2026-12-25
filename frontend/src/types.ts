@@ -48,7 +48,7 @@ export interface Site {
   settings: Record<string, string>;
   extensions?: Record<string, unknown>;
 }
-export interface EditorState { site: Site; revision: number; canUndo: boolean; canRedo: boolean }
+export interface EditorState { site: Site; revision: number; canUndo: boolean; canRedo: boolean; warnings?: string[] }
 export interface Command { command: string; params: Record<string, unknown> }
 export interface AuditIssue { severity: string; code: string; page?: string; node?: string; message: string }
 export type ThemeMode = 'dark' | 'light';

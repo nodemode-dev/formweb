@@ -1,5 +1,19 @@
 # Native context
 
+## What a change may write: finished CSS values and nesting a browser keeps · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-model/src/written.rs` (new) unclosed, close, unfinished, misplaced; `formweb-engine/src/lib.rs` finished, closed_line, check_written, opened, batch, load, restore, audit; `../frontend/src/main.ts` openVia; `../frontend/src/features/convert/measure.ts` backdrop
+
+Why. The canvas sets styles one by one on elements it builds itself, and the published page is text a browser parses. Two things came out differently. A value with a bracket or quote left open is closed by the browser where the value ends on the canvas, but in the stylesheet it takes the declarations after it along, in `:root` every token after it. And a block in a paragraph, a link in a link or a cell outside a row stays put on the canvas but is moved or dropped when the page is parsed.
+
+Where the rules are. Not in `validate`, which every load, undo step and branch goes through: a stricter `validate` would lock people out of their own projects. `batch` compares the site before and after and refuses only what the change itself wrote, so a site that already holds such a thing stays editable. Elements that arrive together with the element around them (a paste, a copy, an import, a batch that builds both) only add a line to `warnings`, so an import is never lost over one nested link. `site.replace`, `node.paste` and the library commands close open values instead of refusing them, because what they bring was written earlier.
+
+Loading. `finished` closes open values in the site and in every undo and redo step, which is what the canvas already showed, and says where. If the closed document would not validate (a value at its length limit) the original is kept. A closing bracket too many is left alone: it spoils only its own declaration, on the canvas and in the export alike.
+
+The nesting table follows the HTML parser, not the content model: only what a parser takes out counts, so a `div` in an `a` is fine and a `div` in a `span` in a `p` is not. It was compared with Chrome's parser on random trees. Other elements in a `select` or an `option` are left alone, because current browsers keep them.
+
+`css::tokens` could not be used for the brackets as it stands: it counts brackets inside quotes, so `content: "("` would have been refused.
+
 ## Removing an element takes what other entries say about it along · v0.50.0 (2026-12-25)
 
 - refers-to: `formweb-engine/src/references.rs` (new) prune, component_parts; `formweb-engine/src/advanced.rs` synchronize; `formweb-engine/src/lib.rs` guard_structure

@@ -11,6 +11,7 @@ pub mod timelines;
 pub mod variables;
 pub mod vector;
 pub mod wishlist;
+pub mod written;
 
 pub type Strings = BTreeMap<String, String>;
 

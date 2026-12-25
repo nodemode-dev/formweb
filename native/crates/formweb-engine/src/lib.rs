@@ -1,4 +1,4 @@
-use formweb_model::{blank_node, component_attr_maps, identifier, instance_roots, linked_attrs, starter, validate, Collection, Component, Item, Node, Page, Seo, Site, Strings};
+use formweb_model::{blank_node, component_attr_maps, identifier, instance_roots, linked_attrs, starter, validate, written, Collection, Component, Item, Node, Page, Seo, Site, Strings};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -46,10 +46,11 @@ impl Engine {
         let redo:Vec<Site>=serde_json::from_value(checkpoint.get("redo").ok_or("checkpoint redo missing")?.clone()).map_err(|e|e.to_string())?;
         let revision=checkpoint.get("revision").and_then(Value::as_u64).ok_or("checkpoint revision missing")?;
         if undo.len()>100||redo.len()>100||revision==u64::MAX||restore_revision==Some(u64::MAX) {return Err("checkpoint history or revision exceeds limit".into());}
+        let (site,closed)=finished(site);let undo:Vec<Site>=undo.into_iter().map(|step|finished(step).0).collect();let redo:Vec<Site>=redo.into_iter().map(|step|finished(step).0).collect();
         validate(&site)?;for document in undo.iter().chain(&redo){validate(document)?;if document.id!=site.id{return Err("checkpoint history belongs to another site".into());}}
         self.site=site;self.undo=undo.into_iter().map(sized).collect();self.redo=redo.into_iter().map(sized).collect();self.revision=restore_revision.unwrap_or_else(||(self.revision+1).max(revision));
         self.trim_history();
-        Ok(self.state())
+        Ok(self.opened(closed))
     }
 
     fn trim_history(&mut self) {
@@ -68,6 +69,12 @@ impl Engine {
         json!({"site": self.site, "revision": self.revision, "canUndo": !self.undo.is_empty(), "canRedo": !self.redo.is_empty()})
     }
 
+    fn opened(&self, closed: Vec<String>) -> Value {
+        let mut state = self.state();
+        if let Some(line) = closed_line(&closed) { state["warnings"] = json!([line]); }
+        state
+    }
+
     pub fn reset(&mut self, name: &str, blank: bool) -> Result<Value, String> {
         let mut candidate = fresh_site(name)?;
         if blank { let id = candidate.id.clone(); candidate = formweb_model::blank(name); candidate.id = id; }
@@ -82,6 +89,7 @@ impl Engine {
 
     pub fn load(&mut self, value: Value, restore_revision: Option<u64>) -> Result<Value, String> {
         let candidate: Site = serde_json::from_value(value).map_err(|e| format!("invalid document: {e}"))?;
+        let (candidate, closed) = finished(candidate);
         validate(&candidate)?;
         if restore_revision == Some(u64::MAX) { return Err("restoreRevision exceeds supported revision range".into()); }
         let revision=match restore_revision{Some(revision)=>revision,None=>self.revision.checked_add(1).ok_or("revision exhausted")?};
@@ -89,7 +97,7 @@ impl Engine {
         self.revision = revision;
         self.undo.clear();
         self.redo.clear();
-        Ok(self.state())
+        Ok(self.opened(closed))
     }
 
     fn check_revision(&self, expected: Option<u64>) -> Result<(), String> {
@@ -140,8 +148,13 @@ impl Engine {
         })();
         formweb_model::advanced::defer_extension_checks(false);
         applied?;
+        let brings = |names: &[&str]| commands.iter().any(|entry| entry.get("command").and_then(Value::as_str).map(|c| names.contains(&c)).unwrap_or(false));
+        if brings(&["site.replace", "node.paste", "library.import", "library.update"]) {
+            if let Some(line) = closed_line(&written::close(&mut candidate)) { advanced::warn(line); }
+        }
         formweb_model::advanced::validate_extensions_now(&candidate)?;
         validate(&candidate)?;
+        check_written(&mut self.site, &mut candidate, brings(&["site.replace"]))?;
         if candidate != self.site {
             self.undo.push(sized(std::mem::replace(&mut self.site, candidate)));
             if self.undo.len() > 100 { self.undo.remove(0); }
@@ -154,6 +167,41 @@ impl Engine {
         if !warnings.is_empty() { state["warnings"] = json!(warnings); }
         Ok(state)
     }
+}
+
+/// A document as this version keeps it: values an earlier version stored unfinished are closed, unless that would make it
+/// invalid. The second part says where.
+fn finished(mut site: Site) -> (Site, Vec<String>) {
+    if written::unfinished(&mut site).is_empty() { return (site, vec![]); }
+    let mut whole = site.clone();
+    let closed = written::close(&mut whole);
+    if validate(&whole).is_ok() { (whole, closed) } else { (site, vec![]) }
+}
+
+fn closed_line(closed: &[String]) -> Option<String> {
+    let places: Vec<&String> = closed.iter().filter(|place| !place.starts_with("design.tokens.")).collect();
+    let more = if places.len() > 1 { format!(" and {} more", places.len() - 1) } else { String::new() };
+    places.first().map(|place| format!("A bracket or quote was left open in the value for {place}{more}. It was closed, as the canvas already showed it."))
+}
+
+/// Refuses what this change wrote and a published page would not keep: an unfinished CSS value, or an element put into
+/// one that cannot hold it. What the site already held stays, and elements that arrive together only raise a warning,
+/// so an import is never lost over one of them.
+fn check_written(before: &mut Site, after: &mut Site, whole: bool) -> Result<(), String> {
+    let open = written::unfinished(after);
+    if !open.is_empty() {
+        let known = written::unfinished(before);
+        if let Some((place, value)) = open.difference(&known).next() {
+            return Err(format!("The value for {place} is not finished: {} still needs {} at the end", value.chars().take(120).collect::<String>(), written::unclosed(value)));
+        }
+    }
+    let misplaced = written::misplaced(after);
+    if misplaced.is_empty() { return Ok(()); }
+    let known: BTreeSet<_> = written::misplaced(before).into_iter().collect();
+    let fresh: Vec<_> = misplaced.into_iter().filter(|pair| !known.contains(pair)).collect();
+    if let Some((child, holder)) = fresh.iter().find(|(_, holder)| !whole && before.nodes.contains_key(holder)) { return Err(written::misplaced_message(after, child, holder)); }
+    if let Some((child, holder)) = fresh.first() { advanced::warn(written::misplaced_message(after, child, holder)); }
+    Ok(())
 }
 
 fn fresh_site(name: &str) -> Result<Site, String> {
@@ -511,6 +559,7 @@ pub fn audit(site: &Site) -> Value {
         }
         if node.interactions.iter().any(|i| i.trigger == "hover") { issues.push(json!({"severity":"info","code":"interaction.hover","node":node.id,"message":"Verify hover interactions also have an accessible keyboard/touch path"})); }
     }
+    for (child, holder) in written::misplaced(site) { issues.push(json!({"severity":"warning","code":"html.nesting","node":child,"message":written::misplaced_message(site, &child, &holder)})); }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" { issues.push(json!({"severity":"warning","code":"seo.base-url","message":"Set the real public base URL before deployment"})); }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" && site.pages.iter().any(|p| p.slug.trim_matches('/') == "404") { issues.push(json!({"severity":"warning","code":"seo.base-url-404","message":"The 404 page links its styles and pages from / because the base URL is still example.com. Set the base URL to the site's public address before you deploy it under a path."})); }
     addresses::audit(site, &mut issues);

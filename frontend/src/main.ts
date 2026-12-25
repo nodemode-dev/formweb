@@ -2270,7 +2270,7 @@ async function updateProjects(): Promise<void> {
       const id = row.dataset.key!;
       closeDialog();
       if (!(await mayReplace())) return;
-      await replace(`/api/projects/${encodeURIComponent(id)}/open`, {});
+      await openVia(`/api/projects/${encodeURIComponent(id)}/open`, {});
       status('Project opened.');
     });
     row.append(label, open);
@@ -2443,14 +2443,18 @@ mediaInput.addEventListener('change', () => void run(async () => {
   bitmap.close();
   mediaInput.value = '';
 }));
+async function openVia(path: string, body: unknown): Promise<void> {
+  const { warnings } = await replace(path, body);
+  if (warnings?.length) notice.show(warnings[0]);
+}
 async function loadProjectFile(file: Blob): Promise<void> {
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   if (head[0] === 0x50 && head[1] === 0x4b) {
-    await replace('/api/load', new Blob([file], { type: 'application/zip' }));
+    await openVia('/api/load', new Blob([file], { type: 'application/zip' }));
   } else {
     let data: { site?: unknown };
     try { data = JSON.parse(await file.text()); } catch { throw new Error('That file is not a .fweb project, a .fpub package or project JSON.'); }
-    await replace('/api/load', data.site ? data : { site: data });
+    await openVia('/api/load', data.site ? data : { site: data });
   }
 }
 importer.addEventListener('change', () => void run(async () => {
@@ -2773,7 +2777,7 @@ const home = new HomeScreen(app, {
     list: async tab => (await request<{ projects: { id: string; name: string; updatedAt: string }[] }>('/api/projects')).projects.map(project => ({ key: project.id, name: project.name, kind: 'FWEB', size: 0, when: Date.parse(project.updatedAt) || 0 })).sort((a, b) => b.when - a.when).slice(0, tab === 'recent' ? RECENT_MAX : undefined),
     open: item => void run(async () => {
       if (!(await mayReplace())) return;
-      await replace(`/api/projects/${encodeURIComponent(item.key)}/open`, {});
+      await openVia(`/api/projects/${encodeURIComponent(item.key)}/open`, {});
       home.dismiss();
       status('Project opened.');
     })

@@ -179,7 +179,7 @@ thread_local!{static WARNINGS:std::cell::RefCell<Vec<String>>=std::cell::RefCell
 // Warnings a command raised (a kept code component definition): the engine clears them before a batch and returns them with its state.
 pub fn clear_warnings(){WARNINGS.with(|w|w.borrow_mut().clear());}
 pub fn take_warnings()->Vec<String>{WARNINGS.with(|w|std::mem::take(&mut *w.borrow_mut()))}
-fn warn(message:String){WARNINGS.with(|w|w.borrow_mut().push(message));}
+pub fn warn(message:String){WARNINGS.with(|w|w.borrow_mut().push(message));}
 fn linked_at(site:&Site,start:&str)->bool{let mut at=Some(start.to_string());while let Some(n)=at{let Some(node)=site.nodes.get(&n)else{return false};if node.component_id.is_some()||node.component_source_id.is_some(){return true;}at=parent_of(site,&n);}false}
 fn asset_ids(text:&str,out:&mut BTreeSet<String>){let mut rest=text;while let Some(at)=rest.find("/api/assets/"){rest=&rest[at+12..];let end=rest.find(|c:char|!(c.is_ascii_alphanumeric()||c=='.'||c=='_'||c=='-')).unwrap_or(rest.len());let id=rest[..end].trim_end_matches('.');if !id.is_empty(){out.insert(id.to_string());}}}
 const VALUE_KINDS:&[&str]=&["values","tables","formulas"];

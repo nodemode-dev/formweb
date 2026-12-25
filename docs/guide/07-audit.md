@@ -69,6 +69,7 @@ These are the checks the audit runs in this version, with the sentence you will 
 
 **Export**
 
+- An element inside another that cannot hold it on a web page, such as a box inside a paragraph or a link inside a link ("... cannot stay inside ..."). The canvas shows it in place, but a browser takes it out on the published page. A new one is refused when you make it; a site saved by an older FormWeb, a paste or an import can still have one. Move it beside that element, or change the paragraph to a container.
 - Pictures loaded from another website, which are not copied into your zip.
 - A form that sends its answers to this computer, which will not work once the site is on another host (see [Export and publishing](08-export-and-publish.md)).
 

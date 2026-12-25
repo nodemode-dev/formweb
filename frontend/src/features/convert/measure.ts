@@ -498,9 +498,10 @@ export async function measure(source: Source, options: Options, only?: number): 
       if (!styles.position && measured.position === 'static') styles.position = 'relative';
       styles.isolation = 'isolate';
       const behind = { position: 'absolute', inset: '0', 'z-index': '-1' };
+      const tag = PHRASING.has(nodes.find(node => node.id === id)?.tag || '') ? 'span' : 'div';
       for (const layer of found.layers) nodes.push(layer.kind === 'picture'
         ? { id: fresh(), parent: id, tag: 'img', name: 'Background picture', text: '', attrs: { src: layer.src, alt: '' }, styles: { ...behind, width: '100%', height: '100%', 'max-width': 'none', 'object-fit': layer.fit, 'object-position': layer.position } }
-        : { id: fresh(), parent: id, tag: 'div', name: 'Background', text: '', attrs: {}, styles: { ...behind, 'background-image': layer.image } });
+        : { id: fresh(), parent: id, tag, name: 'Background', text: '', attrs: {}, styles: { ...behind, 'background-image': layer.image } });
     };
 
     const rootMeasured = read(view, original.doc.body, READ);
