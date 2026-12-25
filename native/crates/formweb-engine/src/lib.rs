@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod addresses;
 mod advanced;
+mod references;
 mod style_sources;
 mod timelines;
 mod wishlist;
@@ -132,9 +133,9 @@ impl Engine {
                 let params = entry.get("params").ok_or("command params are required")?;
                 advanced::before_command(&mut candidate, command, params)?;
                 apply(&mut candidate, command, params)?;
-                if stepwise { advanced::synchronize(&mut candidate)?; }
+                if stepwise { advanced::synchronize(&mut candidate, &self.site.nodes)?; }
             }
-            if !stepwise { advanced::synchronize(&mut candidate)?; }
+            if !stepwise { advanced::synchronize(&mut candidate, &self.site.nodes)?; }
             Ok(())
         })();
         formweb_model::advanced::defer_extension_checks(false);
@@ -210,7 +211,10 @@ fn address_free(site: &Site, slug: &str, except: Option<&str>) -> Result<(), Str
 
 fn guard_structure(site: &Site, affected: &[&str]) -> Result<(), String> {
     for id in affected {
-        if site.nodes.get(*id).and_then(|n| n.component_source_id.as_ref()).is_some() { return Err("detach is not available; linked instance structure cannot be edited".into()); }
+        if site.nodes.get(*id).and_then(|n| n.component_source_id.as_ref()).is_some() {
+            let name = instance_roots(site).get(*id).and_then(|root| site.nodes[root].component_id.as_ref()).and_then(|component| site.components.get(component)).map(|component| component.name.clone()).unwrap_or_default();
+            return Err(format!("This is inside a copy of the component \"{name}\", whose structure follows the component. Change the component itself or what its slots hold, or detach this copy first."));
+        }
     }
     Ok(())
 }

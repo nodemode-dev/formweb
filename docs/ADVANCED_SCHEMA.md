@@ -80,6 +80,8 @@ Page addresses (0.31.1): `page.add`, `page.duplicate` (and so every `page.bulk` 
 
 Field groups for overrides and reset are text, styles, attrs, breakpoints and interactions. Source structure add/move/remove propagates to linked instances. Nested linked component definitions require detaching the nested content before defining the outer source. Independent linked instances can exist inside supplied slot subtrees.
 
+What a removal takes along (0.50.0). Removing an element also takes out what other elements' entries say about it: a list's `emptyNode`, a behavior action, overlay or timeline track that points at it, a form constraint of a removed field, and a component's props and variant patches for it (with the instances' values). An element that a component slot fills is not removed or moved out of its component; the refusal names the component and the slot.
+
 ## Native extension groups
 
 ```json

@@ -1,5 +1,15 @@
 # Native context
 
+## Removing an element takes what other entries say about it along · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/references.rs` (new) prune, component_parts; `formweb-engine/src/advanced.rs` synchronize; `formweb-engine/src/lib.rs` guard_structure
+
+`prune` drops the entries a removed element owns. A reference inside another element's entry was only validated, so the removal itself was refused with an internal id: a list's empty state, a behavior's target, overlay or track, the rule of a removed form field, a component property or variant patch. `references::prune` takes those out in the same step, so undo brings them back.
+
+It looks only at elements the change removed (`synchronize` gets the nodes from before). Without that, a `cms.query` or `component.configure` that names an element which never existed would lose the reference unseen instead of being refused.
+
+Slots stay as they were: the element a slot fills holds content of the instances, so its removal is refused. That refusal, the one for moving such an element out of its component, and the one for changing the structure of a copy now name the component. A form field that is renamed, not removed, still keeps its rule and is refused, because dropping the rule would lose work.
+
 ## A component can be deleted · v0.50.0 (2026-12-25)
 
 - refers-to: `formweb-engine/src/advanced.rs` remove_component; `formweb-engine/src/lib.rs` COMMANDS, node.remove, page.remove; `../backend/app/mcp_domains.py` edit_components; `../frontend/src/main.ts` componentList; `../frontend/src/features/authoring.ts` component-remove
