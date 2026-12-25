@@ -3464,4 +3464,5 @@ export default [
   "Dra för att ändra storlek, dubbelklicka för att återställa",
   "Ingen webbplats är öppen ännu",
   "Avsnitt i inställningarna",
+  "Ett annat FormWeb-fönster har den här webbplatsen öppen, så inget kan ändras här. Använd det fönstret. Om det är stängt startar du FormWeb igen och laddar om den här sidan.",
 ] as readonly string[];

@@ -166,9 +166,13 @@ function describe(command: Command, label: string): { description: string; when:
   return {
     description: command.description || meta?.description || (command.menu ? `${command.menu}: ${label}.` : `${label}.`),
     when: command.when || meta?.when || '',
-    mutates: command.mutates ?? flags.includes('m'),
+    mutates: changesSite(command),
     risky: command.risky ?? flags.includes('r')
   };
+}
+
+export function changesSite(command: Command): boolean {
+  return command.mutates ?? (META[command.id]?.flags || '').includes('m');
 }
 
 export function entryOf(command: Command): CatalogueEntry {

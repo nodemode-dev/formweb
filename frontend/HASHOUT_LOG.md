@@ -1,5 +1,11 @@
 # Frontend context map
 
+## A second window says why it cannot edit · v0.50.0 (2026-12-25)
+
+- refers-to: `src/api.ts` HELD, heldElsewhere, refusal, claimWindowKey, connect; `src/main.ts` run, lockWhenHeld, commandRegistry.gate; `src/commands/catalogue.ts` changesSite; `src/ui/canvas.ts` editable; `src/ui/notice.ts` stay
+
+The engine gives its window key to one window, and that rule stays: a key handed out again after a window closed could go to any program on the computer. A second browser tab used to look ready and then fail edit by edit. A claim answered 409, or 404 when the desktop window holds the key, now marks the window as held. It keeps showing the site, live, with pages, layers, zoom and Inspect working; the panes and buttons that change the site are inert and dimmed, commands flagged as changing it are disabled, and one notice that stays gives the reason. Whatever still reaches the engine is refused with the same sentence. A signed-in project member needs no key, so `connect` asks `/api/access` and leaves that window alone. Closing the first tab does not free the key: FormWeb has to be started again, and the sentence says so.
+
 ## Right-click no longer opens the browser's menu · v0.49.1 (2026-12-23)
 
 - refers-to: `src/ui/browser-menu.ts` (new, the family's file, byte-identical in every Form app); `src/main.ts` first call; `src/ui/canvas.ts`, `src/features/prototype.ts`, `src/ui/demo-preview.ts` hook; `public/splash.html`

@@ -3464,4 +3464,5 @@ export default [
   "Zum Ändern der Größe ziehen, zum Zurücksetzen doppelklicken",
   "Noch keine Website geöffnet",
   "Bereiche der Voreinstellungen",
+  "Diese Website ist in einem anderen FormWeb-Fenster geöffnet, deshalb lässt sich hier nichts ändern. Verwenden Sie jenes Fenster. Wenn es geschlossen ist, starten Sie FormWeb neu und laden Sie diese Seite neu.",
 ] as readonly string[];

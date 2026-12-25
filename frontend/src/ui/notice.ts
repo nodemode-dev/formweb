@@ -41,13 +41,13 @@ export class Notice {
     host.append(this.element);
   }
 
-  show(message: string, options: { error?: boolean; action?: NoticeAction } = {}): void {
+  show(message: string, options: { error?: boolean; action?: NoticeAction; stay?: boolean } = {}): void {
     text(this.message, message);
     this.element.classList.toggle('is-error', !!options.error);
     this.act = options.action ? options.action.run : null;
     if (options.action) label(this.action, options.action.label);
     if (this.action.hidden === !!options.action) this.action.hidden = !options.action;
-    this.wait = options.error ? ERROR_MS : SHOWN_MS;
+    this.wait = options.stay ? 0 : options.error ? ERROR_MS : SHOWN_MS;
     if (this.element.hidden) this.element.hidden = false;
     this.schedule();
   }
@@ -64,7 +64,7 @@ export class Notice {
 
   private schedule(): void {
     this.stop();
-    if (this.element.hidden || this.element.matches(':hover, :focus-within')) return;
+    if (!this.wait || this.element.hidden || this.element.matches(':hover, :focus-within')) return;
     this.timer = window.setTimeout(() => this.hide(), this.wait);
   }
 }

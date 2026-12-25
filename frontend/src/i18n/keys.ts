@@ -3464,4 +3464,5 @@ export const KEYS: readonly string[] = [
   "Drag to resize, double-click to reset",
   "No site is open yet",
   "Preference sections",
+  "Another FormWeb window has this site open, so nothing can be changed here. Use that window. If it is closed, start FormWeb again and reload this page.",
 ];

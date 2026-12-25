@@ -3464,4 +3464,5 @@ export default [
   "Tažením změníte velikost, dvojitým kliknutím ji obnovíte",
   "Zatím není otevřený žádný web",
   "Oddíly předvoleb",
+  "Tento web je otevřený v jiném okně FormWeb, proto zde nelze nic změnit. Použijte to okno. Pokud je zavřené, spusťte FormWeb znovu a načtěte tuto stránku znovu.",
 ] as readonly string[];

@@ -3464,4 +3464,5 @@ export default [
   "Boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın",
   "Henüz açık bir site yok",
   "Tercih bölümleri",
+  "Bu site başka bir FormWeb penceresinde açık, bu yüzden burada hiçbir şey değiştirilemez. O pencereyi kullanın. Kapalıysa FormWeb'i yeniden başlatın ve bu sayfayı yeniden yükleyin.",
 ] as readonly string[];

@@ -1,4 +1,4 @@
-import { accept, apiBase, command, commands, connect, download, libraryMutate, mutateVia, readReference, reconnect, replace, request, requestBlob, state, subscribe, upload } from './api';
+import { HELD, accept, apiBase, command, commands, connect, download, heldElsewhere, libraryMutate, mutateVia, readReference, reconnect, replace, request, requestBlob, state, subscribe, upload } from './api';
 import type { AuditIssue, Collection, EditorState, Page, Site, SiteNode } from './types';
 import { Canvas } from './ui/canvas';
 import { element, keyed, options, pieces, revealApp, text, value } from './ui/dom';
@@ -14,7 +14,7 @@ import { onAndroid, startAndroid } from './ui/android';
 import { desktopTitlebarRow, linuxDesktop,setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
-import { startCatalogue } from './commands/catalogue';
+import { changesSite, startCatalogue } from './commands/catalogue';
 import { PRESETS, Rail, WorkspaceLayout, collapseButton, dockStrip } from './ui/layout';
 import { HomeScreen, homePref, setHomePref } from './ui/home';
 import { RECENT_MAX } from './ui/home-files';
@@ -253,7 +253,24 @@ function status(parts: string | readonly string[], error = false, action?: { lab
   if (dialogStatusAction.hidden === !!action) dialogStatusAction.hidden = !action;
 }
 async function run(action: () => unknown): Promise<void> {
-  try { await action(); } catch (error) { status(error instanceof Error ? error.message : String(error), true); }
+  try { await action(); } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    status(message, true);
+    if (message === HELD) notice.show(t(HELD), { error: true, stay: true });
+  }
+}
+function lockWhenHeld(): void {
+  const held = heldElsewhere();
+  if (!held && !app.classList.contains('fw-held')) return;
+  app.classList.toggle('fw-held', held);
+  for (const node of [designPane, motionPane, contentPane, pagePane, insertPane, agentsPane, libraryPanel.element, assetsPanel.element, pagesHead.lastElementChild, layersAdd]) (node as HTMLElement).inert = held;
+  for (const node of app.querySelectorAll<HTMLElement>('[data-cmd], [data-run], [data-demo], [data-template]')) {
+    const item = commandRegistry.get(node.dataset.cmd || node.dataset.run || '');
+    if (item ? changesSite(item) : !node.dataset.cmd && !node.dataset.run) node.inert = held;
+  }
+  if (!held) return;
+  status(HELD, true);
+  notice.show(t(HELD), { error: true, stay: true });
 }
 function nodePatch(patch: Record<string, unknown>): Promise<EditorState> { return command('node.update', { id: currentNode().id, patch }); }
 function pagePatch(patch: Record<string, unknown>): Promise<EditorState> { return command('page.update', { id: currentPage().id, patch }); }
@@ -540,6 +557,7 @@ const canvas = new Canvas(stage, (id, event) => canvasClick(event, id), (id, nex
   await command('node.update', { id, patch: { text: next } });
   status('Text updated.');
 }));
+canvas.editable = () => !heldElsewhere();
 
 const inspector = element('aside', 'inspector');
 inspector.setAttribute('aria-label', 'Element inspector');
@@ -1324,7 +1342,7 @@ boardPreset.addEventListener('change', syncBoardForm);
 boardKind.addEventListener('change', syncBoardForm);
 for (const size of [boardWidth, boardHeight]) size.addEventListener('input', () => { boardPreset.value = 'custom'; });
 const boards = installBoards({
-  frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, page: currentPage, editing: () => !preview,
+  frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, page: currentPage, editing: () => !preview && !heldElsewhere(),
   select: id => selectNode(id), commands: batch => commands(batch), status: (message, error) => status(message, error),
   newPage: () => run(async () => {
     const made = newBoardPageCommands(state().site, uuid);
@@ -2238,6 +2256,7 @@ async function performDialogAction(): Promise<void> {
     agentsEnabled = system.agentsEnabled;
     updateAgents();
     status('Reconnected to the site engine with the new access token.');
+    lockWhenHeld();
   }
 }
 async function updateProjects(): Promise<void> {
@@ -2696,7 +2715,7 @@ registerCommands(boards.commands);
 const player = new Player(canvas.frame);
 overlay.append(player.element);
 registerCommands([{ id: 'prototype.play', label: 'Play prototype', menu: 'View', keys: ['Mod+Alt+Enter'], run: () => void run(() => player.open(state().site, currentPage())), enabled: () => ready() && isBoardPage(state().site, currentPage().id), description: 'Play the open design board page as a prototype: it opens on the starting board, and clicks, hovers and delays run the flows set in the Prototype section of the Motion tab. Escape closes it.' }]);
-registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview, root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
+registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview && !heldElsewhere(), root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
 registerCommands(installHoverOutline({ frame: canvas.frame, loaded: () => canvas.loaded(), list: layersList, ready, editing: () => !preview && !fullPreview.isOpen, busy: () => insertFlyout.isOpen() || !scrim.hidden || tryKit.busy(), root: () => currentPage().root, selectionIds: selectedIds, status: message => status(message) }));
 const vector = installVector({ canvas, getSelected: () => selectedId, select: selectNode, pageRoot: () => currentPage().root, notify: message => status(message, true), panelHost: document.body });
 registerCommands(vector.commands);
@@ -2717,7 +2736,7 @@ const demoHooks: DemoHooks = { mayReplace: () => { demoPreview.close(); return m
 const demoPreview = new DemoPreview(id => void openDemo(demoHooks, id));
 registerCommands(demoCommands(demoHooks, ready, { show: id => demoPreview.show(id), close: () => demoPreview.close(), isOpen: () => demoPreview.isOpen }));
 commandRegistry.intercept = id => tryKit.intercept(id);
-commandRegistry.gate = item => (!demoPreview.isOpen || item.id.startsWith('demo.')) && (!fullPreview.isOpen || item.id === 'view.preview-full');
+commandRegistry.gate = item => (!demoPreview.isOpen || item.id.startsWith('demo.')) && (!fullPreview.isOpen || item.id === 'view.preview-full') && !(heldElsewhere() && changesSite(item));
 menubar.build();
 menubar.blocked = () => !scrim.hidden || featureStudio.opened || demoPreview.isOpen || fullPreview.isOpen;
 if (wantsNativeMenus()) {
@@ -2794,6 +2813,7 @@ void run(async () => {
   await connect(connected => {
     statusDot.classList.toggle('offline', !connected);
     text(connectionLabel, connected ? 'Rust engine connected' : 'Live connection interrupted');
+    if (connected) lockWhenHeld();
   });
   const system = await request<{ version: string; engine: string; agentsEnabled: boolean }>('/api/system');
   text(aboutVersion, t('Version {0}', [system.version]));
@@ -2803,6 +2823,7 @@ void run(async () => {
   dock.mount(workspace);
   dockHost.syncButtons();
   status('Ready. Select an element, or open Insert to add content.');
+  lockWhenHeld();
   const openFile = (file: Blob): Promise<void> => run(async () => {
     if (!(await mayReplace())) return;
     await loadProjectFile(file);

@@ -3464,4 +3464,5 @@ export default [
   "Sleep om de grootte te wijzigen, dubbelklik om te herstellen",
   "Er is nog geen site geopend",
   "Onderdelen van de voorkeuren",
+  "Deze site is geopend in een ander FormWeb-venster, dus hier kan niets worden gewijzigd. Gebruik dat venster. Is het gesloten, start FormWeb dan opnieuw en laad deze pagina opnieuw.",
 ] as readonly string[];

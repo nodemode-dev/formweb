@@ -3464,4 +3464,5 @@ export default [
   "Arrastra para cambiar el tamaño, haz doble clic para restablecerlo",
   "Todavía no hay ningún sitio abierto",
   "Secciones de preferencias",
+  "Otra ventana de FormWeb tiene este sitio abierto, así que aquí no se puede cambiar nada. Usa esa ventana. Si está cerrada, vuelve a iniciar FormWeb y recarga esta página.",
 ] as readonly string[];

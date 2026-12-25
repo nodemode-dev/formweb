@@ -29,6 +29,11 @@ function bearer(): Record<string, string> {
 function authHeaders(): Record<string, string> {
   return windowKey ? { ...bearer(), 'X-FormWeb-Window-Key': windowKey } : bearer();
 }
+const REFUSED = 'Only the FormWeb window can do this.';
+export const HELD = 'Another FormWeb window has this site open, so nothing can be changed here. Use that window. If it is closed, start FormWeb again and reload this page.';
+let held = false;
+export function heldElsewhere(): boolean { return held; }
+function refusal(detail: string): string { return held && detail === REFUSED ? HELD : detail; }
 let keyClaim: Promise<void> | undefined;
 let keyClaimed = false;
 function loadWindowKey(): Promise<void> {
@@ -52,6 +57,7 @@ async function claimWindowKey(): Promise<void> {
   windowKey = '';
   try {
     const response = await fetch(apiBase + '/api/window/key', { method: 'POST', headers: bearer(), credentials: 'same-origin' });
+    held = response.status === 409 || response.status === 404;
     const body = response.ok ? await response.json() as { key?: unknown } : {};
     if (typeof body.key === 'string' && body.key) {
       windowKey = body.key;
@@ -93,6 +99,7 @@ async function send<T>(path: string, body?: unknown, method?: string): Promise<T
       detail = typeof error.detail === 'string' ? error.detail : JSON.stringify(error.detail || error.error || error);
       if (typeof error.code === 'string') code = error.code;
     } catch {}
+    detail = refusal(detail);
     if (response.status === 409 && path !== '/api/state' && /revision conflict|revision is stale|stale.*revision/i.test(detail)) {
       accept(await request<EditorState>('/api/state'));
       throw new Error(`${detail}. Latest state loaded; your focused input is retained. Review the current state and apply your change again.`);
@@ -131,7 +138,7 @@ export async function requestBlob(path: string, body?: unknown): Promise<{ blob:
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try { const error = await response.json(); if (typeof error.detail === 'string') detail = error.detail; } catch {}
-    throw new Error(detail);
+    throw new Error(refusal(detail));
   }
   return { blob: await response.blob(), headers: response.headers };
 }
@@ -147,7 +154,7 @@ export async function stream(path: string, body: unknown, onEvent: (name: string
   if (!response.ok || !response.body) {
     let detail = `${response.status} ${response.statusText}`;
     try { const error = await response.json(); if (typeof error.detail === 'string') detail = error.detail; } catch {}
-    throw new Error(detail);
+    throw new Error(refusal(detail));
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -192,7 +199,8 @@ export function reconnect(): Promise<void> { return connect(connectionListener);
 export async function connect(onConnection: (connected: boolean) => void): Promise<void> {
   connectionListener = onConnection;
   await loadWindowKey();
-  if (authHeaders().Authorization) await request('/api/auth', {});
+  if (authHeaders().Authorization) await request('/api/auth', {}).catch(error => { if (!held) throw error; });
+  if (held) held = await request<{ identity: { root: boolean } }>('/api/access').then(access => access.identity.root, () => true);
   accept(await request<EditorState>('/api/state'));
   onConnection(true);
   events?.close();
@@ -245,7 +253,7 @@ export async function upload(file: File): Promise<{ id: string; url: string; mim
   });
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(typeof error.detail === 'string' ? error.detail : 'Upload failed.');
+    throw new Error(typeof error.detail === 'string' ? refusal(error.detail) : 'Upload failed.');
   }
   return response.json();
 }
@@ -260,6 +268,6 @@ export async function readReference(file: File): Promise<SiteReference> {
     body: await file.arrayBuffer()
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'The reference could not be read.');
+  if (!response.ok) throw new Error(typeof body.detail === 'string' ? refusal(body.detail) : 'The reference could not be read.');
   return body as SiteReference;
 }

@@ -3464,4 +3464,5 @@ export default [
   "Kéo để đổi kích thước, nhấp đúp để đặt lại",
   "Chưa có trang web nào được mở",
   "Các mục tùy chọn",
+  "Trang web này đang mở trong một cửa sổ FormWeb khác, nên không thể thay đổi gì ở đây. Hãy dùng cửa sổ đó. Nếu cửa sổ đó đã đóng, hãy khởi động lại FormWeb rồi tải lại trang này.",
 ] as readonly string[];

@@ -3464,4 +3464,5 @@ export default [
   "Faites glisser pour redimensionner, double-cliquez pour réinitialiser",
   "Aucun site n’est encore ouvert",
   "Sections des préférences",
+  "Ce site est ouvert dans une autre fenêtre FormWeb, rien ne peut donc être modifié ici. Utilisez cette autre fenêtre. Si elle est fermée, redémarrez FormWeb puis rechargez cette page.",
 ] as readonly string[];

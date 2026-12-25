@@ -3464,4 +3464,5 @@ export default [
   "Húzással átméretezhető, dupla kattintással visszaállítható",
   "Még nincs megnyitott webhely",
   "A beállítások szakaszai",
+  "Ez a webhely egy másik FormWeb-ablakban van megnyitva, ezért itt semmit sem lehet módosítani. Használja azt az ablakot. Ha már bezárta, indítsa újra a FormWebet, és töltse be újra ezt az oldalt.",
 ] as readonly string[];
