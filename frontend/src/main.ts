@@ -1,5 +1,5 @@
 import { accept, apiBase, command, commands, connect, download, libraryMutate, mutateVia, readReference, reconnect, replace, request, requestBlob, state, subscribe, upload } from './api';
-import type { AuditIssue, Collection, EditorState, Page, SiteNode } from './types';
+import type { AuditIssue, Collection, EditorState, Page, Site, SiteNode } from './types';
 import { Canvas } from './ui/canvas';
 import { element, keyed, options, pieces, revealApp, text, value } from './ui/dom';
 import { icon, type Icon } from './ui/icons';
@@ -894,17 +894,23 @@ passwordRow.append(passwordSet, passwordClear);
 passwordSection.append(field('Visitors must enter', passwordInput, true), passwordRow, passwordState, element('p', 'micro', 'Enforced when FormWeb serves your published site (Publish, then the /sites or /published link), for this page and pages under its path. A static export cannot protect pages, so export is refused while a password is set. Agents: set_page_password.'));
 let passwordGates: string[] = [];
 let passwordGatesFor = '';
-async function loadPasswordGates(force = false): Promise<void> {
-  const siteId = state().site.id;
-  if (!force && passwordGatesFor === siteId) return;
-  passwordGatesFor = siteId;
+const gateRoute = (page: { slug: string }): string => '/' + page.slug.replace(/^\/+|\/+$/g, '');
+const passwordGatesKey = (site: Site): string => [site.id, ...site.pages.map(page => page.id + gateRoute(page))].join(' ');
+async function loadPasswordGates(key: string): Promise<void> {
+  passwordGatesFor = key;
   const result = await request<{ gates: { route: string }[] }>('/api/page-passwords');
+  if (passwordGatesFor !== key) return;
   passwordGates = result.gates.map(gate => gate.route);
   updatePasswordState();
 }
 function gateFor(slug: string): string | undefined {
   const route = '/' + slug.replace(/^\/+|\/+$/g, '');
   return passwordGates.filter(gate => gate === '/' || route === gate || route.startsWith(gate + '/')).sort((a, b) => b.length - a.length)[0];
+}
+function removableGate(): string | undefined {
+  const gate = gateFor(currentPage().slug);
+  const holder = state().site.pages.find(page => gateRoute(page) === gate);
+  return !holder || holder.id === currentPage().id ? gate : undefined;
 }
 function updatePasswordState(): void {
   if (!lastState) return;
@@ -914,11 +920,11 @@ function updatePasswordState(): void {
   const home = gateFor('/') !== undefined || page.slug.replace(/^\/+|\/+$/g, '') === '';
   const whole = page.slug.replace(/^\/+|\/+$/g, '') === '';
   text(passwordState, gate ? (whole && own ? 'The whole site is protected (the home page covers every page).' : own ? 'This page and the pages under its path are protected.' : `Protected through ${gate}.`) : whole ? 'Protecting the home page protects the whole site.' : 'Anyone with the link can open this page.');
-  passwordClear.disabled = !own;
+  passwordClear.disabled = !removableGate();
   text(passwordSet.querySelector('span:last-child') || passwordSet, own ? 'Change password' : whole && home ? 'Protect whole site' : 'Protect page');
 }
 async function setPagePassword(password: string | null): Promise<void> {
-  const route = '/' + currentPage().slug.replace(/^\/+|\/+$/g, '');
+  const route = password === null && removableGate() || gateRoute(currentPage());
   const result = await request<{ gates: { route: string }[] }>('/api/page-passwords', { route, password });
   passwordGates = result.gates.map(gate => gate.route);
   passwordInput.value = '';
@@ -1899,8 +1905,9 @@ function update(next: EditorState): void {
   faviconPreview.hidden = !favicon;
   if (favicon && faviconPreview.dataset.src !== favicon) { faviconPreview.dataset.src = favicon; faviconPreview.src = apiBase && favicon.startsWith('/') ? apiBase + favicon : favicon; }
   faviconClear.disabled = !favicon && !site.settings.faviconDark;
-  updatePasswordState();
-  if (passwordGatesFor !== site.id) void loadPasswordGates().catch(() => undefined);
+  const gatesKey = passwordGatesKey(site);
+  if (passwordGatesFor !== gatesKey) void loadPasswordGates(gatesKey).catch(updatePasswordState);
+  else updatePasswordState();
   canvas.mark(selectedIds());
   canvas.render(site, page, selectedId, isBoardPage(site, page.id) ? canvasSize(site, page).w : widths[breakpoint], locale, breakpoint);
   boards.refresh();
@@ -2613,7 +2620,7 @@ registerCommands([
     if (passwordInput.value.length < 6) { openDock('right'); setInspector('page'); passwordInput.focus(); status('Type a password of at least 6 characters in Page settings > Password, then choose Protect page.', true); return; }
     await setPagePassword(passwordInput.value);
   }, enabled: ready },
-  { id: 'page.password-remove', label: 'Remove page password', menu: 'Page', group: 2, run: () => setPagePassword(null), enabled: () => !!lastState && gateFor(currentPage().slug) === '/' + currentPage().slug.replace(/^\/+|\/+$/g, '') },
+  { id: 'page.password-remove', label: 'Remove page password', menu: 'Page', group: 2, run: () => setPagePassword(null), enabled: () => !!lastState && !!removableGate() },
   { id: 'page.bulk', label: 'Bulk create from CSV...', menu: 'Page', run: () => openDialog('bulk'), enabled: ready },
   { id: 'page.qr', label: 'QR code for this page...', menu: 'Page', group: 2, run: () => openDialog('qr'), enabled: ready },
   { id: 'site.favicon', label: 'Set site icon...', menu: 'Page', group: 3, run: () => { mediaInput.dataset.mode = 'favicon'; mediaInput.click(); }, enabled: ready },
@@ -2675,7 +2682,7 @@ registerCommands([
   { id: 'chat.open', label: 'Chat with Claude', menu: 'View', keys: ['Mod+Alt+J'], global: true, group: 3, run: () => agentDock?.show('chat') },
   { id: 'help.guide', label: 'Using FormWeb', menu: 'Help', run: () => openDialog('help') }
 ]);
-const panel = installPanel({ state, ready, command, commands, overlay, pagesList, layersList, run, status, pageId: () => pageId, openPage, selected: () => selectedId, select: selectNode, pageSettings: () => { openDock('right'); setInspector('page'); }, elementSettings: () => { openDock('right'); setInspector('design'); }, refresh: () => update(state()), gates: async () => { await loadPasswordGates(true); return passwordGates; } });
+const panel = installPanel({ state, ready, command, commands, overlay, pagesList, layersList, run, status, pageId: () => pageId, openPage, selected: () => selectedId, select: selectNode, pageSettings: () => { openDock('right'); setInspector('page'); }, elementSettings: () => { openDock('right'); setInspector('design'); }, refresh: () => update(state()), gates: async () => { await loadPasswordGates(passwordGatesKey(state().site)); return passwordGates; } });
 registerCommands(panel.commands);
 installSelection({ ready, site: () => state().site, primary: () => selectedId, select: selectNode, pageId: () => pageId, openPage, pageRoot: () => currentPage().root, refresh: () => update(state()), layersList, pagesList });
 installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote, askTokens });

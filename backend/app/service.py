@@ -244,6 +244,7 @@ class Studio:
         elif project_id:
             self.store.db.execute('UPDATE projects SET site=?,revision=?,updated_at=? WHERE id=?', (json.dumps(state['site']), state['revision'], now(), project_id))
         self.store.set_metas({'autosave': state})
+        self.passwords.settle(state['site'])
         self.history_touched = time.monotonic()
         if not self.history_due.is_set():
             self.history_since = self.history_touched
@@ -369,7 +370,7 @@ class Studio:
         return bundle_assets(result)
 
     async def export_zip(self, locale: str | None = None):
-        self.passwords.guard_export((await self.state())['site']['id'])
+        self.passwords.guard_export((await self.state())['site'])
         result = await self.export_files(locale)
         output = io.BytesIO()
         with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
@@ -404,7 +405,7 @@ class Studio:
             temp = root / ('.pending-' + uuid4().hex)
             target = root / version
             runtime_token = self.releases.runtime_token()
-            result = bundle_assets(await self.engine.request('export', timeline_plugin.export_params({'locale': state['site'].get('defaultLocale', 'en'), 'formsEndpoint': f'{PUBLIC_BASE}/published/{slug}/{version}', 'baseUrl': f'{PUBLIC_BASE}/published/{slug}/{version}/', 'privateMembers': True, 'passwordRoutes': self.passwords.routes(state['site']['id']), 'runtimeToken': runtime_token})))
+            result = bundle_assets(await self.engine.request('export', timeline_plugin.export_params({'locale': state['site'].get('defaultLocale', 'en'), 'formsEndpoint': f'{PUBLIC_BASE}/published/{slug}/{version}', 'baseUrl': f'{PUBLIC_BASE}/published/{slug}/{version}/', 'privateMembers': True, 'passwordRoutes': self.passwords.routes(state['site']), 'runtimeToken': runtime_token})))
             try:
                 temp.mkdir()
                 for file in result['files']:

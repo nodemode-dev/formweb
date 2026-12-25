@@ -164,13 +164,13 @@ def visitor_gate(request, root, site, path, granted=None):
         manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
         owners = set(manifest.get('assets', {}).get(path, []))
         pages = [page for page in site['pages'] if page['id'] in owners]
-        if not pages or any(not studio.passwords.gate_for(site['id'], page['slug']) and not member_gated(site, page['slug']) for page in pages):
+        if not pages or any(not studio.passwords.gate_for(site, page['slug']) and not member_gated(site, page['slug']) for page in pages):
             return False
         if granted in owners:
             return True
         last_error = None
         for page in pages:
-            password = studio.passwords.gate_for(site['id'], page['slug'])
+            password = studio.passwords.gate_for(site, page['slug'])
             if password and not studio.passwords.unlocked(request, password):
                 last_error = EngineError('This file belongs to a password-protected page.', 401)
                 continue
@@ -243,7 +243,7 @@ async def serve_release(slug, version, path, request, active=False):
         # The 404 page is site content: it passes the same visitor and password gates as its own page, else the plain 404 stands.
         try:
             visitor_gate(request, root, release['site'], '404/index.html')
-            gate = studio.passwords.gate_for(release['site']['id'], canonical_route(root, release['site'], '404/index.html'))
+            gate = studio.passwords.gate_for(release['site'], canonical_route(root, release['site'], '404/index.html'))
         except EngineError:
             raise error
         if gate and not studio.passwords.unlocked(request, gate):
@@ -256,7 +256,7 @@ async def serve_release(slug, version, path, request, active=False):
     page_file = target.suffix == '.html' and not path.startswith('assets/')
     if page_file or path == '404.html':
         # FW-078: password gates are checked here, in the serving adapter, before any page bytes leave.
-        gate = studio.passwords.gate_for(release['site']['id'], canonical_route(root, release['site'], '404/index.html' if path == '404.html' else path))
+        gate = studio.passwords.gate_for(release['site'], canonical_route(root, release['site'], '404/index.html' if path == '404.html' else path))
         if gate:
             gated = True
             if not studio.passwords.unlocked(request, gate):
@@ -284,7 +284,7 @@ def public_search_index(root, target, site):
     if not isinstance(entries, list):
         return '[]'
     routes = [(entry, canonical_route(root, site, str(entry.get('path', '')) + 'index.html')) for entry in entries if isinstance(entry, dict)]
-    kept = [entry for entry, route in routes if not studio.passwords.gate_for(site['id'], route) and not member_gated(site, route)]
+    kept = [entry for entry, route in routes if not studio.passwords.gate_for(site, route) and not member_gated(site, route)]
     return json.dumps(kept, ensure_ascii=False)
 
 
@@ -294,7 +294,7 @@ async def unlock(request, slug, version, prefix):
     route = form.get('route', ['/'])[0]
     password = form.get('password', [''])[0]
     root = (DATA_DIR / 'publications' / slug / version).resolve()
-    gate = studio.passwords.gate_for(release['site']['id'], canonical_route(root, release['site'], route.lstrip('/')))
+    gate = studio.passwords.gate_for(release['site'], canonical_route(root, release['site'], route.lstrip('/')))
     safe_route = '/' + '/'.join(part for part in route.split('/') if part and part not in ('.', '..'))
     if not gate:
         return RedirectResponse(prefix + safe_route, status_code=303)
