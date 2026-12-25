@@ -12,7 +12,7 @@ The planning sidecar contains DEV_PLAN, BUILD_NOTES, TEST_PLAN, the root HASHOUT
 
 Before the final version commit, build all three layers, inspect actual editor behavior and run skill mirror checks. Update the release manual, README, changelog, parity and wiki status. Then change the Rust workspace version, backend version, frontend package/lockfile/version module and other explicit version references by hand. Make the version bump the last coherent commit.
 
-Verify clean Git status, commit identity `nodemode-ai <mackin@nodemode.ai>`, branch and tag, and `git fsck`. Re-extract the source archive into a temporary folder and confirm `.git`, executable launchers, all source/config files and the sidecar's document inventory.
+Verify clean Git status, commit identity (`nodemode-ai <mackin@nodemode.ai>` on nodemode-ai's own work; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased), branch and tag, and `git fsck`. Re-extract the source archive into a temporary folder and confirm `.git`, executable launchers, all source/config files and the sidecar's document inventory.
 
 The local release process does not push a Git remote, create a GitHub release or deploy a website. FormWeb's own GitHub Actions only run the checks, on main, on pull requests and on `compile_vX.Y.Z` branches; they never build installable packages or create releases. The wiki workflow is separate: it publishes `.docs/wiki/` after a push to main that changes it, and needs a GitHub wiki that has one page already. A release changes `Home.md`, so every release publishes the wiki.
 

@@ -9,7 +9,7 @@ FormWeb uses `main` with short-lived work branches. The archive contains the act
 | `fix/<area>-<purpose>` | Narrow repair | Keep unrelated code untouched |
 | `docs/<purpose>` | Manual, wiki, parity or skill guidance | Update contracts alongside code |
 
-Areas are `engine`, `backend`, `ui`, `mcp`, `cms`, `export` and `skills`. Coherent changes use Conventional Commits, for example `feat(engine): add responsive node styles`. Commits identify `nodemode-ai <mackin@nodemode.ai>` as author and committer.
+Areas are `engine`, `backend`, `ui`, `mcp`, `cms`, `export` and `skills`. Coherent changes use Conventional Commits, for example `feat(engine): add responsive node styles`. Commits of nodemode-ai's own work identify `nodemode-ai <mackin@nodemode.ai>` as author and committer; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 
 A release uses one shared version across the Rust workspace, backend version and frontend package/lockfile/version module, the desktop shell (`src-tauri`) and the README's version and status badges. The last commit in the release series bumps the version. Tags use lowercase `v` and three dot-separated integers, for example `v0.1.0`. A desktop release is a `compile_v0.1.0` branch cut from the bump commit; formcompiler (`nodemode-dev/formcompiler`) builds it and drafts `v0.1.0` on this repository's release page, and this repository never builds release packages. Release archives use `formweb_v0.1.0.zip` and `formweb_planning_docs_sidecar_v0.1.0.zip`.
 
