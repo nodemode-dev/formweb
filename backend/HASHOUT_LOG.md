@@ -14,13 +14,15 @@ An option without a `value` submits its label, so a translated page sent the tra
 
 ## A page's password belongs to the page, not to its address · v0.50.0 (2026-12-25)
 
-- refers-to: `app/passwords.py` page_addresses, same, covers, gates, settle, follow, set, list, routes, guard_export, gate_for; `app/service.py` persist, publish, export_zip; `app/advanced_routes.py` visitor_gate, serve_release, public_search_index, unlock; `../frontend/src/main.ts` passwordGatesKey, removableGate
+- refers-to: `app/passwords.py` page_addresses, same, covers, gates, guards, settle, follow, set, list, routes, guard_export, gate_for, strongest; `app/service.py` persist, publish, export_zip; `app/advanced_routes.py` visitor_gate, serve_release, public_search_index, unlock; `../frontend/src/main.ts` passwordGatesKey, removableGate
 
 A gate protects the page it was set on, at whatever address that page has. The new table `page_password_pages` ties a gate to the page at its route. It is a table of its own because an older FormWeb writes `page_passwords` without naming columns, and because that version still finds the gate by the stored route, which `follow` keeps at the page's present address.
 
 `gates(site)` reads the addresses from the document it is given, never from the open site: a release published before the change has the page at the old address and must ask there. For the same reason a gate remembers pages that were deleted. `settle` runs each time the document is stored, so it covers undo, a merge and a loaded file, not only `page.update`. Rows from an older version have no page until then and match by route.
 
 Pages that stay under the old address had the password too, so they keep it through a copy of the gate there. A gate set on `/` is the whole site's and is never tied to the home page: Set as home page would otherwise shrink it to one page. Gates of a deleted page stay stored for its releases and for undo, but are not listed and do not stop an export. Matching ignores capitals, as page addresses do.
+
+A page can come back, by undo, to an address that kept a gate for the pages under it. `strongest` then takes the page's own gate, which has the password set last, and `set` changes that same one. On `/` the whole site's gate stays first.
 
 ## The undo history is stored beside the document, and every saved project opens again · v0.50.0 (2026-12-25)
 

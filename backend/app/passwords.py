@@ -66,7 +66,7 @@ class PagePasswords:
         site = (await self.studio.state())['site']
         found = {}
         for gate in self.gates(site):
-            if gate['guards'] or not gate['pages']:
+            if not gate['pages'] or self.guards(site, gate):
                 found.setdefault(gate['address'], {'route': gate['address'], 'createdAt': gate['created_at']})
         return {'siteId': site['id'], 'gates': [found[address] for address in sorted(found)]}
 
@@ -90,7 +90,7 @@ class PagePasswords:
             raise EngineError('Use a password of 6 to 200 characters.')
         salt = secrets.token_hex(16)
         digest = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt), ITERATIONS).hex()
-        key = next((key for key in held if same(key, route)), held[0] if held and route != '/' else route)
+        key = self.strongest([gate for gate in gates if same(gate['address'], route)])['route'] if held and route != '/' else route
         self.store.db.execute('INSERT INTO page_passwords VALUES(?,?,?,?,?,?) ON CONFLICT(site_id,route) DO UPDATE SET salt=excluded.salt,hash=excluded.hash,iterations=excluded.iterations,created_at=excluded.created_at', (site['id'], key, salt, digest, ITERATIONS, now()))
         if route == '/':
             self.store.db.execute('DELETE FROM page_password_pages WHERE site_id=? AND route=?', (site['id'], key))
@@ -112,7 +112,8 @@ class PagePasswords:
 
     def gates(self, site):
         """The site's gates as this document has them: `pages` are the pages a gate belongs to, `address` the route it guards here
-        (one entry for each of its pages in the document, else the route it is stored under) and `guards` whether a page is there."""
+        (one entry for each of its pages in the document, else the route it is stored under) and `placed` whether one of its pages
+        is in the document."""
         rows = [dict(row) for row in self.store.db.execute('SELECT * FROM page_passwords WHERE site_id=? ORDER BY route', (site['id'],))]
         if not rows:
             return []
@@ -123,9 +124,13 @@ class PagePasswords:
         found = []
         for row in rows:
             own = pages[row['route']]
-            for address in sorted({addresses[page] for page in own if page in addresses}) or [row['route']]:
-                found.append({**row, 'pages': own, 'address': address, 'guards': any(covers(address, page) for page in addresses.values())})
+            placed = sorted({addresses[page] for page in own if page in addresses})
+            for address in placed or [row['route']]:
+                found.append({**row, 'pages': own, 'address': address, 'placed': bool(placed)})
         return found
+
+    def guards(self, site, gate):
+        return any(covers(gate['address'], address) for address in page_addresses(site).values())
 
     def settle(self, site):
         """Keep the stored gates in step with the open document: called each time it is stored."""
@@ -162,7 +167,7 @@ class PagePasswords:
         return sorted({gate['address'] for gate in self.gates(site)})
 
     def guard_export(self, site):
-        routes = sorted({gate['address'] for gate in self.gates(site) if gate['guards']})
+        routes = sorted({gate['address'] for gate in self.gates(site) if self.guards(site, gate)})
         if routes:
             raise EngineError(f'This site has password-protected routes ({", ".join(routes)}). A static export cannot protect pages; publish with FormWeb instead, or remove the passwords first.', 409)
 
@@ -170,8 +175,11 @@ class PagePasswords:
     def gate_for(self, site, route):
         """The most specific gate covering route in this document, or None."""
         route = '/' + route.strip('/')
-        found = [gate for gate in self.gates(site) if covers(gate['address'], route)]
-        return max(found, key=lambda gate: (len(gate['address']), same(gate['route'], gate['address'])), default=None)
+        return self.strongest([gate for gate in self.gates(site) if covers(gate['address'], route)])
+
+    def strongest(self, gates):
+        """The gate that decides: the longest address, and of two at one address the one of the page there."""
+        return max(gates, key=lambda gate: (len(gate['address']), gate['placed'] and gate['address'] != '/', same(gate['route'], gate['address'])), default=None)
 
     def cookie_name(self, gate):
         return 'fw_pw_' + hashlib.sha256((gate['site_id'] + gate['route']).encode()).hexdigest()[:16]
