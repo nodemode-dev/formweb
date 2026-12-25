@@ -1,5 +1,11 @@
 # Backend context
 
+## A drop-down on a translated page submits · v0.50.0 (2026-12-25)
+
+- refers-to: `app/forms.py` option_label, Forms.validate; `../native/crates/formweb-export/src/lib.rs` Renderer.element
+
+An option without a `value` submits its label, so a translated page sent the translated label and `validate` knew only the default language's. Both ends changed: the exporter writes the default language's label as `value` on a translated option (one that shows its translation, not bound content), so every language sends the same value, also to another form service; `validate` takes a label in any of the site's languages and stores the default language's, for pages published before this. Labels are compared as a browser sends them, with runs of white space as one space.
+
 ## A page's password belongs to the page, not to its address · v0.50.0 (2026-12-25)
 
 - refers-to: `app/passwords.py` page_addresses, same, covers, gates, settle, follow, set, list, routes, guard_export, gate_for; `app/service.py` persist, publish, export_zip; `app/advanced_routes.py` visitor_gate, serve_release, public_search_index, unlock; `../frontend/src/main.ts` passwordGatesKey, removableGate

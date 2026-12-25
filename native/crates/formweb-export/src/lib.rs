@@ -254,6 +254,9 @@ impl Renderer<'_> {
             if target == "text" { text = content; } else if content.is_empty() { attrs.remove(&target); } else { attrs.insert(target, content); }
         }
         if let Some(value) = variables::output_text(self.site, node) { text = value; }
+        if node.tag == "option" && text != node.text && !attrs.contains_key("value") && self.site.locales.get(self.locale).and_then(|t| t.get(&node.id)) == Some(&text) {
+            attrs.insert("value".into(), node.text.split_ascii_whitespace().collect::<Vec<_>>().join(" "));
+        }
         for (name, value) in variables::input_attrs(self.site, node) {
             if ["min", "max", "step"].contains(&name.as_str()) && attrs.contains_key(&name) { continue; }
             attrs.insert(name, value);
