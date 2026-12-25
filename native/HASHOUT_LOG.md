@@ -1,5 +1,11 @@
 # Native context
 
+## The history is measured once per step · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/lib.rs` HISTORY_BYTES, sized, sites, Engine.undo, Engine.redo, restore, trim_history
+
+Every batch serialized the site and each of up to 100 kept documents to learn whether the history was over 31 MiB, so an edit cost more with each step. A document is now measured once, when it enters `undo` or `redo`, and its size stays beside it. Undo and redo move documents between the stacks and the site instead of copying them; the total does not change there, so they need no trim. `restore` trims like a batch where it used to refuse more than 32 MiB: a refusal at that point meant a site the service could not start with. Limit and order (oldest undo first, then oldest redo) are as before.
+
 ## Tokens travel with a copied element · v0.48.1 (2026-12-18)
 
 - refers-to: `formweb-engine/src/advanced.rs` fragment, paste_fragment, paste_style_sources, same_style_set, known_breakpoints

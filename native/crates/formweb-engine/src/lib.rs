@@ -9,11 +9,22 @@ mod wishlist;
 
 pub const COMMANDS: &[&str] = &["node.add", "node.update", "node.remove", "node.move", "page.add", "page.update", "page.remove", "token.set", "component.create", "component.insert", "collection.create", "collection.update", "cms.upsert", "cms.remove", "locale.set", "site.update", "history.undo", "history.redo", "page.duplicate", "node.duplicate", "breakpoint.set", "breakpoint.remove", "extension.set", "extension.remove", "token.define", "textpreset.set", "textpreset.apply", "component.detach", "component.configure", "component.props", "component.reset", "component.variant", "component.slot", "library.import", "library.update", "library.detach", "cms.query", "cms.binding", "cms.localize", "cms.replace", "site.replace", "page.bulk", "table.insert", "table.row.add", "table.row.remove", "table.col.add", "table.col.remove", "cms.reorder", "cms.move", "cms.folder", "cms.list", "slider.create", "layout.convert", "text.script", "form.steps", "motion.set", "motion.remove", "design.set", "motion.track", "variables.set", "variables.remove", "code.instance.set", "code.instance.remove", "code.section.set", "code.section.remove", "code.sections.allow", "node.paste", "page.move", "stylesource.create", "stylesource.rename", "stylesource.duplicate", "stylesource.delete", "stylesource.lock", "stylesource.apply", "stylesource.remove", "stylesource.reorder", "stylesource.detach", "stylesource.convert", "stylesource.update", "stylesource.local", "stylesource.clear", "timeline.create", "timeline.update", "timeline.delete", "timeline.track.add", "timeline.track.remove", "timeline.key.set", "timeline.key.remove", "timeline.keys.move", "timeline.label.set", "timeline.label.remove"];
 
+const HISTORY_BYTES: usize = 31 * 1024 * 1024;
+
 pub struct Engine {
     pub site: Site,
     pub revision: u64,
-    undo: Vec<Site>,
-    redo: Vec<Site>,
+    undo: Vec<(Site, usize)>,
+    redo: Vec<(Site, usize)>,
+}
+
+fn sized(site: Site) -> (Site, usize) {
+    let size = serde_json::to_vec(&site).map(|bytes| bytes.len()).unwrap_or(0);
+    (site, size)
+}
+
+fn sites(history: &[(Site, usize)]) -> Vec<&Site> {
+    history.iter().map(|(site, _)| site).collect()
 }
 
 impl Engine {
@@ -22,27 +33,28 @@ impl Engine {
     }
 
     pub fn checkpoint(&self) -> Value {
-        json!({"schemaVersion":1,"site":self.site,"revision":self.revision,"undo":self.undo,"redo":self.redo})
+        json!({"schemaVersion":1,"site":self.site,"revision":self.revision,"undo":sites(&self.undo),"redo":sites(&self.redo)})
     }
 
     pub fn restore(&mut self, checkpoint: &Value, expected: Option<u64>, restore_revision: Option<u64>) -> Result<Value, String> {
         self.check_revision(expected)?;
-        if checkpoint.as_object().ok_or("checkpoint must be object")?.keys().any(|k|!["schemaVersion","site","revision","undo","redo"].contains(&k.as_str()))||checkpoint.get("schemaVersion").and_then(Value::as_u64)!=Some(1) || serde_json::to_vec(checkpoint).map_err(|e|e.to_string())?.len()>32*1024*1024 { return Err("invalid checkpoint schema or size".into()); }
+        if checkpoint.as_object().ok_or("checkpoint must be object")?.keys().any(|k|!["schemaVersion","site","revision","undo","redo"].contains(&k.as_str()))||checkpoint.get("schemaVersion").and_then(Value::as_u64)!=Some(1) { return Err("invalid checkpoint schema".into()); }
         let site:Site=serde_json::from_value(checkpoint.get("site").ok_or("checkpoint site missing")?.clone()).map_err(|e|e.to_string())?;
         let undo:Vec<Site>=serde_json::from_value(checkpoint.get("undo").ok_or("checkpoint undo missing")?.clone()).map_err(|e|e.to_string())?;
         let redo:Vec<Site>=serde_json::from_value(checkpoint.get("redo").ok_or("checkpoint redo missing")?.clone()).map_err(|e|e.to_string())?;
         let revision=checkpoint.get("revision").and_then(Value::as_u64).ok_or("checkpoint revision missing")?;
         if undo.len()>100||redo.len()>100||revision==u64::MAX||restore_revision==Some(u64::MAX) {return Err("checkpoint history or revision exceeds limit".into());}
         validate(&site)?;for document in undo.iter().chain(&redo){validate(document)?;if document.id!=site.id{return Err("checkpoint history belongs to another site".into());}}
-        self.site=site;self.undo=undo;self.redo=redo;self.revision=restore_revision.unwrap_or_else(||(self.revision+1).max(revision));
+        self.site=site;self.undo=undo.into_iter().map(sized).collect();self.redo=redo.into_iter().map(sized).collect();self.revision=restore_revision.unwrap_or_else(||(self.revision+1).max(revision));
+        self.trim_history();
         Ok(self.state())
     }
 
     fn trim_history(&mut self) {
         let mut total=serde_json::to_vec(&self.site).map(|v|v.len()).unwrap_or(0);
-        total+=self.undo.iter().chain(&self.redo).map(|site|serde_json::to_vec(site).map(|v|v.len()).unwrap_or(0)).sum::<usize>();
-        while total>31*1024*1024&&!self.undo.is_empty(){total-=serde_json::to_vec(&self.undo.remove(0)).map(|v|v.len()).unwrap_or(0);}
-        while total>31*1024*1024&&!self.redo.is_empty(){total-=serde_json::to_vec(&self.redo.remove(0)).map(|v|v.len()).unwrap_or(0);}
+        total+=self.undo.iter().chain(&self.redo).map(|(_,size)|size).sum::<usize>();
+        while total>HISTORY_BYTES&&!self.undo.is_empty(){total-=self.undo.remove(0).1;}
+        while total>HISTORY_BYTES&&!self.redo.is_empty(){total-=self.redo.remove(0).1;}
     }
 
     /// Read-only: a self-contained fragment of one element's subtree (see `advanced::fragment`).
@@ -89,18 +101,14 @@ impl Engine {
     pub fn execute(&mut self, command: &str, params: &Value, expected: Option<u64>) -> Result<Value, String> {
         self.check_revision(expected)?;
         if command == "history.undo" {
-            let previous = self.undo.last().ok_or("nothing to undo")?.clone();
-            self.redo.push(self.site.clone());
-            self.undo.pop();
-            self.site = previous;
+            let (previous, _) = self.undo.pop().ok_or("nothing to undo")?;
+            self.redo.push(sized(std::mem::replace(&mut self.site, previous)));
             self.revision += 1;
             return Ok(self.state());
         }
         if command == "history.redo" {
-            let next = self.redo.last().ok_or("nothing to redo")?.clone();
-            self.undo.push(self.site.clone());
-            self.redo.pop();
-            self.site = next;
+            let (next, _) = self.redo.pop().ok_or("nothing to redo")?;
+            self.undo.push(sized(std::mem::replace(&mut self.site, next)));
             self.revision += 1;
             return Ok(self.state());
         }
@@ -133,10 +141,9 @@ impl Engine {
         formweb_model::advanced::validate_extensions_now(&candidate)?;
         validate(&candidate)?;
         if candidate != self.site {
-            self.undo.push(self.site.clone());
+            self.undo.push(sized(std::mem::replace(&mut self.site, candidate)));
             if self.undo.len() > 100 { self.undo.remove(0); }
             self.redo.clear();
-            self.site = candidate;
             self.revision += 1;
         }
         self.trim_history();
