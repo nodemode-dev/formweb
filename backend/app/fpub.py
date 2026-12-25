@@ -8,7 +8,7 @@ import zlib
 from pathlib import Path
 
 from .assets import ASSET_REF, SIZE_LIMITS, check_declared_file
-from .config import DATA_DIR, MAX_IMAGE_BYTES, MAX_PROJECT_ARCHIVE_BYTES
+from .config import DATA_DIR, MAX_IMAGE_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_PROJECT_ASSETS
 from .engine import EngineError
 from .service import safe_export_path
 
@@ -124,8 +124,8 @@ def _read_site_zip(path: Path, staged: dict) -> dict:
             if not isinstance(site, dict) or not isinstance(site.get('id'), str) or not isinstance(site.get('pages'), list):
                 raise EngineError(NOT_FORMWEB)
             wanted = sorted(set(ASSET_REF.findall(json.dumps(site))))
-            if len(wanted) > 500:
-                raise EngineError('A native project holds at most 500 assets.', 413)
+            if len(wanted) > MAX_PROJECT_ASSETS:
+                raise EngineError(f'A native project holds at most {MAX_PROJECT_ASSETS} assets.', 413)
             listing = []
             folder = DATA_DIR / 'assets'
             folder.mkdir(parents=True, exist_ok=True)

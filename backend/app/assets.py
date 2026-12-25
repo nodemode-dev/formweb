@@ -11,8 +11,8 @@ import zipfile
 import zlib
 from pathlib import Path, PurePosixPath
 
-from .config import DATA_DIR, MAX_FONT_BYTES, MAX_IMAGE_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_SVG_BYTES, MAX_VIDEO_BYTES
-from .engine import EngineError
+from .config import DATA_DIR, MAX_FONT_BYTES, MAX_IMAGE_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_PROJECT_ASSETS, MAX_PROJECT_FILE_BYTES, MAX_PROJECT_JSON_BYTES, MAX_SVG_BYTES, MAX_VIDEO_BYTES
+from .engine import EngineError, fitting_checkpoint
 
 ASSET_NAME = re.compile(r'^[0-9a-f]{64}\.(png|jpg|gif|webp|svg|mp4|webm|woff2)$')
 ASSET_REF = re.compile(r'/api/assets/([0-9a-f]{64}\.(?:png|jpg|gif|webp|svg|mp4|webm|woff2))')
@@ -487,6 +487,7 @@ class ProjectTooLarge(EngineError):
 
 
 def project_envelope(site: dict, checkpoint: dict | None = None):
+    checkpoint = fitting_checkpoint(checkpoint) if checkpoint else None
     assets = []
     references = {'site': site, 'checkpoint': checkpoint} if checkpoint else site
     for name in sorted(set(ASSET_REF.findall(json.dumps(references)))):
@@ -507,10 +508,11 @@ def project_envelope(site: dict, checkpoint: dict | None = None):
 
 def write_project_archive(site: dict, checkpoint: dict | None = None) -> Path:
     """Write a version 2 .fweb (zip: project.json first, then assets/<id> stored uncompressed) to a temporary file and return its path; the caller deletes it."""
+    checkpoint = fitting_checkpoint(checkpoint) if checkpoint else None
     references = {'site': site, 'checkpoint': checkpoint} if checkpoint else site
     names = sorted(set(ASSET_REF.findall(json.dumps(references))))
-    if len(names) > 500:
-        raise EngineError('A native project holds at most 500 assets.', 413)
+    if len(names) > MAX_PROJECT_ASSETS:
+        raise EngineError(f'A native project holds at most {MAX_PROJECT_ASSETS} assets.', 413)
     listing = []
     for name in names:
         path = asset_path(name)
@@ -523,13 +525,16 @@ def write_project_archive(site: dict, checkpoint: dict | None = None) -> Path:
     envelope = {'format': 'com.nodemode.formweb', 'version': 2, 'site': site, 'assets': listing}
     if checkpoint is not None:
         envelope['checkpoint'] = checkpoint
+    content = json.dumps(envelope, ensure_ascii=False, indent=2).encode()
+    if len(content) > MAX_PROJECT_FILE_BYTES:
+        content = json.dumps(envelope, ensure_ascii=False, separators=(',', ':')).encode()
     folder = DATA_DIR / 'tmp'
     folder.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(prefix='project-', suffix='.fweb', dir=folder)
     target = Path(temporary)
     try:
         with os.fdopen(handle, 'wb') as raw, zipfile.ZipFile(raw, 'w', zipfile.ZIP_STORED, allowZip64=True) as archive:
-            archive.writestr('project.json', json.dumps(envelope, ensure_ascii=False, indent=2), compress_type=zipfile.ZIP_DEFLATED)
+            archive.writestr('project.json', content, compress_type=zipfile.ZIP_DEFLATED)
             for name in names:
                 archive.write(asset_path(name), 'assets/' + name, compress_type=zipfile.ZIP_STORED)
         if target.stat().st_size > MAX_PROJECT_ARCHIVE_BYTES:
@@ -557,8 +562,8 @@ def read_project_archive(path: Path, staged: dict | None = None) -> dict:
             infos = archive.infolist()
             if not infos or infos[0].filename != 'project.json':
                 raise EngineError('Native archive must start with project.json.')
-            if infos[0].file_size > 64 * 1024 * 1024:
-                raise EngineError('Native archive project.json exceeds 64 MiB.', 413)
+            if infos[0].file_size > MAX_PROJECT_JSON_BYTES:
+                raise EngineError(f'Native archive project.json exceeds {MAX_PROJECT_JSON_BYTES // 1048576} MiB.', 413)
             try:
                 native = json.loads(archive.read(infos[0]).decode('utf-8'))
             except (ValueError, UnicodeDecodeError) as error:
@@ -568,8 +573,8 @@ def read_project_archive(path: Path, staged: dict | None = None) -> dict:
             if not isinstance(native.get('site'), dict):
                 raise EngineError('Native project requires a site object.')
             listed = native.get('assets')
-            if not isinstance(listed, list) or len(listed) > 500:
-                raise EngineError('Native project assets must be a list containing at most 500 images.')
+            if not isinstance(listed, list) or len(listed) > MAX_PROJECT_ASSETS:
+                raise EngineError(f'Native project assets must be a list containing at most {MAX_PROJECT_ASSETS} images.')
             ids = []
             for entry in listed:
                 if not isinstance(entry, dict) or not isinstance(entry.get('id'), str) or not ASSET_NAME.fullmatch(entry['id']) or not isinstance(entry.get('mime'), str) or ('name' in entry and not isinstance(entry['name'], str)):
@@ -639,8 +644,8 @@ def restore_archive_assets(path: Path, native: dict, staged: dict | None = None)
 
 def restore_project_assets(envelope: dict):
     items = envelope.get('assets', [])
-    if not isinstance(items, list) or len(items) > 500:
-        raise EngineError('Native project assets must be a list containing at most 500 images.')
+    if not isinstance(items, list) or len(items) > MAX_PROJECT_ASSETS:
+        raise EngineError(f'Native project assets must be a list containing at most {MAX_PROJECT_ASSETS} images.')
     pending = []
     for item in items:
         if not isinstance(item, dict) or not isinstance(item.get('id'), str) or not ASSET_NAME.fullmatch(item['id']) or item.get('encoding') != 'base64' or not isinstance(item.get('content'), str) or ('name' in item and not isinstance(item['name'], str)):
@@ -680,7 +685,7 @@ def visible_assets(studio):
     asset_ownership(studio)
     if studio.access.role() == 'owner' and studio.access.status()['identity']['root']:
         return {item['id'] for item in list_assets()['assets']}
-    names = set(ASSET_REF.findall(json.dumps(studio.engine.cached_checkpoint or studio.engine.cached_state)))
+    names = set(ASSET_REF.findall(json.dumps([studio.engine.cached_checkpoint, studio.engine.cached_state])))
     for row in studio.store.db.execute('SELECT asset_id,project_id FROM asset_owners'):
         if studio.access.role(row['project_id']):
             names.add(row['asset_id'])

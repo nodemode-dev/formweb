@@ -1,11 +1,10 @@
 import asyncio
-import json
 
 from .assets import restore_archive_assets, restore_project_assets
 from .authoring_tools import AUTHORING_BY_NAME, dispatch as authoring_dispatch
 from .code_components import build_component
 from .content_services import export_csv, import_csv, import_library, list_libraries, review_library, save_library
-from .engine import EngineError
+from .engine import HISTORY_LIMIT, EngineError, fitting_checkpoint, json_size
 from .service import studio
 
 
@@ -15,9 +14,9 @@ async def load_native(native, archive=None, staged=None):
         raise EngineError('Native project requires a site object.')
     if native.get('format', 'com.nodemode.formweb') != 'com.nodemode.formweb' or native.get('version', 1) != (1 if archive is None else 2):
         raise EngineError('Unsupported native project format or version.')
-    if len(json.dumps(native).encode()) > 64 * 1024 * 1024:
+    if json_size({**native, 'checkpoint': None}) > 64 * 1024 * 1024:
         raise EngineError('Native project exceeds 64 MiB.', 413)
-    if len(json.dumps(native['site']).encode()) > 48 * 1024 * 1024:
+    if json_size(native['site']) > 48 * 1024 * 1024:
         raise EngineError('Editable site content exceeds 48 MiB.', 413)
     checkpoint = native.get('checkpoint')
     if checkpoint is not None:
@@ -26,11 +25,11 @@ async def load_native(native, archive=None, staged=None):
         for key in ('undo', 'redo'):
             if not isinstance(checkpoint.get(key), list) or len(checkpoint[key]) > 100:
                 raise EngineError('Native checkpoint history requires arrays of at most 100 entries.')
-        if len(json.dumps(checkpoint).encode()) > 32 * 1024 * 1024:
-            raise EngineError('Native history exceeds 32 MiB.', 413)
         for site in checkpoint['undo'] + checkpoint['redo']:
             if not isinstance(site, dict) or site.get('id') != native['site']['id']:
                 raise EngineError('Native checkpoint history must belong to this project.')
+        if json_size(checkpoint) > HISTORY_LIMIT:
+            checkpoint = fitting_checkpoint(checkpoint)
     if archive is None:
         restore_project_assets(native)
     else:

@@ -2,9 +2,11 @@ import asyncio
 import io
 import ipaddress
 import json
+import logging
 import os
 import re
 import shutil
+import sqlite3
 import time
 import zipfile
 from collections import defaultdict, deque, namedtuple
@@ -21,7 +23,7 @@ from .assets import ProjectTooLarge, bundle_assets, file_bytes, project_envelope
 from .collaboration import Collaboration
 from .config import DATA_DIR, PUBLIC_BASE
 from .delivery import DeliveryQueue
-from .engine import EngineError, RustEngine
+from .engine import EngineError, RustEngine, joined_checkpoint
 from .forms import Forms
 from .releases import Releases
 from .passwords import PagePasswords
@@ -75,6 +77,9 @@ def local_forms(site: dict, exported: dict) -> list[dict]:
     return found
 
 
+LOG = logging.getLogger('formweb.service')
+HISTORY_QUIET = 3
+HISTORY_LATEST = 60
 inapp = ContextVar('formweb_inapp', default=False)
 ACCESS_META = 'agentAccess'
 DOCK_CONTRACT = '2.3.1'
@@ -149,14 +154,18 @@ class Studio:
         await self.engine.start()
         checkpoint = self.store.get_meta('autosaveCheckpoint')
         autosave = self.store.get_meta('autosave')
+        if autosave:
+            checkpoint = joined_checkpoint(autosave['site'], checkpoint)
         if checkpoint:
-            await self.engine.request('restore', {'checkpoint': checkpoint, 'restoreRevision': checkpoint['revision']})
+            await self.engine.request('restore', {'checkpoint': checkpoint, 'restoreRevision': (autosave or checkpoint)['revision']})
         elif autosave:
             await self.engine.request('load', {'site': autosave['site'], 'restoreRevision': autosave['revision']})
-        await self.persist(await self.state())
+        self.history_due = asyncio.Event()
+        await self.persist(await self.state(), switched=True)
         self.forms.apply_retention()
         await self.delivery.start()
         self.retention_task = asyncio.create_task(self.retention_loop())
+        self.history_task = asyncio.create_task(self.history_loop())
 
     async def retention_loop(self):
         while True:
@@ -164,16 +173,46 @@ class Studio:
             async with self.action_lock:
                 self.forms.apply_retention()
 
-    async def close(self):
-        if getattr(self, 'retention_task', None):
-            self.retention_task.cancel()
+    async def history_loop(self):
+        while True:
+            await self.history_due.wait()
+            wait = min(self.history_touched + HISTORY_QUIET, self.history_since + HISTORY_LATEST) - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
+                continue
             try:
-                await self.retention_task
-            except asyncio.CancelledError:
-                pass
-            self.retention_task = None
+                async with self.action_lock:
+                    await self.keep_history()
+            except (EngineError, sqlite3.Error):
+                LOG.exception('The undo history was not stored; the document is. Trying again in %d seconds.', HISTORY_LATEST)
+                self.history_since = self.history_touched = time.monotonic() + HISTORY_LATEST
+
+    async def keep_history(self):
+        """Store the undo history of the open document when it changed since the last time; called with action_lock held."""
+        if not self.history_due.is_set():
+            return
+        checkpoint = await self.engine.request('checkpoint')
+        self.store.set_checkpoint(checkpoint, self.store.get_meta('currentProject'), self.store.get_meta('activeBranch'))
+        self.history_due.clear()
+
+    async def close(self):
+        for name in ('retention_task', 'history_task'):
+            task = getattr(self, name, None)
+            if task:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+                setattr(self, name, None)
         if hasattr(self, 'delivery'):
             await self.delivery.close()
+        if self.store and hasattr(self, 'history_due'):
+            try:
+                async with self.action_lock:
+                    await self.keep_history()
+            except EngineError as error:
+                LOG.warning('The newest undo steps were not stored; the document is. %s', error)
         await self.engine.close()
         if self.store:
             self.store.close()
@@ -196,18 +235,21 @@ class Studio:
         result['issues'] = list(result.get('issues', [])) + local_forms(site, exported)
         return result
 
-    async def persist(self, state: dict[str, Any]):
-        checkpoint = await self.engine.request('checkpoint')
-        metadata = {'autosave': state, 'autosaveCheckpoint': checkpoint}
+    async def persist(self, state: dict[str, Any], switched=False):
+        """Store the document. Its undo history follows from history_loop, or at once when another document took its place."""
         branch_id = self.store.get_meta('activeBranch')
         project_id = self.store.get_meta('currentProject')
         if branch_id:
             self.store.db.execute('UPDATE branches SET site=?,updated_at=? WHERE id=?', (json.dumps(state['site']), now(), branch_id))
-            metadata['branchCheckpoint:' + branch_id] = checkpoint
         elif project_id:
             self.store.db.execute('UPDATE projects SET site=?,revision=?,updated_at=? WHERE id=?', (json.dumps(state['site']), state['revision'], now(), project_id))
-            self.store.db.execute('INSERT INTO project_checkpoints VALUES(?,?) ON CONFLICT(project_id) DO UPDATE SET checkpoint=excluded.checkpoint', (project_id, json.dumps(checkpoint)))
-        self.store.set_metas(metadata)
+        self.store.set_metas({'autosave': state})
+        self.history_touched = time.monotonic()
+        if not self.history_due.is_set():
+            self.history_since = self.history_touched
+            self.history_due.set()
+        if switched:
+            await self.keep_history()
         for queue in tuple(self.subscribers):
             if queue.full():
                 queue.get_nowait()
@@ -221,16 +263,19 @@ class Studio:
         if any(isinstance(item, dict) and item.get('command') == 'site.update' and 'brandRestrict' in (((item.get('params') or {}).get('patch') or {}).get('settings') or {}) for item in batch or []):
             self.access.authorize('manage')
         previous_role = self.access.role()
+        switched = method in ('new', 'load', 'restore')
         async with self.action_lock:
+            if switched:
+                await self.keep_history()
             result = await self.engine.request(method, params)
             state = result if isinstance(result, dict) and 'site' in result else await self.engine.request('state')
-            if method in ('new', 'load', 'restore'):
+            if switched:
                 self.store.set_metas({'currentProject': None, 'activeBranch': None})
                 if not identity['root']:
                     self.store.db.execute('INSERT OR REPLACE INTO members VALUES(?,?,?)', (state['site']['id'], identity['id'], previous_role))
                     self.store.db.commit()
             self.access.record('engine.' + method, {'command': params.get('command'), 'revision': state['revision']})
-            return await self.persist(state)
+            return await self.persist(state, switched)
 
     async def save_project(self, name: str | None = None):
         self.access.authorize('edit')
@@ -272,11 +317,12 @@ class Studio:
             site = self.store.project(project_id)
             if site is None:
                 raise EngineError('Project not found.', 404)
-            checkpoint = self.store.project_checkpoint(project_id)
+            await self.keep_history()
+            checkpoint = joined_checkpoint(site, self.store.project_checkpoint(project_id))
             state = await self.engine.request('restore', {'checkpoint': checkpoint}) if checkpoint else await self.engine.request('load', {'site': site})
             self.store.set_metas({'currentProject': project_id, 'activeBranch': None})
             self.access.record('project.open', {'id': project_id}, project_id)
-            return await self.persist(state)
+            return await self.persist(state, switched=True)
 
     def projects(self):
         self.access.authorize('read')
@@ -301,7 +347,7 @@ class Studio:
                 if not identity['root']:
                     self.store.db.execute('INSERT OR REPLACE INTO members VALUES(?,?,?)', (state['site']['id'], identity['id'], 'owner'))
                     self.store.db.commit()
-                await self.persist(state)
+                await self.persist(state, switched=True)
             return {'id': project_id, 'deleted': True}
 
     async def export_files(self, locale: str | None = None):

@@ -22,7 +22,7 @@ from .chat import router as chat_router
 from .clips import router as clips_router
 from .commands_mirror import router as commands_router
 from .config import AUTH_TOKEN, DATA_DIR, FRONTEND_DIST, MAX_DOCUMENT_BYTES, MAX_FORM_BYTES, MAX_PROJECT_ARCHIVE_BYTES, MAX_PROJECT_FILE_BYTES, MAX_SITE_ARCHIVE_BYTES, MAX_VIDEO_BYTES, ORIGINS, PORT, VERSION
-from .engine import EngineError
+from .engine import EngineError, joined_checkpoint
 from .android_files import router as android_router
 from .formslot import router as formslot_router
 from .fpub import is_fpub, read_fpub
@@ -865,10 +865,12 @@ async def open_project(project_id: str):
 @app.get('/api/projects/{project_id}/file')
 async def saved_project_file(project_id: str):
     studio.access.authorize('read', project_id)
-    site = studio.store.project(project_id)
+    async with studio.action_lock:
+        await studio.keep_history()
+        site = studio.store.project(project_id)
     if site is None:
         raise EngineError('Project not found.', 404)
-    return project_download(site, studio.store.project_checkpoint(project_id))
+    return project_download(site, joined_checkpoint(site, studio.store.project_checkpoint(project_id)))
 
 
 @app.get('/api/audit')

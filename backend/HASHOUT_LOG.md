@@ -1,5 +1,15 @@
 # Backend context
 
+## The undo history is stored beside the document, and every saved project opens again · v0.50.0 (2026-12-25)
+
+- refers-to: `app/engine.py` HISTORY_LIMIT, json_size, fitting_checkpoint, joined_checkpoint, _request; `app/service.py` start, persist, history_loop, keep_history, close; `app/store.py` set_checkpoint; `app/workflows.py` load_native; `app/assets.py` project_envelope, write_project_archive, read_project_archive, visible_assets; `app/config.py` MAX_PROJECT_JSON_BYTES, MAX_PROJECT_ASSETS
+
+Opening. The engine measured the history without spaces and the loader with them, so a file could be saved that the loader refused. The loader now measures as the engine does (`json_size`) and drops the oldest steps instead of refusing. Files are written to the older, stricter measure (`fitting_checkpoint`), so an older FormWeb opens them too. The same kind of gap closed beside it: `project.json` of a version 2 file is written without indentation past 64 MiB and read up to 160 MiB, which covers what earlier versions wrote (48 MiB of site twice, indented); 5,000 assets instead of 500, because saving never counted them; and requests to the engine carry text as UTF-8, because escaped Cyrillic is three times as long and passed the engine's 64 MiB line.
+
+Editing. Every edit fetched the whole history from the engine twice and wrote it to the database two or three times. `persist` now writes the document alone and `history_loop` the history, 3 s after the last edit and at most 60 s after the first. Saving, switching documents, downloading and closing store it at once.
+
+A stored history can therefore be older than the document. `joined_checkpoint` decides it in one place: the document wins, and the older one becomes the last undo step. `start` used to prefer the checkpoint, which would now bring back an old document. A Windows quit ends the process without `close()`, so this path is ordinary there: the edits of the last 3 s come back as one step. `visible_assets` reads the document and the history for the same reason.
+
 ## Preferences no longer opens the keychain to say which keys are saved · v0.49.0 (2026-12-21)
 
 - refers-to: `app/llm/providers.py` _index, _note, _adopted, _read_key, _key, _ring_set, key_set, key_views
