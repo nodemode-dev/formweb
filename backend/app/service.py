@@ -211,7 +211,7 @@ class Studio:
             try:
                 async with self.action_lock:
                     await self.keep_history()
-            except EngineError as error:
+            except (EngineError, sqlite3.Error) as error:
                 LOG.warning('The newest undo steps were not stored; the document is. %s', error)
         await self.engine.close()
         if self.store:
