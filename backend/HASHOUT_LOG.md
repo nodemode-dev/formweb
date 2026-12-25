@@ -1,5 +1,11 @@
 # Backend context
 
+## Send to FormPublisher without a receipt goes to the inbox · v0.50.0 (2026-12-25)
+
+- refers-to: `app/handoff.py` _post, _engine_file_url
+
+Only a JSON object counts as FormPublisher's receipt. Any other 200 answer (a proxy page, another app on the port, a cut answer, something that is not HTTP) is read as "nothing answered", so the zip lands in the inbox instead of the request ending in a 500. `http.client.HTTPException` is no `OSError`, so it is caught by name.
+
 ## A drop-down on a translated page submits · v0.50.0 (2026-12-25)
 
 - refers-to: `app/forms.py` option_label, Forms.validate; `../native/crates/formweb-export/src/lib.rs` Renderer.element
