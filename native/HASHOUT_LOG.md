@@ -1,5 +1,15 @@
 # Native context
 
+## Links follow a page to its new address, and the audit reports the ones that lead nowhere · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/addresses.rs` (new) follow, audit, Known; `formweb-engine/src/lib.rs` page.update, audit; `../backend/app/mcp_domains.py` page.update; `../frontend/src/features/wishlist/quality.ts`
+
+`page.update` changed a slug and nothing else that names it, so links and actions went out dead. `follow` runs inside the command, so the editor, agents and scripts get it alike and it is one undo step. It covers link attributes, interactions, behavior actions, form redirects, component props and variants that set a link, CMS fields of kind url, redirect targets, robots paths and member gates; texts are left alone. Not covered: addresses inside code sections and code component props, which are the author's own code.
+
+An empty old address is not followed. A link to `/` means the home page, whichever that is, and Set as home page moves the old home away first and relies on that. A member gate whose page would move to `/` is refused, because a gate on `/` covers the whole site and dropping it would open the page. When other pages stay under the old address the gate and the robots path stay for them and a second one is added. A redirect target stays when the new address is itself a redirect source, or the change would make a loop.
+
+The audit's `link.unknown-page` knows the addresses the exporter writes: pages, localized slugs with and without the language in front, published CMS items of a template page (whose own slug is not published), and redirect sources. A path with a dot is a file and is not judged. A template slug with other tokens than `{item.slug}` is matched by what stands before the token, so it can miss a dead link but not report a living one.
+
 ## The history is measured once per step · v0.50.0 (2026-12-25)
 
 - refers-to: `formweb-engine/src/lib.rs` HISTORY_BYTES, sized, sites, Engine.undo, Engine.redo, restore, trim_history

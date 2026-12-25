@@ -63,6 +63,7 @@ These are the checks the audit runs in this version, with the sentence you will 
 - Text whose color is too close to its background ("Text contrast 4.47:1 is below the 4.5:1 minimum").
 - Pictures with no alt text at all ("Image needs alt text (empty alt is valid for decoration)").
 - Buttons and links with no text or name, and links that go nowhere ("Link needs a destination").
+- Links, click actions and form redirects to an address where the site publishes no page, for example after you deleted that page ("This link points at /about, and this site publishes no page at that address."). Links to other websites, email links and links to a place on the same page are not listed.
 - Form fields without a label, repeated HTML ids, tables without header cells or a caption, and drawings (SVG) without a label.
 - Hover effects, as a reminder to make them work with a keyboard and touch too.
 

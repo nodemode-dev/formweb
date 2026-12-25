@@ -2,6 +2,7 @@ use formweb_model::{blank_node, component_attr_maps, identifier, instance_roots,
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod addresses;
 mod advanced;
 mod style_sources;
 mod timelines;
@@ -324,6 +325,7 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
                 if old.slug.trim_matches('/') != slug.trim_matches('/') { address_free(site, slug, Some(id))?; }
             }
             let page = site.pages.iter_mut().find(|p| p.id == id).ok_or("unknown page")?;
+            let address = page.slug.clone();
             for (key, value) in patch {
                 match key.as_str() {
                     "name" => page.name = value.as_str().ok_or("name must be a string")?.into(),
@@ -341,6 +343,8 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
                     _ => return Err("page patch contains immutable or unknown field".into()),
                 }
             }
+            let (name, slug) = (page.name.clone(), page.slug.clone());
+            addresses::follow(site, &name, &address, &slug)?;
         }
         "page.remove" => {
             let id = string(params, "id")?;
@@ -505,6 +509,7 @@ pub fn audit(site: &Site) -> Value {
     }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" { issues.push(json!({"severity":"warning","code":"seo.base-url","message":"Set the real public base URL before deployment"})); }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" && site.pages.iter().any(|p| p.slug.trim_matches('/') == "404") { issues.push(json!({"severity":"warning","code":"seo.base-url-404","message":"The 404 page links its styles and pages from / because the base URL is still example.com. Set the base URL to the site's public address before you deploy it under a path."})); }
+    addresses::audit(site, &mut issues);
     wishlist::audit(site, &mut issues);
     json!({"issues": issues, "counts": {"pages": site.pages.len(), "nodes": site.nodes.len(), "components":site.components.len(), "collections":site.collections.len(), "cmsItems":site.collections.values().map(|c|c.items.len()).sum::<usize>(), "locales":site.locales.len()}})
 }
