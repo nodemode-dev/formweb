@@ -2318,6 +2318,9 @@ export default [
   "Tyhjennä julistekuva",
   "Poista komponentti",
   "Komponentti poistettu tästä elementistä.",
+  "Poista tämä komponentti",
+  "Komponentti poistettu. Sen alkuperäinen elementti jää sivulle tavalliseksi elementiksi.",
+  "Poista komponentti, jolla ei ole enää linkitettyjä esiintymiä. Sen alkuperäinen elementti jää sivulle tavalliseksi elementiksi.",
   "Koodikomponentit",
   "Koodikomponentteja ei ole asennettu.",
   "Luo uusi",
@@ -3461,4 +3464,5 @@ export default [
   "Muuta kokoa vetämällä, palauta kaksoisnapsauttamalla",
   "Yhtään sivustoa ei ole vielä avattu",
   "Asetusten osiot",
+  "Tämä sivusto on avoinna toisessa FormWeb-ikkunassa, joten täällä ei voi muuttaa mitään. Käytä sitä ikkunaa. Jos se on suljettu, käynnistä FormWeb uudelleen ja lataa tämä sivu uudelleen.",
 ] as readonly string[];

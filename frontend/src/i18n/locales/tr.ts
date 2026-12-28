@@ -2318,6 +2318,9 @@ export default [
   "Posteri temizle",
   "Bileşeni kaldır",
   "Bileşen bu öğeden kaldırıldı.",
+  "Bileşeni sil",
+  "Bileşen silindi. Aslı, sıradan bir öğe olarak sayfada kalır.",
+  "Bağlı örneği kalmamış bir bileşeni silin. Aslı, sıradan bir öğe olarak sayfada kalır.",
   "Kod bileşenleri",
   "Yüklü kod bileşeni yok.",
   "Yeni oluştur",
@@ -3461,4 +3464,5 @@ export default [
   "Boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın",
   "Henüz açık bir site yok",
   "Tercih bölümleri",
+  "Bu site başka bir FormWeb penceresinde açık, bu yüzden burada hiçbir şey değiştirilemez. O pencereyi kullanın. Kapalıysa FormWeb'i yeniden başlatın ve bu sayfayı yeniden yükleyin.",
 ] as readonly string[];

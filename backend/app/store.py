@@ -49,6 +49,15 @@ class Store:
         row = self.db.execute('SELECT checkpoint FROM project_checkpoints WHERE project_id=?', (project_id,)).fetchone()
         return json.loads(row['checkpoint']) if row else None
 
+    def set_checkpoint(self, checkpoint, project_id=None, branch_id=None):
+        encoded = json.dumps(checkpoint)
+        for key in ['autosaveCheckpoint'] + (['branchCheckpoint:' + branch_id] if branch_id else []):
+            self.db.execute('INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (key, encoded))
+        if project_id and not branch_id:
+            self.db.execute('INSERT INTO project_checkpoints VALUES(?,?) ON CONFLICT(project_id) DO UPDATE SET checkpoint=excluded.checkpoint', (project_id, encoded))
+        self.db.commit()
+        self.db.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone()
+
     def set_metas(self, values):
         self.db.executemany('INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', [(key, json.dumps(value)) for key, value in values.items()])
         self.db.commit()

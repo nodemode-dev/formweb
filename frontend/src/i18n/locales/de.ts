@@ -2318,6 +2318,9 @@ export default [
   "Poster löschen",
   "Komponente entfernen",
   "Komponente von diesem Element entfernt.",
+  "Komponente löschen",
+  "Komponente gelöscht. Ihr Original bleibt als gewöhnliches Element auf der Seite.",
+  "Eine Komponente löschen, die keine verknüpften Instanzen mehr hat. Ihr Original bleibt als gewöhnliches Element auf der Seite.",
   "Code-Komponenten",
   "Es sind keine Code-Komponenten installiert.",
   "Neu erstellen",
@@ -3461,4 +3464,5 @@ export default [
   "Zum Ändern der Größe ziehen, zum Zurücksetzen doppelklicken",
   "Noch keine Website geöffnet",
   "Bereiche der Voreinstellungen",
+  "Diese Website ist in einem anderen FormWeb-Fenster geöffnet, deshalb lässt sich hier nichts ändern. Verwenden Sie jenes Fenster. Wenn es geschlossen ist, starten Sie FormWeb neu und laden Sie diese Seite neu.",
 ] as readonly string[];

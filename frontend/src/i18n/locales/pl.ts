@@ -2318,6 +2318,9 @@ export default [
   "Wyczyść plakat",
   "Usuń komponent",
   "Komponent usunięty z tego elementu.",
+  "Usuń ten komponent",
+  "Komponent usunięty. Jego oryginał pozostaje na stronie jako zwykły element.",
+  "Usuń komponent, który nie ma już powiązanych instancji. Jego oryginał pozostaje na stronie jako zwykły element.",
   "Komponenty kodu",
   "Nie zainstalowano komponentów kodu.",
   "Utwórz nowy",
@@ -3461,4 +3464,5 @@ export default [
   "Przeciągnij, aby zmienić rozmiar, kliknij dwukrotnie, aby przywrócić",
   "Żadna witryna nie jest jeszcze otwarta",
   "Sekcje preferencji",
+  "Ta witryna jest otwarta w innym oknie FormWeb, więc tutaj nie można nic zmienić. Użyj tamtego okna. Jeśli jest zamknięte, uruchom FormWeb ponownie i odśwież tę stronę.",
 ] as readonly string[];

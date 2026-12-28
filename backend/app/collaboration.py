@@ -3,7 +3,7 @@ import json
 from uuid import uuid4
 
 from .access import actor
-from .engine import EngineError
+from .engine import EngineError, joined_checkpoint
 from .store import now
 
 MISSING = object()
@@ -94,11 +94,12 @@ class Collaboration:
         if not self.store.get_meta('activeBranch') and self.store.get_meta('currentProject') == row['project_id']:
             await self.studio.save_project()
         async with self.studio.action_lock:
-            checkpoint = self.store.get_meta('branchCheckpoint:' + branch_id)
+            await self.studio.keep_history()
+            checkpoint = joined_checkpoint(json.loads(row['site']), self.store.get_meta('branchCheckpoint:' + branch_id))
             state = await self.studio.engine.request('restore', {'checkpoint': checkpoint}) if checkpoint else await self.studio.engine.request('exec', {'command': 'site.replace', 'params': {'site': json.loads(row['site'])}})
             self.store.set_metas({'currentProject': row['project_id'], 'activeBranch': branch_id})
             self.studio.access.record('branch.open', {'id': branch_id}, row['project_id'])
-            return await self.studio.persist(state)
+            return await self.studio.persist(state, switched=True)
 
     async def review(self, branch_id, resolutions=None):
         row = self.branch(branch_id)

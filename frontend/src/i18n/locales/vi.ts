@@ -2318,6 +2318,9 @@ export default [
   "Xóa ảnh bìa",
   "Xóa thành phần",
   "Đã xóa thành phần khỏi phần tử này.",
+  "Xóa thành phần này",
+  "Đã xóa thành phần. Bản gốc vẫn ở lại trên trang như một phần tử thông thường.",
+  "Xóa một thành phần không còn thực thể liên kết nào. Bản gốc vẫn ở lại trên trang như một phần tử thông thường.",
   "Thành phần mã",
   "Chưa cài đặt thành phần mã nào.",
   "Tạo mới",
@@ -3461,4 +3464,5 @@ export default [
   "Kéo để đổi kích thước, nhấp đúp để đặt lại",
   "Chưa có trang web nào được mở",
   "Các mục tùy chọn",
+  "Trang web này đang mở trong một cửa sổ FormWeb khác, nên không thể thay đổi gì ở đây. Hãy dùng cửa sổ đó. Nếu cửa sổ đó đã đóng, hãy khởi động lại FormWeb rồi tải lại trang này.",
 ] as readonly string[];

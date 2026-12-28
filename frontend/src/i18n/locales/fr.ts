@@ -2318,6 +2318,9 @@ export default [
   "Effacer l'affiche",
   "Supprimer le composant",
   "Composant retiré de cet élément.",
+  "Supprimer ce composant",
+  "Composant supprimé. Son original reste sur la page comme un élément ordinaire.",
+  "Supprime un composant qui n’a plus d’instance liée. Son original reste sur la page comme un élément ordinaire.",
   "Composants de code",
   "Aucun composant de code n'est installé.",
   "Créer",
@@ -3461,4 +3464,5 @@ export default [
   "Faites glisser pour redimensionner, double-cliquez pour réinitialiser",
   "Aucun site n’est encore ouvert",
   "Sections des préférences",
+  "Ce site est ouvert dans une autre fenêtre FormWeb, rien ne peut donc être modifié ici. Utilisez cette autre fenêtre. Si elle est fermée, redémarrez FormWeb puis rechargez cette page.",
 ] as readonly string[];

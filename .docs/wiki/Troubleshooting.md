@@ -22,6 +22,7 @@ What can go wrong, why, and what to do. If you run FormWeb from source, start wi
 | Export static site is refused | A page has a password; a static site cannot protect it | Remove the password, or use File > Publish... |
 | A page component shows only its still picture on the published site | The component failed, or the visitor asks for reduced motion | Open the browser console: a failed component logs its name and error, and its element carries `data-fw-component-error` |
 | Every request fails after an engine error | The engine process failed | Restart FormWeb; the last saved state of the open site is restored |
+| "Another FormWeb window has this site open", and nothing can be changed | FormWeb runs from source and the first browser tab that opened it holds the site | Work in that tab. If it is closed, start FormWeb again and reload the page |
 | A copy of many elements is refused | Copy and Cut take at most 64 elements and 8,000 nodes | Select their container instead |
 | A `.fpub` is refused with a message pointing to FormPublisher | The package was not built from a FormWeb site (no `site.formweb.json`) | Open it in FormPublisher |
 | A `.fig` file will not open on Android | `zstandard` is not packaged for Android | Open it in the desktop app |

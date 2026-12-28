@@ -63,11 +63,13 @@ These are the checks the audit runs in this version, with the sentence you will 
 - Text whose color is too close to its background ("Text contrast 4.47:1 is below the 4.5:1 minimum").
 - Pictures with no alt text at all ("Image needs alt text (empty alt is valid for decoration)").
 - Buttons and links with no text or name, and links that go nowhere ("Link needs a destination").
+- Links, click actions and form redirects to an address where the site publishes no page, for example after you deleted that page ("This link points at /about, and this site publishes no page at that address."). Links to other websites, email links and links to a place on the same page are not listed.
 - Form fields without a label, repeated HTML ids, tables without header cells or a caption, and drawings (SVG) without a label.
 - Hover effects, as a reminder to make them work with a keyboard and touch too.
 
 **Export**
 
+- An element inside another that cannot hold it on a web page, such as a box inside a paragraph or a link inside a link ("... cannot stay inside ..."). The canvas shows it in place, but a browser takes it out on the published page. A new one is refused when you make it; a site saved by an older FormWeb, a paste or an import can still have one. Move it beside that element, or change the paragraph to a container.
 - Pictures loaded from another website, which are not copied into your zip.
 - A form that sends its answers to this computer, which will not work once the site is on another host (see [Export and publishing](08-export-and-publish.md)).
 

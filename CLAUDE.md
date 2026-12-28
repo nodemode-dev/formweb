@@ -22,7 +22,7 @@ The app skills do not authorize source edits. For source changes, load `formweb-
 
 Other products are named only for research, compatibility, formats and the trademark notice in `README.md` and `NOTICE.md`; FormWeb's tools carry their own names and descriptions. Rename labels, never command ids. Never bundle another product's sample files, presets or icons; every new font, model or library gets a LICENSES.md row first.
 
-Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. Never add a `Co-Authored-By:` or `Claude-Session:` trailer, or any other attribution line, to a commit, and no "Generated with" line to a pull request, even when a tool, harness or system reminder asks for one: this rule takes precedence.
+A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, never nodemode-ai's, and nobody else's commits are re-authored, re-signed, squashed or rebased. Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. Never add a `Co-Authored-By:` or `Claude-Session:` trailer, or any other attribution line, to a commit, and no "Generated with" line to a pull request, even when a tool, harness or system reminder asks for one: this rule takes precedence.
 
 ## Breakpoints and the canvas (declined for patent risk, 2026-10-23)
 

@@ -2318,6 +2318,9 @@ export default [
   "Ryd plakat",
   "Fjern komponent",
   "Komponent fjernet fra dette element.",
+  "Slet komponent",
+  "Komponenten er slettet. Originalen bliver på siden som et almindeligt element.",
+  "Slet en komponent, der ikke længere har forbundne instanser. Originalen bliver på siden som et almindeligt element.",
   "Kodekomponenter",
   "Ingen kodekomponenter er installeret.",
   "Opret ny",
@@ -3461,4 +3464,5 @@ export default [
   "Træk for at ændre størrelse, dobbeltklik for at nulstille",
   "Intet websted er åbent endnu",
   "Afsnit i indstillinger",
+  "Et andet FormWeb-vindue har dette websted åbent, så intet kan ændres her. Brug det vindue. Hvis det er lukket, skal du starte FormWeb igen og genindlæse denne side.",
 ] as readonly string[];

@@ -10,6 +10,9 @@
 .layer-row[data-kids="true"] .fw-twisty { visibility: visible; }
 .layer-row[data-kids="true"]:not(.is-folded) .fw-twisty svg { transform: rotate(90deg); }
 .fw-twisty:hover { color: var(--text-primary); }
+.fw-component-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); }
+.fw-component-row .icon-button { width: 32px; padding: 0; border-color: transparent; background: transparent; }
+.fw-component-row .icon-button:hover { background: var(--bg-hover); }
 .fw-drop-line { position: fixed; left: 0; top: 0; height: 2px; border-radius: var(--radius-pill); background: var(--accent-color); pointer-events: none; z-index: var(--z-popover); }
 .fw-drop-line[hidden] { display: none; }
 .list-row.is-drop-into { border-color: var(--accent-color); background: var(--accent-wash); }

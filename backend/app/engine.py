@@ -14,6 +14,37 @@ class EngineError(Exception):
         self.status = status
 
 
+HISTORY_LIMIT = 32 * 1024 * 1024
+
+
+def json_size(value) -> int:
+    """Bytes of value as the Rust engine writes it: no spaces, text as UTF-8."""
+    return len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8', 'surrogatepass'))
+
+
+def fitting_checkpoint(checkpoint):
+    """checkpoint without its oldest steps, so that every FormWeb accepts it, or None when the site alone is over the limit."""
+    kept = {**checkpoint, 'undo': list(checkpoint['undo']), 'redo': list(checkpoint['redo'])}
+    total = len(json.dumps({**checkpoint, 'undo': [], 'redo': []}))
+    sizes = {key: [len(json.dumps(step)) + 2 for step in kept[key]] for key in ('undo', 'redo')}
+    total += sum(sizes['undo']) + sum(sizes['redo'])
+    for key in ('undo', 'redo'):
+        while total > HISTORY_LIMIT and kept[key]:
+            kept[key].pop(0)
+            total -= sizes[key].pop(0)
+    return kept if total <= HISTORY_LIMIT else None
+
+
+def joined_checkpoint(site, checkpoint):
+    """The checkpoint to restore for a stored site: the stored one, or, when that is older than the site, its document as the
+    last undo step. None when there is no history of this site."""
+    if not checkpoint or checkpoint['site'].get('id') != site.get('id'):
+        return None
+    if checkpoint['site'] == site:
+        return checkpoint
+    return fitting_checkpoint({**checkpoint, 'site': site, 'undo': (checkpoint['undo'] + [checkpoint['site']])[-100:], 'redo': []})
+
+
 class RustEngine:
     def __init__(self):
         self.lock = asyncio.Lock()
@@ -50,7 +81,7 @@ class RustEngine:
             raise EngineError('Rust engine is unavailable.', 503)
         self.request_id += 1
         request_id = self.request_id
-        request = json.dumps({'id': request_id, 'method': method, 'params': params}, separators=(',', ':'))
+        request = json.dumps({'id': request_id, 'method': method, 'params': params}, ensure_ascii=False, separators=(',', ':'))
         try:
             process.stdin.write(request.encode() + b'\n')
             await process.stdin.drain()
@@ -76,11 +107,11 @@ class RustEngine:
         try:
             if not self.process or self.process.returncode is not None:
                 last = self.cached_state
-                checkpoint = self.cached_checkpoint
+                checkpoint = joined_checkpoint(last['site'], self.cached_checkpoint) if last else None
                 await self._stop()
                 await self._start()
                 if checkpoint:
-                    await self._exchange('restore', {'checkpoint': checkpoint, 'restoreRevision': checkpoint['revision']})
+                    await self._exchange('restore', {'checkpoint': checkpoint, 'restoreRevision': last['revision']})
                 elif last:
                     await self._exchange('load', {'site': last['site'], 'restoreRevision': last['revision']})
             result = await self._exchange(method, params or {})
@@ -88,7 +119,8 @@ class RustEngine:
                 self.cached_checkpoint = result
             elif isinstance(result, dict) and 'site' in result and 'revision' in result:
                 self.cached_state = result
-                self.cached_checkpoint = await self._exchange('checkpoint', {})
+                if method in ('new', 'load', 'restore'):
+                    self.cached_checkpoint = None
             return result
         finally:
             self.lock.release()

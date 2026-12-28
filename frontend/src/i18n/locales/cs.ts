@@ -2318,6 +2318,9 @@ export default [
   "Vymazat plakát",
   "Odebrat komponentu",
   "Komponenta byla z tohoto prvku odebrána.",
+  "Odstranit komponentu",
+  "Komponenta byla odstraněna. Její originál zůstává na stránce jako běžný prvek.",
+  "Odstranit komponentu, která už nemá žádné propojené instance. Její originál zůstává na stránce jako běžný prvek.",
   "Kódové komponenty",
   "Nejsou nainstalovány žádné kódové komponenty.",
   "Vytvořit novou",
@@ -3461,4 +3464,5 @@ export default [
   "Tažením změníte velikost, dvojitým kliknutím ji obnovíte",
   "Zatím není otevřený žádný web",
   "Oddíly předvoleb",
+  "Tento web je otevřený v jiném okně FormWeb, proto zde nelze nic změnit. Použijte to okno. Pokud je zavřené, spusťte FormWeb znovu a načtěte tuto stránku znovu.",
 ] as readonly string[];

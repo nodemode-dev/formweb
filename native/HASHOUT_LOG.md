@@ -1,5 +1,51 @@
 # Native context
 
+## What a change may write: finished CSS values and nesting a browser keeps · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-model/src/written.rs` (new) unclosed, close, unfinished, misplaced; `formweb-engine/src/lib.rs` finished, closed_line, check_written, opened, batch, load, restore, audit; `../frontend/src/main.ts` openVia; `../frontend/src/features/convert/measure.ts` backdrop
+
+Why. The canvas sets styles one by one on elements it builds itself, and the published page is text a browser parses. Two things came out differently. A value with a bracket or quote left open is closed by the browser where the value ends on the canvas, but in the stylesheet it takes the declarations after it along, in `:root` every token after it. And a block in a paragraph, a link in a link or a cell outside a row stays put on the canvas but is moved or dropped when the page is parsed.
+
+Where the rules are. Not in `validate`, which every load, undo step and branch goes through: a stricter `validate` would lock people out of their own projects. `batch` compares the site before and after and refuses only what the change itself wrote, so a site that already holds such a thing stays editable. Elements that arrive together with the element around them (a paste, a copy, an import, a batch that builds both) only add a line to `warnings`, so an import is never lost over one nested link. `site.replace`, `node.paste` and the library commands close open values instead of refusing them, because what they bring was written earlier.
+
+Loading. `finished` closes open values in the site and in every undo and redo step, which is what the canvas already showed, and says where. If the closed document would not validate (a value at its length limit) the original is kept. A closing bracket too many is left alone: it spoils only its own declaration, on the canvas and in the export alike.
+
+The nesting table follows the HTML parser, not the content model: only what a parser takes out counts, so a `div` in an `a` is fine and a `div` in a `span` in a `p` is not. It was compared with Chrome's parser on random trees. Other elements in a `select` or an `option` are left alone, because current browsers keep them.
+
+`css::tokens` could not be used for the brackets as it stands: it counts brackets inside quotes, so `content: "("` would have been refused.
+
+## Removing an element takes what other entries say about it along · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/references.rs` (new) prune, component_parts; `formweb-engine/src/advanced.rs` synchronize; `formweb-engine/src/lib.rs` guard_structure
+
+`prune` drops the entries a removed element owns. A reference inside another element's entry was only validated, so the removal itself was refused with an internal id: a list's empty state, a behavior's target, overlay or track, the rule of a removed form field, a component property or variant patch. `references::prune` takes those out in the same step, so undo brings them back.
+
+It looks only at elements the change removed (`synchronize` gets the nodes from before). Without that, a `cms.query` or `component.configure` that names an element which never existed would lose the reference unseen instead of being refused.
+
+Slots stay as they were: the element a slot fills holds content of the instances, so its removal is refused. That refusal, the one for moving such an element out of its component, and the one for changing the structure of a copy now name the component. A form field that is renamed, not removed, still keeps its rule and is refused, because dropping the rule would lose work.
+
+## A component can be deleted · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/advanced.rs` remove_component; `formweb-engine/src/lib.rs` COMMANDS, node.remove, page.remove; `../backend/app/mcp_domains.py` edit_components; `../frontend/src/main.ts` componentList; `../frontend/src/features/authoring.ts` component-remove
+
+`node.remove` and `page.remove` refuse the source of a component, and nothing could remove the component, so neither could ever be deleted. `component.remove {component}` drops the entry and its definition and leaves the source as ordinary elements. It refuses while an instance is linked, and while a library pin lists the component as imported, because validation needs both. The two older refusals stay; they now name the component and say what to do. The project format is unchanged.
+
+## Links follow a page to its new address, and the audit reports the ones that lead nowhere · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/addresses.rs` (new) follow, audit, Known; `formweb-engine/src/lib.rs` page.update, audit; `../backend/app/mcp_domains.py` page.update; `../frontend/src/features/wishlist/quality.ts`
+
+`page.update` changed a slug and nothing else that names it, so links and actions went out dead. `follow` runs inside the command, so the editor, agents and scripts get it alike and it is one undo step. It covers link attributes, interactions, behavior actions, form redirects, component props and variants that set a link, CMS fields of kind url, redirect targets, robots paths and member gates; texts are left alone. Not covered: addresses inside code sections and code component props, which are the author's own code.
+
+An empty old address is not followed. A link to `/` means the home page, whichever that is, and Set as home page moves the old home away first and relies on that. A member gate whose page would move to `/` is refused, because a gate on `/` covers the whole site and dropping it would open the page. When other pages stay under the old address the gate and the robots path stay for them and a second one is added. A redirect target stays when the new address is itself a redirect source, or the change would make a loop.
+
+The audit's `link.unknown-page` knows the addresses the exporter writes: pages, localized slugs with and without the language in front, published CMS items of a template page (whose own slug is not published), and redirect sources. A path with a dot is a file and is not judged. A template slug with other tokens than `{item.slug}` is matched by what stands before the token, so it can miss a dead link but not report a living one.
+
+## The history is measured once per step · v0.50.0 (2026-12-25)
+
+- refers-to: `formweb-engine/src/lib.rs` HISTORY_BYTES, sized, sites, Engine.undo, Engine.redo, restore, trim_history
+
+Every batch serialized the site and each of up to 100 kept documents to learn whether the history was over 31 MiB, so an edit cost more with each step. A document is now measured once, when it enters `undo` or `redo`, and its size stays beside it. Undo and redo move documents between the stacks and the site instead of copying them; the total does not change there, so they need no trim. `restore` trims like a batch where it used to refuse more than 32 MiB: a refusal at that point meant a site the service could not start with. Limit and order (oldest undo first, then oldest redo) are as before.
+
 ## Tokens travel with a copied element · v0.48.1 (2026-12-18)
 
 - refers-to: `formweb-engine/src/advanced.rs` fragment, paste_fragment, paste_style_sources, same_style_set, known_breakpoints

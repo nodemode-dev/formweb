@@ -2318,6 +2318,9 @@ export default [
   "Hapus poster",
   "Hapus komponen",
   "Komponen dihapus dari elemen ini.",
+  "Hapus komponen ini",
+  "Komponen dihapus. Aslinya tetap di halaman sebagai elemen biasa.",
+  "Hapus komponen yang tidak lagi memiliki instans tertaut. Aslinya tetap di halaman sebagai elemen biasa.",
   "Komponen kode",
   "Belum ada komponen kode yang terpasang.",
   "Buat baru",
@@ -3461,4 +3464,5 @@ export default [
   "Seret untuk mengubah ukuran, klik dua kali untuk mengatur ulang",
   "Belum ada situs yang terbuka",
   "Bagian preferensi",
+  "Situs ini terbuka di jendela FormWeb lain, jadi tidak ada yang dapat diubah di sini. Gunakan jendela itu. Jika sudah ditutup, jalankan kembali FormWeb dan muat ulang halaman ini.",
 ] as readonly string[];

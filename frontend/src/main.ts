@@ -1,5 +1,5 @@
-import { accept, apiBase, command, commands, connect, download, libraryMutate, mutateVia, readReference, reconnect, replace, request, requestBlob, state, subscribe, upload } from './api';
-import type { AuditIssue, Collection, EditorState, Page, SiteNode } from './types';
+import { HELD, accept, apiBase, command, commands, connect, download, heldElsewhere, libraryMutate, mutateVia, readReference, reconnect, replace, request, requestBlob, state, subscribe, upload } from './api';
+import type { AuditIssue, Collection, EditorState, Page, Site, SiteNode } from './types';
 import { Canvas } from './ui/canvas';
 import { element, keyed, options, pieces, revealApp, text, value } from './ui/dom';
 import { icon, type Icon } from './ui/icons';
@@ -14,7 +14,7 @@ import { onAndroid, startAndroid } from './ui/android';
 import { desktopTitlebarRow, linuxDesktop,setWindowTitle, windowControls, windowTitle } from './ui/titlebar';
 import { menuModel } from './ui/menus';
 import { installKeymap } from './commands/keymap';
-import { startCatalogue } from './commands/catalogue';
+import { changesSite, startCatalogue } from './commands/catalogue';
 import { PRESETS, Rail, WorkspaceLayout, collapseButton, dockStrip } from './ui/layout';
 import { HomeScreen, homePref, setHomePref } from './ui/home';
 import { RECENT_MAX } from './ui/home-files';
@@ -253,7 +253,24 @@ function status(parts: string | readonly string[], error = false, action?: { lab
   if (dialogStatusAction.hidden === !!action) dialogStatusAction.hidden = !action;
 }
 async function run(action: () => unknown): Promise<void> {
-  try { await action(); } catch (error) { status(error instanceof Error ? error.message : String(error), true); }
+  try { await action(); } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    status(message, true);
+    if (message === HELD) notice.show(t(HELD), { error: true, stay: true });
+  }
+}
+function lockWhenHeld(): void {
+  const held = heldElsewhere();
+  if (!held && !app.classList.contains('fw-held')) return;
+  app.classList.toggle('fw-held', held);
+  for (const node of [designPane, motionPane, contentPane, pagePane, insertPane, agentsPane, libraryPanel.element, assetsPanel.element, pagesHead.lastElementChild, layersAdd]) (node as HTMLElement).inert = held;
+  for (const node of app.querySelectorAll<HTMLElement>('[data-cmd], [data-run], [data-demo], [data-template]')) {
+    const item = commandRegistry.get(node.dataset.cmd || node.dataset.run || '');
+    if (item ? changesSite(item) : !node.dataset.cmd && !node.dataset.run) node.inert = held;
+  }
+  if (!held) return;
+  status(HELD, true);
+  notice.show(t(HELD), { error: true, stay: true });
 }
 function nodePatch(patch: Record<string, unknown>): Promise<EditorState> { return command('node.update', { id: currentNode().id, patch }); }
 function pagePatch(patch: Record<string, unknown>): Promise<EditorState> { return command('page.update', { id: currentPage().id, patch }); }
@@ -540,6 +557,7 @@ const canvas = new Canvas(stage, (id, event) => canvasClick(event, id), (id, nex
   await command('node.update', { id, patch: { text: next } });
   status('Text updated.');
 }));
+canvas.editable = () => !heldElsewhere();
 
 const inspector = element('aside', 'inspector');
 inspector.setAttribute('aria-label', 'Element inspector');
@@ -894,17 +912,26 @@ passwordRow.append(passwordSet, passwordClear);
 passwordSection.append(field('Visitors must enter', passwordInput, true), passwordRow, passwordState, element('p', 'micro', 'Enforced when FormWeb serves your published site (Publish, then the /sites or /published link), for this page and pages under its path. A static export cannot protect pages, so export is refused while a password is set. Agents: set_page_password.'));
 let passwordGates: string[] = [];
 let passwordGatesFor = '';
-async function loadPasswordGates(force = false): Promise<void> {
-  const siteId = state().site.id;
-  if (!force && passwordGatesFor === siteId) return;
-  passwordGatesFor = siteId;
-  const result = await request<{ gates: { route: string }[] }>('/api/page-passwords');
-  passwordGates = result.gates.map(gate => gate.route);
+let passwordGatesAsked = '';
+const gateRoute = (page: { slug: string }): string => '/' + page.slug.replace(/^\/+|\/+$/g, '');
+const passwordGatesKey = (site: Site): string => [site.id, ...site.pages.map(page => page.id + gateRoute(page))].join(' ');
+async function loadPasswordGates(key: string): Promise<void> {
+  passwordGatesFor = passwordGatesAsked = key;
+  try {
+    const result = await request<{ gates: { route: string }[] }>('/api/page-passwords');
+    if (passwordGatesFor !== key) return;
+    passwordGates = result.gates.map(gate => gate.route);
+  } finally { if (passwordGatesAsked === key) passwordGatesAsked = ''; }
   updatePasswordState();
 }
 function gateFor(slug: string): string | undefined {
   const route = '/' + slug.replace(/^\/+|\/+$/g, '');
   return passwordGates.filter(gate => gate === '/' || route === gate || route.startsWith(gate + '/')).sort((a, b) => b.length - a.length)[0];
+}
+function removableGate(): string | undefined {
+  const gate = gateFor(currentPage().slug);
+  const holder = state().site.pages.find(page => gateRoute(page) === gate);
+  return !holder || holder.id === currentPage().id ? gate : undefined;
 }
 function updatePasswordState(): void {
   if (!lastState) return;
@@ -914,11 +941,11 @@ function updatePasswordState(): void {
   const home = gateFor('/') !== undefined || page.slug.replace(/^\/+|\/+$/g, '') === '';
   const whole = page.slug.replace(/^\/+|\/+$/g, '') === '';
   text(passwordState, gate ? (whole && own ? 'The whole site is protected (the home page covers every page).' : own ? 'This page and the pages under its path are protected.' : `Protected through ${gate}.`) : whole ? 'Protecting the home page protects the whole site.' : 'Anyone with the link can open this page.');
-  passwordClear.disabled = !own;
+  passwordClear.disabled = !removableGate();
   text(passwordSet.querySelector('span:last-child') || passwordSet, own ? 'Change password' : whole && home ? 'Protect whole site' : 'Protect page');
 }
 async function setPagePassword(password: string | null): Promise<void> {
-  const route = '/' + currentPage().slug.replace(/^\/+|\/+$/g, '');
+  const route = password === null && removableGate() || gateRoute(currentPage());
   const result = await request<{ gates: { route: string }[] }>('/api/page-passwords', { route, password });
   passwordGates = result.gates.map(gate => gate.route);
   passwordInput.value = '';
@@ -1315,7 +1342,7 @@ boardPreset.addEventListener('change', syncBoardForm);
 boardKind.addEventListener('change', syncBoardForm);
 for (const size of [boardWidth, boardHeight]) size.addEventListener('input', () => { boardPreset.value = 'custom'; });
 const boards = installBoards({
-  frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, page: currentPage, editing: () => !preview,
+  frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, page: currentPage, editing: () => !preview && !heldElsewhere(),
   select: id => selectNode(id), commands: batch => commands(batch), status: (message, error) => status(message, error),
   newPage: () => run(async () => {
     const made = newBoardPageCommands(state().site, uuid);
@@ -1803,14 +1830,16 @@ function update(next: EditorState): void {
     paintLayerRow(row, item.node.id);
   });
   keyed(componentList, Object.values(site.components), item => item.id, () => {
-    const row = button('', undefined, undefined, 'list-row');
-    row.append(icon('component'), element('span', 'row-label'), icon('plus'));
-    row.addEventListener('click', () => void run(async () => {
-      await command('component.insert', { component: row.dataset.key, parent: insertionParent() });
-      status('Component instance inserted.');
+    const row = element('div', 'fw-component-row');
+    const insert = button('', undefined, () => insertComponent(row.dataset.key!), 'list-row');
+    insert.append(icon('component'), element('span', 'row-label'), icon('plus'));
+    row.append(insert, iconButton('Delete component', 'trash', async () => {
+      await command('component.remove', { component: row.dataset.key });
+      (componentList.querySelector<HTMLElement>('.list-row') ?? componentName).focus({ preventScroll: true });
+      status('Component deleted. Its original stays on the page as an ordinary element.');
     }));
     return row;
-  }, (row, item) => text(row.children[1] as HTMLElement, item.name));
+  }, (row, item) => text(row.querySelector<HTMLElement>('.row-label')!, item.name));
   text(inspectorName, selectionTitle() ?? node.name);
   text(inspectorTag, selectionNote(node.name) ?? `<${node.tag}> · ${node.id}`);
   const inspectorValues: Record<string, string> = {
@@ -1899,8 +1928,9 @@ function update(next: EditorState): void {
   faviconPreview.hidden = !favicon;
   if (favicon && faviconPreview.dataset.src !== favicon) { faviconPreview.dataset.src = favicon; faviconPreview.src = apiBase && favicon.startsWith('/') ? apiBase + favicon : favicon; }
   faviconClear.disabled = !favicon && !site.settings.faviconDark;
-  updatePasswordState();
-  if (passwordGatesFor !== site.id) void loadPasswordGates().catch(() => undefined);
+  const gatesKey = passwordGatesKey(site);
+  if (passwordGatesFor !== gatesKey) void loadPasswordGates(gatesKey).catch(updatePasswordState);
+  else if (!passwordGatesAsked) updatePasswordState();
   canvas.mark(selectedIds());
   canvas.render(site, page, selectedId, isBoardPage(site, page.id) ? canvasSize(site, page).w : widths[breakpoint], locale, breakpoint);
   boards.refresh();
@@ -2226,6 +2256,7 @@ async function performDialogAction(): Promise<void> {
     agentsEnabled = system.agentsEnabled;
     updateAgents();
     status('Reconnected to the site engine with the new access token.');
+    lockWhenHeld();
   }
 }
 async function updateProjects(): Promise<void> {
@@ -2239,7 +2270,7 @@ async function updateProjects(): Promise<void> {
       const id = row.dataset.key!;
       closeDialog();
       if (!(await mayReplace())) return;
-      await replace(`/api/projects/${encodeURIComponent(id)}/open`, {});
+      await openVia(`/api/projects/${encodeURIComponent(id)}/open`, {});
       status('Project opened.');
     });
     row.append(label, open);
@@ -2412,14 +2443,18 @@ mediaInput.addEventListener('change', () => void run(async () => {
   bitmap.close();
   mediaInput.value = '';
 }));
+async function openVia(path: string, body: unknown): Promise<void> {
+  const { warnings } = await replace(path, body);
+  if (warnings?.length) notice.show(warnings[0]);
+}
 async function loadProjectFile(file: Blob): Promise<void> {
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   if (head[0] === 0x50 && head[1] === 0x4b) {
-    await replace('/api/load', new Blob([file], { type: 'application/zip' }));
+    await openVia('/api/load', new Blob([file], { type: 'application/zip' }));
   } else {
     let data: { site?: unknown };
     try { data = JSON.parse(await file.text()); } catch { throw new Error('That file is not a .fweb project, a .fpub package or project JSON.'); }
-    await replace('/api/load', data.site ? data : { site: data });
+    await openVia('/api/load', data.site ? data : { site: data });
   }
 }
 importer.addEventListener('change', () => void run(async () => {
@@ -2613,7 +2648,7 @@ registerCommands([
     if (passwordInput.value.length < 6) { openDock('right'); setInspector('page'); passwordInput.focus(); status('Type a password of at least 6 characters in Page settings > Password, then choose Protect page.', true); return; }
     await setPagePassword(passwordInput.value);
   }, enabled: ready },
-  { id: 'page.password-remove', label: 'Remove page password', menu: 'Page', group: 2, run: () => setPagePassword(null), enabled: () => !!lastState && gateFor(currentPage().slug) === '/' + currentPage().slug.replace(/^\/+|\/+$/g, '') },
+  { id: 'page.password-remove', label: 'Remove page password', menu: 'Page', group: 2, run: () => setPagePassword(null), enabled: () => !!lastState && !!removableGate() },
   { id: 'page.bulk', label: 'Bulk create from CSV...', menu: 'Page', run: () => openDialog('bulk'), enabled: ready },
   { id: 'page.qr', label: 'QR code for this page...', menu: 'Page', group: 2, run: () => openDialog('qr'), enabled: ready },
   { id: 'site.favicon', label: 'Set site icon...', menu: 'Page', group: 3, run: () => { mediaInput.dataset.mode = 'favicon'; mediaInput.click(); }, enabled: ready },
@@ -2675,7 +2710,7 @@ registerCommands([
   { id: 'chat.open', label: 'Chat with Claude', menu: 'View', keys: ['Mod+Alt+J'], global: true, group: 3, run: () => agentDock?.show('chat') },
   { id: 'help.guide', label: 'Using FormWeb', menu: 'Help', run: () => openDialog('help') }
 ]);
-const panel = installPanel({ state, ready, command, commands, overlay, pagesList, layersList, run, status, pageId: () => pageId, openPage, selected: () => selectedId, select: selectNode, pageSettings: () => { openDock('right'); setInspector('page'); }, elementSettings: () => { openDock('right'); setInspector('design'); }, refresh: () => update(state()), gates: async () => { await loadPasswordGates(true); return passwordGates; } });
+const panel = installPanel({ state, ready, command, commands, overlay, pagesList, layersList, run, status, pageId: () => pageId, openPage, selected: () => selectedId, select: selectNode, pageSettings: () => { openDock('right'); setInspector('page'); }, elementSettings: () => { openDock('right'); setInspector('design'); }, refresh: () => update(state()), gates: async () => { await loadPasswordGates(passwordGatesKey(state().site)); return passwordGates; } });
 registerCommands(panel.commands);
 installSelection({ ready, site: () => state().site, primary: () => selectedId, select: selectNode, pageId: () => pageId, openPage, pageRoot: () => currentPage().root, refresh: () => update(state()), layersList, pagesList });
 installSelectionActions({ idle: () => !!scrim.hidden, pageRoot: () => currentPage().root, status, copyNote, askTokens });
@@ -2684,7 +2719,7 @@ registerCommands(boards.commands);
 const player = new Player(canvas.frame);
 overlay.append(player.element);
 registerCommands([{ id: 'prototype.play', label: 'Play prototype', menu: 'View', keys: ['Mod+Alt+Enter'], run: () => void run(() => player.open(state().site, currentPage())), enabled: () => ready() && isBoardPage(state().site, currentPage().id), description: 'Play the open design board page as a prototype: it opens on the starting board, and clicks, hovers and delays run the flows set in the Prototype section of the Motion tab. Escape closes it.' }]);
-registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview, root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
+registerCommands(installCanvasDrag({ frame: canvas.frame, stage, overlay, loaded: () => canvas.loaded(), state, ready, editing: () => !preview && !heldElsewhere(), root: () => currentPage().root, selectionIds: selectedIds, select: selectNode, commands, run, status }).commands);
 registerCommands(installHoverOutline({ frame: canvas.frame, loaded: () => canvas.loaded(), list: layersList, ready, editing: () => !preview && !fullPreview.isOpen, busy: () => insertFlyout.isOpen() || !scrim.hidden || tryKit.busy(), root: () => currentPage().root, selectionIds: selectedIds, status: message => status(message) }));
 const vector = installVector({ canvas, getSelected: () => selectedId, select: selectNode, pageRoot: () => currentPage().root, notify: message => status(message, true), panelHost: document.body });
 registerCommands(vector.commands);
@@ -2705,7 +2740,7 @@ const demoHooks: DemoHooks = { mayReplace: () => { demoPreview.close(); return m
 const demoPreview = new DemoPreview(id => void openDemo(demoHooks, id));
 registerCommands(demoCommands(demoHooks, ready, { show: id => demoPreview.show(id), close: () => demoPreview.close(), isOpen: () => demoPreview.isOpen }));
 commandRegistry.intercept = id => tryKit.intercept(id);
-commandRegistry.gate = item => (!demoPreview.isOpen || item.id.startsWith('demo.')) && (!fullPreview.isOpen || item.id === 'view.preview-full');
+commandRegistry.gate = item => (!demoPreview.isOpen || item.id.startsWith('demo.')) && (!fullPreview.isOpen || item.id === 'view.preview-full') && !(heldElsewhere() && changesSite(item));
 menubar.build();
 menubar.blocked = () => !scrim.hidden || featureStudio.opened || demoPreview.isOpen || fullPreview.isOpen;
 if (wantsNativeMenus()) {
@@ -2742,7 +2777,7 @@ const home = new HomeScreen(app, {
     list: async tab => (await request<{ projects: { id: string; name: string; updatedAt: string }[] }>('/api/projects')).projects.map(project => ({ key: project.id, name: project.name, kind: 'FWEB', size: 0, when: Date.parse(project.updatedAt) || 0 })).sort((a, b) => b.when - a.when).slice(0, tab === 'recent' ? RECENT_MAX : undefined),
     open: item => void run(async () => {
       if (!(await mayReplace())) return;
-      await replace(`/api/projects/${encodeURIComponent(item.key)}/open`, {});
+      await openVia(`/api/projects/${encodeURIComponent(item.key)}/open`, {});
       home.dismiss();
       status('Project opened.');
     })
@@ -2782,6 +2817,7 @@ void run(async () => {
   await connect(connected => {
     statusDot.classList.toggle('offline', !connected);
     text(connectionLabel, connected ? 'Rust engine connected' : 'Live connection interrupted');
+    if (connected) lockWhenHeld();
   });
   const system = await request<{ version: string; engine: string; agentsEnabled: boolean }>('/api/system');
   text(aboutVersion, t('Version {0}', [system.version]));
@@ -2791,6 +2827,7 @@ void run(async () => {
   dock.mount(workspace);
   dockHost.syncButtons();
   status('Ready. Select an element, or open Insert to add content.');
+  lockWhenHeld();
   const openFile = (file: Blob): Promise<void> => run(async () => {
     if (!(await mayReplace())) return;
     await loadProjectFile(file);

@@ -181,7 +181,7 @@ export function buildQuality(ctx: WishlistContext): Tab[] {
   const checkRows = element('div', 'wl-list');
   let rows: (AuditRow & { key: string })[] = [];
   let busy = false;
-  const labels: Record<string, string> = { 'a11y.alt': 'Missing alt text', 'a11y.link-empty': 'Empty link', 'a11y.button-empty': 'Empty button', 'a11y.heading-order': 'Heading order', 'a11y.contrast': 'Low contrast', 'a11y.svg-title': 'SVG needs a name', 'a11y.svg-decorative': 'SVG without a name', 'a11y.table-header': 'Table without headers', 'a11y.table-caption': 'Table without caption', 'a11y.form-label': 'Field without label', 'a11y.h1': 'Heading one', 'link.placeholder': 'Link without destination' };
+  const labels: Record<string, string> = { 'a11y.alt': 'Missing alt text', 'a11y.link-empty': 'Empty link', 'a11y.button-empty': 'Empty button', 'a11y.heading-order': 'Heading order', 'a11y.contrast': 'Low contrast', 'a11y.svg-title': 'SVG needs a name', 'a11y.svg-decorative': 'SVG without a name', 'a11y.table-header': 'Table without headers', 'a11y.table-caption': 'Table without caption', 'a11y.form-label': 'Field without label', 'a11y.h1': 'Heading one', 'link.placeholder': 'Link without destination', 'link.unknown-page': 'Link to a missing page' };
   const draw = () => keyed(checkRows, rows, item => item.key, () => {
     const node = element('div', 'wl-item');
     node.append(element('span', 'wl-item-name'), btn('Select', () => undefined, 'wl-quiet'));
@@ -205,7 +205,7 @@ export function buildQuality(ctx: WishlistContext): Tab[] {
     setText(checkNote, 'Checking...');
     try {
       const result = await ctx.audit();
-      rows = result.issues.filter(issue => issue.code.startsWith('a11y.') || issue.code === 'link.placeholder').map((issue, index) => ({ ...issue, key: `${issue.code}-${issue.node || ''}-${index}` }));
+      rows = result.issues.filter(issue => issue.code.startsWith('a11y.') || issue.code.startsWith('link.')).map((issue, index) => ({ ...issue, key: `${issue.code}-${issue.node || ''}-${index}` }));
       setText(checkNote, rows.length ? `${rows.length} issues to review before publishing.` : 'No accessibility or semantic issues found.');
       draw();
     } catch (error) { setText(checkNote, error instanceof Error ? error.message : 'The check could not run.'); }

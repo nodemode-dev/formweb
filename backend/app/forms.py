@@ -28,6 +28,10 @@ PRESETS = {
 }
 
 
+def option_label(text):
+    return re.sub(r'[ \t\n\f\r]+', ' ', text).strip()
+
+
 class FormValidationError(EngineError):
     def __init__(self, errors):
         super().__init__('Correct the highlighted fields.', 422)
@@ -163,13 +167,23 @@ class Forms:
                 if len(entries) != 1 or value not in choices:
                     errors[name] = 'Choose one of the available options.'
             elif node['tag'] == 'select':
-                choices = set()
+                choices, translated = set(), {}
                 todo = list(node.get('children', []))
                 while todo:
                     option = site['nodes'][todo.pop()]
                     todo.extend(option.get('children', []))
-                    if option['tag'] == 'option' and 'disabled' not in option.get('attrs', {}):
-                        choices.add(option.get('attrs', {}).get('value', option.get('text', '')))
+                    if option['tag'] != 'option' or 'disabled' in option.get('attrs', {}):
+                        continue
+                    if 'value' in option.get('attrs', {}):
+                        choices.add(option['attrs']['value'])
+                        continue
+                    label = option_label(option.get('text', ''))
+                    choices.add(label)
+                    for texts in site.get('locales', {}).values():
+                        if option['id'] in texts:
+                            translated[option_label(texts[option['id']])] = label
+                entries = [entry if entry in choices else translated.get(entry, entry) for entry in entries]
+                value = entries[0]
                 if any(entry not in choices for entry in entries) or ('multiple' not in attrs and len(entries) > 1):
                     errors[name] = 'Choose one of the available options.'
             try:

@@ -1,19 +1,32 @@
-use formweb_model::{blank_node, component_attr_maps, identifier, instance_roots, linked_attrs, starter, validate, Collection, Component, Item, Node, Page, Seo, Site, Strings};
+use formweb_model::{blank_node, component_attr_maps, identifier, instance_roots, linked_attrs, starter, validate, written, Collection, Component, Item, Node, Page, Seo, Site, Strings};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod addresses;
 mod advanced;
+mod references;
 mod style_sources;
 mod timelines;
 mod wishlist;
 
-pub const COMMANDS: &[&str] = &["node.add", "node.update", "node.remove", "node.move", "page.add", "page.update", "page.remove", "token.set", "component.create", "component.insert", "collection.create", "collection.update", "cms.upsert", "cms.remove", "locale.set", "site.update", "history.undo", "history.redo", "page.duplicate", "node.duplicate", "breakpoint.set", "breakpoint.remove", "extension.set", "extension.remove", "token.define", "textpreset.set", "textpreset.apply", "component.detach", "component.configure", "component.props", "component.reset", "component.variant", "component.slot", "library.import", "library.update", "library.detach", "cms.query", "cms.binding", "cms.localize", "cms.replace", "site.replace", "page.bulk", "table.insert", "table.row.add", "table.row.remove", "table.col.add", "table.col.remove", "cms.reorder", "cms.move", "cms.folder", "cms.list", "slider.create", "layout.convert", "text.script", "form.steps", "motion.set", "motion.remove", "design.set", "motion.track", "variables.set", "variables.remove", "code.instance.set", "code.instance.remove", "code.section.set", "code.section.remove", "code.sections.allow", "node.paste", "page.move", "stylesource.create", "stylesource.rename", "stylesource.duplicate", "stylesource.delete", "stylesource.lock", "stylesource.apply", "stylesource.remove", "stylesource.reorder", "stylesource.detach", "stylesource.convert", "stylesource.update", "stylesource.local", "stylesource.clear", "timeline.create", "timeline.update", "timeline.delete", "timeline.track.add", "timeline.track.remove", "timeline.key.set", "timeline.key.remove", "timeline.keys.move", "timeline.label.set", "timeline.label.remove"];
+pub const COMMANDS: &[&str] = &["node.add", "node.update", "node.remove", "node.move", "page.add", "page.update", "page.remove", "token.set", "component.create", "component.insert", "collection.create", "collection.update", "cms.upsert", "cms.remove", "locale.set", "site.update", "history.undo", "history.redo", "page.duplicate", "node.duplicate", "breakpoint.set", "breakpoint.remove", "extension.set", "extension.remove", "token.define", "textpreset.set", "textpreset.apply", "component.detach", "component.configure", "component.props", "component.reset", "component.variant", "component.slot", "component.remove", "library.import", "library.update", "library.detach", "cms.query", "cms.binding", "cms.localize", "cms.replace", "site.replace", "page.bulk", "table.insert", "table.row.add", "table.row.remove", "table.col.add", "table.col.remove", "cms.reorder", "cms.move", "cms.folder", "cms.list", "slider.create", "layout.convert", "text.script", "form.steps", "motion.set", "motion.remove", "design.set", "motion.track", "variables.set", "variables.remove", "code.instance.set", "code.instance.remove", "code.section.set", "code.section.remove", "code.sections.allow", "node.paste", "page.move", "stylesource.create", "stylesource.rename", "stylesource.duplicate", "stylesource.delete", "stylesource.lock", "stylesource.apply", "stylesource.remove", "stylesource.reorder", "stylesource.detach", "stylesource.convert", "stylesource.update", "stylesource.local", "stylesource.clear", "timeline.create", "timeline.update", "timeline.delete", "timeline.track.add", "timeline.track.remove", "timeline.key.set", "timeline.key.remove", "timeline.keys.move", "timeline.label.set", "timeline.label.remove"];
+
+const HISTORY_BYTES: usize = 31 * 1024 * 1024;
 
 pub struct Engine {
     pub site: Site,
     pub revision: u64,
-    undo: Vec<Site>,
-    redo: Vec<Site>,
+    undo: Vec<(Site, usize)>,
+    redo: Vec<(Site, usize)>,
+}
+
+fn sized(site: Site) -> (Site, usize) {
+    let size = serde_json::to_vec(&site).map(|bytes| bytes.len()).unwrap_or(0);
+    (site, size)
+}
+
+fn sites(history: &[(Site, usize)]) -> Vec<&Site> {
+    history.iter().map(|(site, _)| site).collect()
 }
 
 impl Engine {
@@ -22,27 +35,29 @@ impl Engine {
     }
 
     pub fn checkpoint(&self) -> Value {
-        json!({"schemaVersion":1,"site":self.site,"revision":self.revision,"undo":self.undo,"redo":self.redo})
+        json!({"schemaVersion":1,"site":self.site,"revision":self.revision,"undo":sites(&self.undo),"redo":sites(&self.redo)})
     }
 
     pub fn restore(&mut self, checkpoint: &Value, expected: Option<u64>, restore_revision: Option<u64>) -> Result<Value, String> {
         self.check_revision(expected)?;
-        if checkpoint.as_object().ok_or("checkpoint must be object")?.keys().any(|k|!["schemaVersion","site","revision","undo","redo"].contains(&k.as_str()))||checkpoint.get("schemaVersion").and_then(Value::as_u64)!=Some(1) || serde_json::to_vec(checkpoint).map_err(|e|e.to_string())?.len()>32*1024*1024 { return Err("invalid checkpoint schema or size".into()); }
+        if checkpoint.as_object().ok_or("checkpoint must be object")?.keys().any(|k|!["schemaVersion","site","revision","undo","redo"].contains(&k.as_str()))||checkpoint.get("schemaVersion").and_then(Value::as_u64)!=Some(1) { return Err("invalid checkpoint schema".into()); }
         let site:Site=serde_json::from_value(checkpoint.get("site").ok_or("checkpoint site missing")?.clone()).map_err(|e|e.to_string())?;
         let undo:Vec<Site>=serde_json::from_value(checkpoint.get("undo").ok_or("checkpoint undo missing")?.clone()).map_err(|e|e.to_string())?;
         let redo:Vec<Site>=serde_json::from_value(checkpoint.get("redo").ok_or("checkpoint redo missing")?.clone()).map_err(|e|e.to_string())?;
         let revision=checkpoint.get("revision").and_then(Value::as_u64).ok_or("checkpoint revision missing")?;
         if undo.len()>100||redo.len()>100||revision==u64::MAX||restore_revision==Some(u64::MAX) {return Err("checkpoint history or revision exceeds limit".into());}
+        let (site,closed)=finished(site);let undo:Vec<Site>=undo.into_iter().map(|step|finished(step).0).collect();let redo:Vec<Site>=redo.into_iter().map(|step|finished(step).0).collect();
         validate(&site)?;for document in undo.iter().chain(&redo){validate(document)?;if document.id!=site.id{return Err("checkpoint history belongs to another site".into());}}
-        self.site=site;self.undo=undo;self.redo=redo;self.revision=restore_revision.unwrap_or_else(||(self.revision+1).max(revision));
-        Ok(self.state())
+        self.site=site;self.undo=undo.into_iter().map(sized).collect();self.redo=redo.into_iter().map(sized).collect();self.revision=restore_revision.unwrap_or_else(||(self.revision+1).max(revision));
+        self.trim_history();
+        Ok(self.opened(closed))
     }
 
     fn trim_history(&mut self) {
         let mut total=serde_json::to_vec(&self.site).map(|v|v.len()).unwrap_or(0);
-        total+=self.undo.iter().chain(&self.redo).map(|site|serde_json::to_vec(site).map(|v|v.len()).unwrap_or(0)).sum::<usize>();
-        while total>31*1024*1024&&!self.undo.is_empty(){total-=serde_json::to_vec(&self.undo.remove(0)).map(|v|v.len()).unwrap_or(0);}
-        while total>31*1024*1024&&!self.redo.is_empty(){total-=serde_json::to_vec(&self.redo.remove(0)).map(|v|v.len()).unwrap_or(0);}
+        total+=self.undo.iter().chain(&self.redo).map(|(_,size)|size).sum::<usize>();
+        while total>HISTORY_BYTES&&!self.undo.is_empty(){total-=self.undo.remove(0).1;}
+        while total>HISTORY_BYTES&&!self.redo.is_empty(){total-=self.redo.remove(0).1;}
     }
 
     /// Read-only: a self-contained fragment of one element's subtree (see `advanced::fragment`).
@@ -52,6 +67,12 @@ impl Engine {
 
     pub fn state(&self) -> Value {
         json!({"site": self.site, "revision": self.revision, "canUndo": !self.undo.is_empty(), "canRedo": !self.redo.is_empty()})
+    }
+
+    fn opened(&self, closed: Vec<String>) -> Value {
+        let mut state = self.state();
+        if let Some(line) = closed_line(&closed) { state["warnings"] = json!([line]); }
+        state
     }
 
     pub fn reset(&mut self, name: &str, blank: bool) -> Result<Value, String> {
@@ -68,6 +89,7 @@ impl Engine {
 
     pub fn load(&mut self, value: Value, restore_revision: Option<u64>) -> Result<Value, String> {
         let candidate: Site = serde_json::from_value(value).map_err(|e| format!("invalid document: {e}"))?;
+        let (candidate, closed) = finished(candidate);
         validate(&candidate)?;
         if restore_revision == Some(u64::MAX) { return Err("restoreRevision exceeds supported revision range".into()); }
         let revision=match restore_revision{Some(revision)=>revision,None=>self.revision.checked_add(1).ok_or("revision exhausted")?};
@@ -75,7 +97,7 @@ impl Engine {
         self.revision = revision;
         self.undo.clear();
         self.redo.clear();
-        Ok(self.state())
+        Ok(self.opened(closed))
     }
 
     fn check_revision(&self, expected: Option<u64>) -> Result<(), String> {
@@ -89,18 +111,14 @@ impl Engine {
     pub fn execute(&mut self, command: &str, params: &Value, expected: Option<u64>) -> Result<Value, String> {
         self.check_revision(expected)?;
         if command == "history.undo" {
-            let previous = self.undo.last().ok_or("nothing to undo")?.clone();
-            self.redo.push(self.site.clone());
-            self.undo.pop();
-            self.site = previous;
+            let (previous, _) = self.undo.pop().ok_or("nothing to undo")?;
+            self.redo.push(sized(std::mem::replace(&mut self.site, previous)));
             self.revision += 1;
             return Ok(self.state());
         }
         if command == "history.redo" {
-            let next = self.redo.last().ok_or("nothing to redo")?.clone();
-            self.undo.push(self.site.clone());
-            self.redo.pop();
-            self.site = next;
+            let (next, _) = self.redo.pop().ok_or("nothing to redo")?;
+            self.undo.push(sized(std::mem::replace(&mut self.site, next)));
             self.revision += 1;
             return Ok(self.state());
         }
@@ -123,20 +141,24 @@ impl Engine {
                 let params = entry.get("params").ok_or("command params are required")?;
                 advanced::before_command(&mut candidate, command, params)?;
                 apply(&mut candidate, command, params)?;
-                if stepwise { advanced::synchronize(&mut candidate)?; }
+                if stepwise { advanced::synchronize(&mut candidate, &self.site.nodes)?; }
             }
-            if !stepwise { advanced::synchronize(&mut candidate)?; }
+            if !stepwise { advanced::synchronize(&mut candidate, &self.site.nodes)?; }
             Ok(())
         })();
         formweb_model::advanced::defer_extension_checks(false);
         applied?;
+        let brings = |names: &[&str]| commands.iter().any(|entry| entry.get("command").and_then(Value::as_str).map(|c| names.contains(&c)).unwrap_or(false));
+        if brings(&["site.replace", "node.paste", "library.import", "library.update"]) {
+            if let Some(line) = closed_line(&written::close(&mut candidate)) { advanced::warn(line); }
+        }
         formweb_model::advanced::validate_extensions_now(&candidate)?;
         validate(&candidate)?;
+        check_written(&mut self.site, &mut candidate, brings(&["site.replace"]))?;
         if candidate != self.site {
-            self.undo.push(self.site.clone());
+            self.undo.push(sized(std::mem::replace(&mut self.site, candidate)));
             if self.undo.len() > 100 { self.undo.remove(0); }
             self.redo.clear();
-            self.site = candidate;
             self.revision += 1;
         }
         self.trim_history();
@@ -145,6 +167,41 @@ impl Engine {
         if !warnings.is_empty() { state["warnings"] = json!(warnings); }
         Ok(state)
     }
+}
+
+/// A document as this version keeps it: values an earlier version stored unfinished are closed, unless that would make it
+/// invalid. The second part says where.
+fn finished(mut site: Site) -> (Site, Vec<String>) {
+    if written::unfinished(&mut site).is_empty() { return (site, vec![]); }
+    let mut whole = site.clone();
+    let closed = written::close(&mut whole);
+    if validate(&whole).is_ok() { (whole, closed) } else { (site, vec![]) }
+}
+
+fn closed_line(closed: &[String]) -> Option<String> {
+    let places: Vec<&String> = closed.iter().filter(|place| !place.starts_with("design.tokens.")).collect();
+    let more = if places.len() > 1 { format!(" and {} more", places.len() - 1) } else { String::new() };
+    places.first().map(|place| format!("A bracket or quote was left open in the value for {place}{more}. It was closed, as the canvas already showed it."))
+}
+
+/// Refuses what this change wrote and a published page would not keep: an unfinished CSS value, or an element put into
+/// one that cannot hold it. What the site already held stays, and elements that arrive together only raise a warning,
+/// so an import is never lost over one of them.
+fn check_written(before: &mut Site, after: &mut Site, whole: bool) -> Result<(), String> {
+    let open = written::unfinished(after);
+    if !open.is_empty() {
+        let known = written::unfinished(before);
+        if let Some((place, value)) = open.difference(&known).next() {
+            return Err(format!("The value for {place} is not finished: {} still needs {} at the end", value.chars().take(120).collect::<String>(), written::unclosed(value)));
+        }
+    }
+    let misplaced = written::misplaced(after);
+    if misplaced.is_empty() { return Ok(()); }
+    let known: BTreeSet<_> = written::misplaced(before).into_iter().collect();
+    let fresh: Vec<_> = misplaced.into_iter().filter(|pair| !known.contains(pair)).collect();
+    if let Some((child, holder)) = fresh.iter().find(|(_, holder)| !whole && before.nodes.contains_key(holder)) { return Err(written::misplaced_message(after, child, holder)); }
+    if let Some((child, holder)) = fresh.first() { advanced::warn(written::misplaced_message(after, child, holder)); }
+    Ok(())
 }
 
 fn fresh_site(name: &str) -> Result<Site, String> {
@@ -202,7 +259,10 @@ fn address_free(site: &Site, slug: &str, except: Option<&str>) -> Result<(), Str
 
 fn guard_structure(site: &Site, affected: &[&str]) -> Result<(), String> {
     for id in affected {
-        if site.nodes.get(*id).and_then(|n| n.component_source_id.as_ref()).is_some() { return Err("detach is not available; linked instance structure cannot be edited".into()); }
+        if site.nodes.get(*id).and_then(|n| n.component_source_id.as_ref()).is_some() {
+            let name = instance_roots(site).get(*id).and_then(|root| site.nodes[root].component_id.as_ref()).and_then(|component| site.components.get(component)).map(|component| component.name.clone()).unwrap_or_default();
+            return Err(format!("This is inside a copy of the component \"{name}\", whose structure follows the component. Change the component itself or what its slots hold, or detach this copy first."));
+        }
     }
     Ok(())
 }
@@ -272,7 +332,7 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
             let ids = descendants(site, id)?;
             let parent = parent_of(site, id).ok_or("node has no parent")?;
             guard_structure(site, &[&parent])?;
-            if site.components.values().any(|c| ids.contains(&c.root)) { return Err("component source cannot be removed".into()); }
+            if let Some(c) = site.components.values().find(|c| ids.contains(&c.root)) { return Err(format!("This element holds the original of the component {}. Delete that component first (Insert panel, or component.remove), then the element.", c.name)); }
             site.nodes.get_mut(&parent).unwrap().children.retain(|c| c != id);
             for id in ids { site.nodes.remove(&id); }
         }
@@ -317,6 +377,7 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
                 if old.slug.trim_matches('/') != slug.trim_matches('/') { address_free(site, slug, Some(id))?; }
             }
             let page = site.pages.iter_mut().find(|p| p.id == id).ok_or("unknown page")?;
+            let address = page.slug.clone();
             for (key, value) in patch {
                 match key.as_str() {
                     "name" => page.name = value.as_str().ok_or("name must be a string")?.into(),
@@ -334,13 +395,15 @@ fn apply(site: &mut Site, command: &str, params: &Value) -> Result<(), String> {
                     _ => return Err("page patch contains immutable or unknown field".into()),
                 }
             }
+            let (name, slug) = (page.name.clone(), page.slug.clone());
+            addresses::follow(site, &name, &address, &slug)?;
         }
         "page.remove" => {
             let id = string(params, "id")?;
             if site.pages.len() < 2 { return Err("the final page cannot be removed".into()); }
             let page = site.pages.iter().find(|p| p.id == id).ok_or("unknown page")?;
             let ids = descendants(site, &page.root)?;
-            if site.components.values().any(|c| ids.contains(&c.root)) { return Err("page contains a component source".into()); }
+            if let Some(c) = site.components.values().find(|c| ids.contains(&c.root)) { return Err(format!("This page holds the original of the component {}. Delete that component first (Insert panel, or component.remove), then the page.", c.name)); }
             site.pages.retain(|p| p.id != id);
             for id in ids { site.nodes.remove(&id); }
         }
@@ -496,8 +559,10 @@ pub fn audit(site: &Site) -> Value {
         }
         if node.interactions.iter().any(|i| i.trigger == "hover") { issues.push(json!({"severity":"info","code":"interaction.hover","node":node.id,"message":"Verify hover interactions also have an accessible keyboard/touch path"})); }
     }
+    for (child, holder) in written::misplaced(site) { issues.push(json!({"severity":"warning","code":"html.nesting","node":child,"message":written::misplaced_message(site, &child, &holder)})); }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" { issues.push(json!({"severity":"warning","code":"seo.base-url","message":"Set the real public base URL before deployment"})); }
     if site.settings.get("baseUrl").map(|v| v.trim_end_matches('/')).unwrap_or("https://example.com") == "https://example.com" && site.pages.iter().any(|p| p.slug.trim_matches('/') == "404") { issues.push(json!({"severity":"warning","code":"seo.base-url-404","message":"The 404 page links its styles and pages from / because the base URL is still example.com. Set the base URL to the site's public address before you deploy it under a path."})); }
+    addresses::audit(site, &mut issues);
     wishlist::audit(site, &mut issues);
     json!({"issues": issues, "counts": {"pages": site.pages.len(), "nodes": site.nodes.len(), "components":site.components.len(), "collections":site.collections.len(), "cmsItems":site.collections.values().map(|c|c.items.len()).sum::<usize>(), "locales":site.locales.len()}})
 }

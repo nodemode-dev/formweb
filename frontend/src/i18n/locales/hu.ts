@@ -2318,6 +2318,9 @@ export default [
   "Poszter törlése",
   "Komponens eltávolítása",
   "A komponens el lett távolítva erről az elemről.",
+  "Komponens törlése",
+  "A komponens törölve. Az eredetije közönséges elemként az oldalon marad.",
+  "Olyan komponens törlése, amelynek már nincs összekapcsolt példánya. Az eredetije közönséges elemként az oldalon marad.",
   "Kódkomponensek",
   "Nincs telepítve kódkomponens.",
   "Új készítése",
@@ -3461,4 +3464,5 @@ export default [
   "Húzással átméretezhető, dupla kattintással visszaállítható",
   "Még nincs megnyitott webhely",
   "A beállítások szakaszai",
+  "Ez a webhely egy másik FormWeb-ablakban van megnyitva, ezért itt semmit sem lehet módosítani. Használja azt az ablakot. Ha már bezárta, indítsa újra a FormWebet, és töltse be újra ezt az oldalt.",
 ] as readonly string[];

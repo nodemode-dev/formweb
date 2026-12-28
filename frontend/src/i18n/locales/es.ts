@@ -2318,6 +2318,9 @@ export default [
   "Borrar póster",
   "Quitar componente",
   "Componente quitado de este elemento.",
+  "Eliminar componente",
+  "Componente eliminado. Su original permanece en la página como un elemento normal.",
+  "Elimina un componente al que ya no le quedan instancias vinculadas. Su original permanece en la página como un elemento normal.",
   "Componentes de código",
   "No hay componentes de código instalados.",
   "Crear nuevo",
@@ -3461,4 +3464,5 @@ export default [
   "Arrastra para cambiar el tamaño, haz doble clic para restablecerlo",
   "Todavía no hay ningún sitio abierto",
   "Secciones de preferencias",
+  "Otra ventana de FormWeb tiene este sitio abierto, así que aquí no se puede cambiar nada. Usa esa ventana. Si está cerrada, vuelve a iniciar FormWeb y recarga esta página.",
 ] as readonly string[];

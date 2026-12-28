@@ -2318,6 +2318,9 @@ export default [
   "Poster wissen",
   "Component verwijderen",
   "Component verwijderd van dit element.",
+  "Dit component verwijderen",
+  "Component verwijderd. Het origineel blijft als gewoon element op de pagina staan.",
+  "Verwijder een component zonder gekoppelde instanties. Het origineel blijft als gewoon element op de pagina staan.",
   "Codecomponenten",
   "Er zijn geen codecomponenten geïnstalleerd.",
   "Nieuw maken",
@@ -3461,4 +3464,5 @@ export default [
   "Sleep om de grootte te wijzigen, dubbelklik om te herstellen",
   "Er is nog geen site geopend",
   "Onderdelen van de voorkeuren",
+  "Deze site is geopend in een ander FormWeb-venster, dus hier kan niets worden gewijzigd. Gebruik dat venster. Is het gesloten, start FormWeb dan opnieuw en laad deze pagina opnieuw.",
 ] as readonly string[];

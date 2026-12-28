@@ -2318,6 +2318,9 @@ export const KEYS: readonly string[] = [
   "Clear poster",
   "Remove component",
   "Component removed from this element.",
+  "Delete component",
+  "Component deleted. Its original stays on the page as an ordinary element.",
+  "Delete a component that has no linked instances left. Its original stays on the page as an ordinary element.",
   "Code components",
   "No code components are installed.",
   "Build new",
@@ -3461,4 +3464,5 @@ export const KEYS: readonly string[] = [
   "Drag to resize, double-click to reset",
   "No site is open yet",
   "Preference sections",
+  "Another FormWeb window has this site open, so nothing can be changed here. Use that window. If it is closed, start FormWeb again and reload this page.",
 ];

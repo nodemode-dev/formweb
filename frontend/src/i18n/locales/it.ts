@@ -2318,6 +2318,9 @@ export default [
   "Cancella poster",
   "Rimuovi componente",
   "Componente rimosso da questo elemento.",
+  "Elimina componente",
+  "Componente eliminato. Il suo originale resta nella pagina come elemento normale.",
+  "Elimina un componente che non ha più istanze collegate. Il suo originale resta nella pagina come elemento normale.",
   "Componenti di codice",
   "Nessun componente di codice installato.",
   "Crea nuovo",
@@ -3461,4 +3464,5 @@ export default [
   "Trascina per ridimensionare, fai doppio clic per ripristinare",
   "Nessun sito è ancora aperto",
   "Sezioni delle preferenze",
+  "Questo sito è aperto in un'altra finestra di FormWeb, quindi qui non si può modificare nulla. Usa quella finestra. Se è chiusa, riavvia FormWeb e ricarica questa pagina.",
 ] as readonly string[];

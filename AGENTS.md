@@ -6,7 +6,7 @@ Edit existing source one region at a time against current reads. Preserve stable
 
 Tests live in `tests/` folders (`backend/tests`, `native/crates/*/tests`) and run in CI. Write only the tests FAMILY_TEST_PLAN (formai_dev sidecar) or its successor names. Run real product paths and record exact observations; TEST_PLAN.md describes independent validation. No emojis or em dash in Markdown.
 
-New commits use nodemode-ai [mackin@nodemode.ai], with separate coherent changes and the version commit last. Ship .git in formweb_vX.Y.Z.zip plus a matching planning sidecar. Never rewrite sibling history, store secrets, or claim cloud publication from a local URL.
+New commits of nodemode-ai's own work use nodemode-ai [mackin@nodemode.ai], with separate coherent changes and the version commit last. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, never nodemode-ai's, and nobody else's commits are re-authored, re-signed, squashed or rebased. Ship .git in formweb_vX.Y.Z.zip plus a matching planning sidecar. Never rewrite sibling history, store secrets, or claim cloud publication from a local URL.
 
 ## Breakpoints and the canvas (declined for patent risk, 2026-10-23)
 

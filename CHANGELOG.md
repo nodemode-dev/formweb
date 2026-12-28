@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.50.0 · 2026-12-25
+
+- Every project you save opens again. A large site with a long undo history could be saved and was then refused with "Native history exceeds 32 MiB."; files saved that way open now, and a history that is too long loses its oldest steps instead.
+- Editing no longer slows down with every undo step. An edit stores the site alone; the undo history follows about 3 seconds after the last edit, and on saving, opening another project and closing. After a crash the newest site comes back, with the last few edits as one undo step.
+- Large sites in Cyrillic and other non-Latin scripts save, reopen and start, and a project file holds up to 5,000 pictures (it was 500).
+- A page's password belongs to the page and stays with it when the address changes, in the releases you published before as well. A deleted page with a password no longer stops an export, and Remove also works for a password on an address that has no page of its own.
+- A new page address takes the links, click actions, form redirects, redirect targets, robots paths and members-only gate that name the old one along, in the same undo step. Addresses inside code sections do not follow.
+- The audit lists links, actions and form redirects to an address where the site publishes no page (`link.unknown-page`), and elements a browser does not keep where the canvas shows them (`html.nesting`). Sites that already have them show new rows.
+- Components can be deleted with the bin in the Insert panel once no linked instance is left, and then the original and its page can be deleted too. For agents: the `component.remove` command, through `edit_components` or `apply_commands`.
+- Deleting an element that a CMS list, a click action, an overlay, a timeline, a form rule or a component property points at works, and takes that reference along in one undo step. An element that a component slot fills stays protected, and the message names the component.
+- Drop-downs in forms can be sent from translated pages; the inbox gets the default language's label from every language.
+- A color, size or variable with a bracket or quote left open is refused with a sentence that says what is missing, because on the published site it switched off the styles after it. Older projects open as before: FormWeb closes such a value and says where.
+- An element can no longer be put where a browser would take it out again, such as a box in a paragraph or a link in a link. Pastes and imports keep theirs, with a note.
+- A second FormWeb window shows the site, says that another window has it open and has its editing controls switched off. When the first window is closed, start FormWeb again to edit in another one.
+- Send to FormPublisher puts the site in FormPublisher's inbox when something else answers at its address.
+- `CONTRIBUTING.md` says how contributors keep the credit for their commits.
+- Not done yet: a drop-down whose options come from a CMS list cannot be sent, and renaming a form field that has a rule is still refused.
+- Not run here: the desktop app, Windows and macOS, Android, a real `.fig` file and a screen reader.
+
 ## 0.49.1 · 2026-12-23
 
 - Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print), and neither does the canvas, the Play window or a demo's preview. Text fields and the terminal keep Cut, Copy and Paste, and FormWeb's own right-click menus work as before. Exported and published sites are unchanged.

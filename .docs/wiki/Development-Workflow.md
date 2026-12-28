@@ -24,7 +24,7 @@ New test code requires the owner's explicit request. Tests live in `native/crate
 - No comments in code; the HASHOUT log and this wiki carry the reasons.
 - Surgical edits: one named region at a time, by hand. No sed, codemods or applied patches.
 - Versions are written with dots, `v1.2.3` in prose and tags, and every version site moves together (see [[Releasing]]).
-- Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no attribution or co-author lines.
+- Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No attribution or co-author lines.
 - Labels can be renamed; command ids never change.
 
 ## What CI runs

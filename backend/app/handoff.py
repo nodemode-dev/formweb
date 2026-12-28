@@ -4,6 +4,7 @@
 FormPublisher's `POST /api/receive/formweb`. When FormPublisher does not answer, the zip is written atomically into its
 inbox folder, which it imports the next time it runs. Returns `{delivered: "live"|"inbox", site?, revision?, path?, warnings}` (warnings: the export's own)."""
 import asyncio
+import http.client
 import json
 import os
 import re
@@ -42,7 +43,7 @@ def _engine_file_url() -> str | None:
         url = f'http://127.0.0.1:{port}'
         with urllib.request.urlopen(url + '/api/health', timeout=HEALTH_TIMEOUT_SECONDS) as response:
             health = json.loads(response.read(65536).decode('utf-8') or '{}')
-    except (OSError, ValueError, urllib.error.URLError, socket.timeout):
+    except (OSError, ValueError, urllib.error.URLError, socket.timeout, http.client.HTTPException):
         return None
     if isinstance(health, dict) and str(health.get('app') or '').lower() == 'formpublisher':
         return url
@@ -61,12 +62,12 @@ def inbox_folder() -> Path:
 
 
 def _post(url: str, data: bytes, headers: dict[str, str]) -> dict | None:
-    """The receipt on success, None when nothing answered, an EngineError when FormPublisher answered with a refusal."""
+    """The receipt on success, None when nothing answered or the answer is no receipt, an EngineError when FormPublisher answered with a refusal."""
     request = urllib.request.Request(url + '/api/receive/formweb', data=data, method='POST', headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            body = json.loads(response.read().decode('utf-8') or '{}')
-            return body if isinstance(body, dict) else {}
+            body = json.loads(response.read().decode('utf-8'))
+            return body if isinstance(body, dict) else None
     except urllib.error.HTTPError as error:
         detail = ''
         code = ''
@@ -75,12 +76,12 @@ def _post(url: str, data: bytes, headers: dict[str, str]) -> dict | None:
             detail = str(parsed.get('detail') or parsed.get('error') or parsed.get('message') or '') if isinstance(parsed, dict) else ''
             found = parsed.get('code') if isinstance(parsed, dict) else None
             code = found if isinstance(found, str) and re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', found) else ''
-        except ValueError:
+        except (ValueError, OSError, http.client.HTTPException):
             pass
         if code:  # FormPublisher's error code ends the text so the editor can show it and act on it
             raise EngineError(f'FormPublisher refused this site [{code}]: {detail or error.reason}', 502)
         raise EngineError(f'FormPublisher refused the site ({error.code}): {detail or error.reason}', 502)
-    except (urllib.error.URLError, socket.timeout, ConnectionError, TimeoutError, OSError):
+    except (urllib.error.URLError, socket.timeout, ConnectionError, TimeoutError, OSError, http.client.HTTPException, ValueError):
         return None
 
 

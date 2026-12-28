@@ -2318,6 +2318,9 @@ export default [
   "Rensa affischbild",
   "Ta bort komponent",
   "Komponenten togs bort från det här elementet.",
+  "Radera komponent",
+  "Komponenten raderades. Originalet finns kvar på sidan som ett vanligt element.",
+  "Radera en komponent som inte har några länkade instanser kvar. Originalet finns kvar på sidan som ett vanligt element.",
   "Kodkomponenter",
   "Inga kodkomponenter är installerade.",
   "Bygg ny",
@@ -3461,4 +3464,5 @@ export default [
   "Dra för att ändra storlek, dubbelklicka för att återställa",
   "Ingen webbplats är öppen ännu",
   "Avsnitt i inställningarna",
+  "Ett annat FormWeb-fönster har den här webbplatsen öppen, så inget kan ändras här. Använd det fönstret. Om det är stängt startar du FormWeb igen och laddar om den här sidan.",
 ] as readonly string[];

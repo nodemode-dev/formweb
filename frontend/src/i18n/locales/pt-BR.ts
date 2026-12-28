@@ -2318,6 +2318,9 @@ export default [
   "Limpar pôster",
   "Remover componente",
   "Componente removido deste elemento.",
+  "Excluir componente",
+  "Componente excluído. O original continua na página como um elemento comum.",
+  "Exclui um componente que não tem mais instâncias vinculadas. O original continua na página como um elemento comum.",
   "Componentes de código",
   "Não há componentes de código instalados.",
   "Criar novo",
@@ -3461,4 +3464,5 @@ export default [
   "Arraste para redimensionar, clique duas vezes para redefinir",
   "Nenhum site está aberto ainda",
   "Seções de preferências",
+  "Outra janela do FormWeb está com este site aberto, então nada pode ser alterado aqui. Use aquela janela. Se ela estiver fechada, inicie o FormWeb novamente e recarregue esta página.",
 ] as readonly string[];

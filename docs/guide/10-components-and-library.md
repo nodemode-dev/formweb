@@ -34,6 +34,8 @@ In the Layers list of the other pages, the header's row says **instance**. Insid
 
 ![The components list after capturing: the name field still reads Booking button, and the list now holds Booking button and Primary button](images/components-captured.webp)
 
+To delete a component you no longer use, detach or delete its instances first, then click the bin next to its name in the components list. The original stays on its page as an ordinary element, and from then on you can delete that too.
+
 Components can also have properties, variants and slots, set up in **Window > Website studio...** under Components & libraries. The [manual](../MANUAL.md#components-and-tokens) describes them.
 
 ## Assets

@@ -2318,6 +2318,9 @@ export default [
   "Fjern plakatbilde",
   "Fjern komponent",
   "Komponenten er fjernet fra dette elementet.",
+  "Slett komponent",
+  "Komponenten er slettet. Originalen blir værende på siden som et vanlig element.",
+  "Slett en komponent som ikke har flere lenkede forekomster. Originalen blir værende på siden som et vanlig element.",
   "Kodekomponenter",
   "Ingen kodekomponenter er installert.",
   "Bygg ny",
@@ -3461,4 +3464,5 @@ export default [
   "Dra for å endre størrelse, dobbeltklikk for å tilbakestille",
   "Ingen nettsteder er åpne ennå",
   "Deler av innstillingene",
+  "Et annet FormWeb-vindu har dette nettstedet åpent, så ingenting kan endres her. Bruk det vinduet. Hvis det er lukket, starter du FormWeb på nytt og laster inn denne siden på nytt.",
 ] as readonly string[];

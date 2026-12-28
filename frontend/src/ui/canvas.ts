@@ -90,6 +90,7 @@ export class Canvas {
   private posterLights: Record<string, string> = {};
   private posterNodes = new Map<string, HTMLElement>();
   private marked = new Set<string>();
+  editable = (): boolean => true;
 
   mark(ids: readonly string[]): void {
     this.marked = new Set(ids.length > 1 ? ids : []);
@@ -537,7 +538,7 @@ export class Canvas {
     doc.addEventListener('dblclick', event => {
       const element = (event.target as Element).closest<HTMLElement>('[data-fw-id]');
       const id = element?.dataset.fwId;
-      if (!id || !this.last?.site.nodes[id].text || this.last.site.nodes[id].binding || this.last.locale !== this.last.site.defaultLocale) return;
+      if (!id || !this.editable() || !this.last?.site.nodes[id].text || this.last.site.nodes[id].binding || this.last.locale !== this.last.site.defaultLocale) return;
       const span = this.textNodes.get(element!.dataset.fwKey!);
       if (!span) return;
       span.contentEditable = 'true';

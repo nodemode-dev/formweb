@@ -12,7 +12,7 @@ ROOT = Path(os.getenv('FORMWEB_HOME', str(Path.home() / 'FormWeb'))) if FROZEN o
 if FROZEN or ANDROID:
     ROOT.mkdir(parents=True, exist_ok=True)
 load_dotenv(ROOT / 'backend' / '.env')
-VERSION = '0.49.1'
+VERSION = '0.50.0'
 PORT = int(os.getenv('FORMWEB_PORT', '8240'))
 CORE_NAME = 'formweb-core.exe' if os.name == 'nt' else 'formweb-core'
 CORE_BIN = Path(os.getenv('FORMWEB_CORE_BIN', str(BUNDLE / 'bin' / CORE_NAME if FROZEN else ROOT / 'native/target/release' / CORE_NAME)))
@@ -51,6 +51,8 @@ MAX_FORM_BYTES = 65536
 MAX_FORM_UPLOAD_BYTES = 4 * 1024 * 1024
 MAX_PROJECT_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_ARCHIVE_BYTES = 512 * 1024 * 1024
+MAX_PROJECT_JSON_BYTES = 160 * 1024 * 1024
+MAX_PROJECT_ASSETS = 5000
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_VIDEO_BYTES = 64 * 1024 * 1024
 MAX_FONT_BYTES = 4 * 1024 * 1024

@@ -1,5 +1,39 @@
 # Backend context
 
+## Send to FormPublisher without a receipt goes to the inbox · v0.50.0 (2026-12-25)
+
+- refers-to: `app/handoff.py` _post, _engine_file_url
+
+Only a JSON object counts as FormPublisher's receipt. Any other 200 answer (a proxy page, another app on the port, a cut answer, something that is not HTTP) is read as "nothing answered", so the zip lands in the inbox instead of the request ending in a 500. `http.client.HTTPException` is no `OSError`, so it is caught by name.
+
+## A drop-down on a translated page submits · v0.50.0 (2026-12-25)
+
+- refers-to: `app/forms.py` option_label, Forms.validate; `../native/crates/formweb-export/src/lib.rs` Renderer.element
+
+An option without a `value` submits its label, so a translated page sent the translated label and `validate` knew only the default language's. Both ends changed: the exporter writes the default language's label as `value` on a translated option (one that shows its translation, not bound content), so every language sends the same value, also to another form service; `validate` takes a label in any of the site's languages and stores the default language's, for pages published before this. Labels are compared as a browser sends them, with runs of white space as one space.
+
+## A page's password belongs to the page, not to its address · v0.50.0 (2026-12-25)
+
+- refers-to: `app/passwords.py` page_addresses, same, covers, gates, guards, settle, follow, set, list, routes, guard_export, gate_for, strongest; `app/service.py` persist, publish, export_zip; `app/advanced_routes.py` visitor_gate, serve_release, public_search_index, unlock; `../frontend/src/main.ts` passwordGatesKey, removableGate
+
+A gate protects the page it was set on, at whatever address that page has. The new table `page_password_pages` ties a gate to the page at its route. It is a table of its own because an older FormWeb writes `page_passwords` without naming columns, and because that version still finds the gate by the stored route, which `follow` keeps at the page's present address.
+
+`gates(site)` reads the addresses from the document it is given, never from the open site: a release published before the change has the page at the old address and must ask there. For the same reason a gate remembers pages that were deleted. `settle` runs each time the document is stored, so it covers undo, a merge and a loaded file, not only `page.update`. Rows from an older version have no page until then and match by route.
+
+Pages that stay under the old address had the password too, so they keep it through a copy of the gate there. A gate set on `/` is the whole site's and is never tied to the home page: Set as home page would otherwise shrink it to one page. Gates of a deleted page stay stored for its releases and for undo, but are not listed and do not stop an export. Matching ignores capitals, as page addresses do.
+
+A page can come back, by undo, to an address that kept a gate for the pages under it. `strongest` then takes the page's own gate, which has the password set last, and `set` changes that same one. On `/` the whole site's gate stays first.
+
+## The undo history is stored beside the document, and every saved project opens again · v0.50.0 (2026-12-25)
+
+- refers-to: `app/engine.py` HISTORY_LIMIT, json_size, fitting_checkpoint, joined_checkpoint, _request; `app/service.py` start, persist, history_loop, keep_history, close; `app/store.py` set_checkpoint; `app/workflows.py` load_native; `app/assets.py` project_envelope, write_project_archive, read_project_archive, visible_assets; `app/config.py` MAX_PROJECT_JSON_BYTES, MAX_PROJECT_ASSETS
+
+Opening. The engine measured the history without spaces and the loader with them, so a file could be saved that the loader refused. The loader now measures as the engine does (`json_size`) and drops the oldest steps instead of refusing. Files are written to the older, stricter measure (`fitting_checkpoint`), so an older FormWeb opens them too. The same kind of gap closed beside it: `project.json` of a version 2 file is written without indentation past 64 MiB and read up to 160 MiB, which covers what earlier versions wrote (48 MiB of site twice, indented); 5,000 assets instead of 500, because saving never counted them; and requests to the engine carry text as UTF-8, because escaped Cyrillic is three times as long and passed the engine's 64 MiB line.
+
+Editing. Every edit fetched the whole history from the engine twice and wrote it to the database two or three times. `persist` now writes the document alone and `history_loop` the history, 3 s after the last edit and at most 60 s after the first. Saving, switching documents, downloading and closing store it at once.
+
+A stored history can therefore be older than the document. `joined_checkpoint` decides it in one place: the document wins, and the older one becomes the last undo step. `start` used to prefer the checkpoint, which would now bring back an old document. A Windows quit ends the process without `close()`, so this path is ordinary there: the edits of the last 3 s come back as one step. `visible_assets` reads the document and the history for the same reason.
+
 ## Preferences no longer opens the keychain to say which keys are saved · v0.49.0 (2026-12-21)
 
 - refers-to: `app/llm/providers.py` _index, _note, _adopted, _read_key, _key, _ring_set, key_set, key_views
