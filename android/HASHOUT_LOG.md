@@ -1,5 +1,15 @@
 # Android shell · HASHOUT log
 
+## 0.50.1 · 2026-12-29 (US Eastern) · the service answers its own window only
+
+- refers-to: `../backend/formweb_android.py` :: `OwnWindowOnly`, `VISITORS`; `app/src/main/java/ai/nodemode/formweb/MainActivity.kt`
+
+Every app on a device can reach 127.0.0.1. `access.py` takes a caller without a token for the owner, which is right on a computer where the caller already runs as the person. On Android whatever is under `/api/`, the terminal's socket too, needs the window key. The check wraps the whole app in the start file, so a route added later has it, and the desktop service is untouched.
+
+Pictures, downloads, the event stream and sockets cannot carry a header. The shell sets the key as a cookie (HttpOnly, SameSite=Strict) before it loads the page, and the check takes it for GET, HEAD and sockets only; a change still needs the header.
+
+`VISITORS` stays open: `/api/runtime/`, `/api/forms/[site]/[form]`, the clips and the commerce webhook. Previews and published sites call them from a frame without an origin, which gets no cookie. They answer a visitor, never the owner, as on a published site. It is `main.py`'s own list `public`; a route added there for visitors has to be added here. `/preview/`, `/published/` and `/sites/` are outside `/api/` and as before. `/mcp` is refused until the person turns Agents on.
+
 ## 0.45.0 · 2026-12-15 (US Eastern)
 
 - refers-to: `app/src/main/java/ai/nodemode/formweb/*.kt`; `app/build.gradle.kts`; `app/src/main/AndroidManifest.xml`; `../setup/build_android`; `../backend/formweb_android.py`
