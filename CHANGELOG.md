@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.50.1 · 2026-12-29
+
+A small release for Android. On macOS, Windows and Linux nothing changes.
+
+- On Android the service answers only FormWeb's own window. Previews, published sites and their forms work as before, and outside agents still need Agents turned on.
+
 ## 0.50.0 · 2026-12-25
 
 - Every project you save opens again. A large site with a long undo history could be saved and was then refused with "Native history exceeds 32 MiB."; files saved that way open now, and a history that is too long loses its oldest steps instead.
