@@ -152,6 +152,21 @@ FormWeb for Android is the same window and the same engine: the engine's Python 
 - Desktop only, and the app says so: terminal tabs, building code components (Node.js and TypeScript), `.fig` files compressed with Zstandard.
 - Build it with `setup/build_android`; see [android/README.md](android/README.md). Releases come from FormCompiler like the desktop builds.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formweb/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formweb/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formweb/score.svg" alt="FormWeb's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormWeb compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formweb](https://formai.tools/benchmarks/formweb/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
