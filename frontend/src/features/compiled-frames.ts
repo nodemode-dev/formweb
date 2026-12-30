@@ -71,8 +71,8 @@ export class CompiledFrames {
         this.waiting[index] = () => { clearTimeout(timeout); resolve(); };
         frame.src = url;
       });
-      if (!this.active || !this.desired || this.key(this.desired) !== key) { retry = this.active; return; }
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      if (!this.active || !this.desired || this.key(this.desired) !== key) { retry = this.active; return; }
       this.frames[this.visible].hidden = true;
       frame.hidden = false;
       this.visible = index;

@@ -1,5 +1,17 @@
 # Frontend context map
 
+## A preview switched off as it finishes loading stays off · v0.50.2 (2026-12-29)
+
+- refers-to: `src/features/compiled-frames.ts` compile; `src/features/runtime-preview.ts` onShown
+
+A compiled preview waits two animation frames after its page has loaded and is then shown. Whether the preview is still wanted was asked before those two frames, so one switched off in between was shown all the same: the menu said off, and the preview covered the design canvas until the next change. The question now comes after the two frames, and nothing waits between it and `onShown`. Preview as published uses the same class. `test_try_choices.py`, the preview that ends a trial, met this by chance in CI.
+
+## Preview as published fits the phone when the page appears · v0.50.2 (2026-12-29)
+
+- refers-to: `src/features/full-preview.ts` onShown, fit; `tests/window/test_preview.py`, the width buttons
+
+`fit` scales the device by its measured size, and with no page shown yet there is nothing to measure. A width picked while the site was still compiling kept a scale of 1, so a phone taller than the window was cut off above and below. `onShown` now calls `fit` as well, in the same task as the frame appears, so nothing moves on screen. The width test measured the scaled box and passed only when the button was pressed before the page was there; it now reads the frame's own width, the one the breakpoints see.
+
 ## A second window says why it cannot edit · v0.50.0 (2026-12-25)
 
 - refers-to: `src/api.ts` HELD, heldElsewhere, refusal, claimWindowKey, connect; `src/main.ts` run, lockWhenHeld, commandRegistry.gate; `src/commands/catalogue.ts` changesSite; `src/ui/canvas.ts` editable; `src/ui/notice.ts` stay

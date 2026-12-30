@@ -33,7 +33,7 @@ def test_there_is_one_width_button_per_breakpoint_plus_full_width_and_each_sets_
     width = int(mobile.inner_text().split()[-1])
     mobile.click()
     expect(mobile).to_have_attribute("aria-pressed", "true")
-    harbour.eventually(lambda: round(shown_frame(harbour).first.bounding_box()["width"]) == width, f"the preview to be {width} px wide")
+    harbour.eventually(lambda: shown_frame(harbour).first.evaluate("frame => frame.offsetWidth") == width, f"the preview to be {width} px wide")
     buttons.first.click()
     expect(buttons.first).to_have_attribute("aria-pressed", "true")
     harbour.eventually(lambda: shown_frame(harbour).first.bounding_box()["width"] > width, "the preview to be full width")
