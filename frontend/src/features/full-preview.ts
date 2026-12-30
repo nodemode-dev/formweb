@@ -97,6 +97,7 @@ export class FullPreview {
       this.open.removeAttribute('aria-disabled');
       this.state('Revision {0}', false, [String(result.revision)]);
       this.sync();
+      this.fit();
     };
     this.buffer.onNavigated = () => {
       this.linked = true;

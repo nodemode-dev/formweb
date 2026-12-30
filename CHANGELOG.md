@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.50.2 · 2026-12-29
+
+- The live responsive preview stays off when you switch it off in the moment it finishes loading. Before, it could still appear and cover the design canvas until your next change.
+- Preview as published shows the whole phone or tablet when you pick its width before the page has loaded. Before, the top and bottom could be cut off until you picked the width again.
+
 ## 0.50.1 · 2026-12-29
 
 A small release for Android. On macOS, Windows and Linux nothing changes.
