@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.InputDevice
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -284,7 +285,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        view.loadUrl(Uri.parse(address.origin).buildUpon().path("/").build().toString())
+        CookieManager.getInstance().setCookie(address.origin, "formweb-window=${address.key}; HttpOnly; SameSite=Strict; Path=/") {
+            if (web === view) view.loadUrl(Uri.parse(address.origin).buildUpon().path("/").build().toString())
+        }
     }
 
     private fun ours(uri: Uri): Boolean {
